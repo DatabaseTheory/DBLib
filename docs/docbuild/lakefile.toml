@@ -1,0 +1,14 @@
+name = "docbuild"
+reservoir = false
+version = "0.1.0"
+packagesDir = "../../.lake/packages"
+
+[[require]]
+name = "doc-gen4"
+scope = "leanprover"
+# doc-gen4 v4.30.0-rc1, matching the root lean-toolchain.
+rev = "2c96309e0de1b916d1a0b74c8119fddc7bf7da51"
+
+[[require]]
+name = "DBLib"
+path = "../.."
