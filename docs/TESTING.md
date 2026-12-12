@@ -215,7 +215,7 @@ lake build Theory.Equiv.Codd Tests.ModulesCodd
 | Workflow | Purpose |
 | --- | --- |
 | [lean_action_ci.yml](../.github/workflows/lean_action_ci.yml) | Lean project validation on pushes, pull requests, and manual runs. |
-| [docs.yml](../.github/workflows/docs.yml) | Isolated API documentation generation and an `api-docs` review artifact. |
+| [docs.yml](../.github/workflows/docs.yml) | Manually triggered, isolated API documentation generation and an `api-docs` review artifact. |
 | [update.yml](../.github/workflows/update.yml) | Manually triggered dependency updates, proposing a pull request on success or an issue on failure. |
 
 Library validation and documentation generation remain separate. The documentation workflow uses

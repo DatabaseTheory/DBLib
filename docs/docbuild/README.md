@@ -21,8 +21,9 @@ The clean step clears only this project's generated data, preserving dependency 
 Use it for each documentation build: this pinned generator can retain old HTML after docstring
 edits, and retains module and search data after source modules are renamed or removed.
 
-The [documentation workflow](../../.github/workflows/docs.yml) runs on pull requests and pushes,
-and uploads the generated site as an `api-docs` artifact. It can also be run manually.
+The [documentation workflow](../../.github/workflows/docs.yml) is run manually
+and uploads the generated site as an `api-docs` artifact. It does not run automatically because
+it currently runs out of memory on GitHub's hosted runners; use the local build above instead.
 Serve the generated site over HTTP for local preview; search does not work reliably when HTML
 files are opened directly. The workflow does not publish a website.
 
