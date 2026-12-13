@@ -26,8 +26,6 @@ variable {Rel α ι : Type} {δ : ι → Type}
 
 /--
 Existentially bind the listed variables, outermost first.
-
-API tags: `kernel-reducible`.
 -/
 @[expose] public def existsMany (xs : List (SortedVar ι))
     (φ : RawFormula Rel α ι δ) : RawFormula Rel α ι δ :=
@@ -35,8 +33,6 @@ API tags: `kernel-reducible`.
 
 /--
 Universally bind the listed variables, outermost first.
-
-API tags: `kernel-reducible`.
 -/
 @[expose] public def forallMany (xs : List (SortedVar ι))
     (φ : RawFormula Rel α ι δ) : RawFormula Rel α ι δ :=

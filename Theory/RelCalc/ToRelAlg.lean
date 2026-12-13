@@ -34,11 +34,6 @@ The final existence theorem chooses both identifier
 orders classically, without adding order assumptions.
 Semantic correspondence does not prescribe target syntax.
 
-Raw construction, computed headings, and the checked
-wrapper have qualified kernel-reduction contracts for
-reducing syntax, metadata, dictionaries, and freshness.
-The existence theorem promises no kernel reduction.
-
 Key declarations:
 
 * `RelCalc.RawQuery.toRelAlg`
@@ -62,9 +57,6 @@ variable {α ι : Type} [Attributes α] [Sorts ι]
 /--
 Keep named variables lying in the requested context.
 Variables outside the supplied list are omitted.
-
-API tags: `kernel-reducible`.
-Requires reducing lists, sets, equality, and naming.
 -/
 @[expose] public def output (name : SortedVar ι → α) (xs : List (SortedVar ι))
     (ys : Finset (SortedVar ι)) : List (α × SortedVar ι) :=
@@ -113,12 +105,7 @@ private theorem output_distinct
   exact hName
     (List.mem_filter.mp hx).1 (List.mem_filter.mp hy).1 hEqual
 
-/--
-Compute a heading for the retained variable context.
-
-API tags: `kernel-reducible`.
-Requires reducing lists, sets, equality, and naming.
--/
+/-- Compute a heading for the retained variable context. -/
 @[expose] public def heading (name : SortedVar ι → α) (xs : List (SortedVar ι))
     (ys : Finset (SortedVar ι)) : Heading α ι :=
   outputHeading (output name xs ys)
@@ -451,9 +438,6 @@ private def termVariables : Term ι δ → List (SortedVar ι)
 
 /--
 List every variable occurrence, including unused binders.
-
-API tags: `kernel-reducible`.
-Requires reducing syntax.
 -/
 @[expose] public def variablesList :
     RawFormula Rel α ι δ → List (SortedVar ι)
@@ -515,9 +499,6 @@ variable {Rel α ι : Type} {δ : ι → Type} [Sorts ι]
 List distinct full variable identities from the raw query.
 Unused binders and malformed extra outputs are included.
 Deduplication keeps each identity's last occurrence.
-
-API tags: `kernel-reducible`.
-Requires reducing syntax and supplied sort equality.
 -/
 @[expose] public def variablesList (q : RawQuery Rel α ι δ) :
     List (SortedVar ι) :=
@@ -1020,9 +1001,6 @@ variable [LinearOrder Rel] [LinearOrder α]
 /--
 Collect values of the requested sort at one column.
 Constants retain their original tagged payloads.
-
-API tags: `kernel-reducible`.
-Requires reducing syntax, metadata, orders, and equality.
 -/
 @[expose] public def unaryDomainRaw (Γ : Schema Rel α ι)
     (C : List (DataValue δ)) (a : α) (s : ι) :
@@ -1077,11 +1055,7 @@ private theorem unaryDomainRaw_hasHeading (Γ : Schema Rel α ι)
   rw [unaryDomainRaw_eq]
   exact (domainExpr Γ C a s).wf
 
-/-
-Package the domain at its computed singleton heading.
-
-Requires the same reducing inputs as `unaryDomainRaw`.
--/
+/- Package the domain at its computed singleton heading. -/
 private def unaryDomain (Γ : Schema Rel α ι)
     (C : List (DataValue δ)) (a : α) (s : ι) : RAExpr Γ δ :=
   ⟨unaryDomainRaw Γ C a s, Heading.singleton a s,
@@ -1219,9 +1193,6 @@ variable [LinearOrder Rel] [LinearOrder α]
 
 /--
 Join each listed unary domain, starting with nullary truth.
-
-API tags: `kernel-reducible`.
-Requires reducing metadata, lists, orders, and equality.
 -/
 @[expose] public def productColumnsRaw (Γ : Schema Rel α ι)
     (C : List (DataValue δ)) (H : Heading α ι) :
@@ -1453,9 +1424,6 @@ private theorem columnHeading_all (H : Heading α ι) :
 /--
 Build all tuples whose cells belong to the fixed domains.
 The empty heading yields the singleton empty tuple.
-
-API tags: `kernel-reducible`.
-Requires reducing metadata, headings, orders, and equality.
 -/
 @[expose] public def domainProductRaw (Γ : Schema Rel α ι)
     (C : List (DataValue δ)) (H : Heading α ι) :
@@ -1470,11 +1438,7 @@ private theorem domainProductRaw_hasHeading (Γ : Schema Rel α ι)
   rw [columnHeading_all] at h
   exact h
 
-/-
-Package the product at its supplied computational heading.
-
-Requires the same reducing inputs as `domainProductRaw`.
--/
+/- Package the product at its supplied heading. -/
 private def domainProduct (Γ : Schema Rel α ι)
     (C : List (DataValue δ)) (H : Heading α ι) : RAExpr Γ δ :=
   ⟨domainProductRaw Γ C H, H, domainProductRaw_hasHeading Γ C H⟩
@@ -1539,12 +1503,7 @@ variable [RelationNames Rel] [Attributes α] [Sorts ι]
 variable {δ : ι → Type} {Γ : Schema Rel α ι}
 variable [LinearOrder Rel] [LinearOrder α]
 
-/--
-Join raw syntax with the fixed target-domain product.
-
-API tags: `kernel-reducible`.
-Requires reducing syntax, headings, orders, and equality.
--/
+/-- Join raw syntax with the fixed target-domain product. -/
 @[expose] public def padRaw (Γ : Schema Rel α ι) (C : List (DataValue δ))
     (K : Heading α ι) (e : RawRAExpr Rel α ι δ) : RawRAExpr Rel α ι δ :=
   .join e (domainProductRaw Γ C K)
@@ -1559,11 +1518,7 @@ private theorem padRaw_hasHeading (C : List (DataValue δ))
   rw [Heading.join_eq_right H K hCompatible hSubset] at hJoin
   exact hJoin
 
-/-
-Package padding at the supplied target heading.
-
-Requires the same reducing inputs as `padRaw`.
--/
+/- Package padding at the supplied target heading. -/
 private def pad (C : List (DataValue δ)) (e : RAExpr Γ δ)
     (K : Heading α ι) (hCompatible : Heading.Compatible e.heading K)
     (hSubset : e.heading.attrs ⊆ K.attrs) : RAExpr Γ δ :=
@@ -2050,9 +2005,6 @@ private def padContext (C : List (DataValue δ))
 /-
 Existentially bind a context variable after domain padding.
 The output context erases the bound variable.
-
-Requires reducing syntax, lists, sets, naming, equality,
-and the comparisons demanded by domain construction.
 -/
 private def existsContextRaw (Γ : Schema Rel α ι)
     (C : List (DataValue δ)) (name : SortedVar ι → α)
@@ -2079,8 +2031,6 @@ private theorem existsContextRaw_hasHeading (C : List (DataValue δ))
 /-
 Universally bind a variable by excluding counterexamples.
 The outer product retains the remaining domain guards.
-
-Requires the same reducing inputs as `existsContextRaw`.
 -/
 private def forallContextRaw (Γ : Schema Rel α ι)
     (C : List (DataValue δ)) (name : SortedVar ι → α)
@@ -2395,12 +2345,7 @@ variable [RelationNames Rel] [Attributes α] [Sorts ι]
 variable [LinearOrder Rel] [LinearOrder α]
 variable {δ : ι → Type}
 
-/--
-Match output columns with their named variables.
-
-API tags: `kernel-reducible`.
-Requires a reducing output list and naming function.
--/
+/-- Match output columns with their named variables. -/
 @[expose] public def outputConditions (name : SortedVar ι → α) :
     List (α × SortedVar ι) → Condition α ι δ
   | [] => .top
@@ -2410,10 +2355,6 @@ Requires a reducing output list and naming function.
 /--
 Produce named columns, allowing repeated aliases.
 Duplicate raw names use the first entry for their sort.
-
-API tags: `kernel-reducible`.
-Requires reducing lists, schema metadata, identifier
-orders and equality, and the supplied naming function.
 -/
 @[expose] public def formatOutputRaw (Γ : Schema Rel α ι)
     (C : List (DataValue δ)) (name : SortedVar ι → α)
@@ -2820,10 +2761,6 @@ variable [LinearOrder Rel] [LinearOrder α]
 /--
 Compile equality at its exact variable context.
 Constant payloads are copied into algebraic comparisons.
-
-API tags: `kernel-reducible`.
-Requires reducing syntax, metadata, equality, orders,
-and the supplied naming map.
 -/
 @[expose] public def equalityRaw (Γ : Schema Rel α ι) (C : List (DataValue δ))
     (name : SortedVar ι → α) (xs : List (SortedVar ι))
@@ -2876,11 +2813,7 @@ private theorem equalityRaw_hasHeading (Γ : Schema Rel α ι)
         VariableContext.heading_empty] using
         (constantEqualityRaw_hasHeading (Γ := Γ) scratch c d hSort)
 
-/-
-Package equality at its computed variable context.
-
-Requires the same reducing inputs as `equalityRaw`.
--/
+/- Package equality at its computed variable context. -/
 private def equality (Γ : Schema Rel α ι)
     (C : List (DataValue δ))
     (name : SortedVar ι → α) (xs : List (SortedVar ι))
@@ -2913,12 +2846,7 @@ private def argumentCondition (name : SortedVar ι → α)
   | .var x => .equalAttrs p.1 (name x)
   | .const c => .equalConst p.1 ⟨c.sort, c.value⟩
 
-/--
-Conjoin the comparisons for every named argument.
-
-API tags: `kernel-reducible`.
-Requires reducing syntax and the supplied naming map.
--/
+/-- Conjoin the comparisons for every named argument. -/
 @[expose] public def argumentConditions (name : SortedVar ι → α) :
     List (α × RelCalc.Term ι δ) → Condition α ι δ
   | [] => .top
@@ -3017,10 +2945,6 @@ variable [LinearOrder Rel] [LinearOrder α]
 Join a named relation with the fixed variable domains,
 compare its arguments, and project the variable columns.
 Missing relations yield the empty context relation.
-
-API tags: `kernel-reducible`.
-Requires reducing syntax, metadata, equality, orders,
-and the supplied naming map.
 -/
 @[expose] public def relationRaw (Γ : Schema Rel α ι) (C : List (DataValue δ))
     (name : SortedVar ι → α) (xs : List (SortedVar ι))
@@ -3068,8 +2992,6 @@ private theorem relationRaw_hasHeading (Γ : Schema Rel α ι)
 
 /-
 Package a relation atom at its computed variable context.
-
-Requires the same reducing inputs as `relationRaw`.
 -/
 private def relation (Γ : Schema Rel α ι)
     (C : List (DataValue δ))
@@ -3756,12 +3678,7 @@ variable {Rel α ι : Type} {δ : ι → Type}
 variable [RelationNames Rel] [Attributes α] [Sorts ι]
 variable [LinearOrder Rel] [LinearOrder α]
 
-/--
-Reserve every schema and raw-output attribute.
-
-API tags: `kernel-reducible`.
-Requires reducing metadata, syntax, orders, and equality.
--/
+/-- Reserve every schema and raw-output attribute. -/
 @[expose] public def reservedAttributes (Γ : Schema Rel α ι)
     (q : RawQuery Rel α ι δ) : Finset α :=
   ((Schema.columns Γ).map fun p => p.2.val).toFinset ∪
@@ -4072,10 +3989,6 @@ variable {δ : ι → Type}
 /--
 Compile a formula at its free-variable context.
 All recursive calls retain the supplied constant list.
-
-API tags: `kernel-reducible`.
-Requires reducing syntax, schema metadata, identifier
-orders and equality, and the supplied fresh operation.
 -/
 @[expose] public def compileFormula (Γ : Schema Rel α ι)
     (C : List (DataValue δ)) (fresh : Finset α → α)
@@ -4902,10 +4815,6 @@ variable {δ : ι → Type}
 Translate raw calculus with fixed whole-query domains.
 Construction is total, including malformed raw queries.
 The target uses no input instance or typing certificate.
-
-API tags: `kernel-reducible`.
-Requires reducing syntax, schema metadata, identifier
-orders and equality, and the supplied fresh operation.
 -/
 @[expose] public def toRelAlg (q : RawQuery Rel α ι δ)
     (Γ : Schema Rel α ι) (fresh : Finset α → α) :
@@ -5074,13 +4983,8 @@ variable {δ : ι → Type} {Γ : Schema Rel α ι}
 
 /--
 Translate a checked query at its computed output heading.
-Construction depends on raw syntax and schema metadata;
-the stored source heading appears only in typing proofs.
-
-API tags: `kernel-reducible`.
-Requires the raw translation's reducing inputs, supplied
-identifier dictionaries, and fresh-name operation.
-The stored source heading may be opaque.
+Construction depends on raw syntax and schema metadata.
+The stored source heading appears only in typing proofs.
 -/
 @[expose] public def toRelAlg (q : Query Γ δ)
     (fresh : Finset α → α) (hFresh : ∀ A, fresh A ∉ A) : RAExpr Γ δ :=

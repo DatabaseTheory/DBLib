@@ -8,12 +8,11 @@ module
 import Tests.Support.Freshness
 import Theory.Core.FreshNames
 import Theory.RelCalc.ToRelAlg
-import Executable.RelAlg.Evaluation
 
 /-!
 Atom construction preserves direct values and sorted
 variable contexts. Small ordinary-import regressions
-observe actual syntax, headings, and decoded payloads.
+observe actual syntax, headings, and payloads.
 -/
 
 /- This regression module intentionally exports no API. -/
@@ -130,12 +129,6 @@ local instance : Attributes Nat where
 local instance : Sorts Bool where
   decEq := inferInstance
 
-/- Both sorts carry ordinary natural-number values. -/
-local instance : Interpretation (fun _ : Bool => Nat) where
-  domain _ := { inhabited := inferInstance, decEq := inferInstance }
-
-attribute [local instance] DataValue.decEq
-
 /- The first relation compares two same-sort columns. -/
 private def pairHeading : Heading Nat Bool := ⟨{0, 1}, fun _ => false⟩
 
@@ -146,13 +139,6 @@ private def schema : Schema Nat Nat Bool where
     | 0 => pairHeading
     | 1 => Heading.singleton 0 true
     | _ => Heading.empty
-
-/- One pair repeats its value and one pair differs. -/
-private def database : Instance schema (fun _ => Nat)
-  | ⟨0, _⟩ => {fun _ => 3, fun a => if a.val = 0 then 3 else 4}
-  | ⟨1, _⟩ => {fun _ => 9}
-  | ⟨2, _⟩ => {fun a => False.elim (Finset.notMem_empty _ a.property)}
-  | _ => ∅
 
 /- The first variable has a first-sort identity. -/
 private def x : SortedVar Bool := ⟨0, false⟩
@@ -169,45 +155,6 @@ private def allocated : List (SortedVar Bool) := [x, y, z]
 /- One supplied map assigns the chosen context names. -/
 private abbrev nameMap : SortedVar Bool → Nat :=
   FreshNames.assign Tests.Freshness.fresh {0, 1} allocated
-
-/- Equality retains exactly the diagonal product tuples. -/
-example : Eval.evalRaw
-    (equalityRaw schema [] nameMap allocated (Tests.Freshness.fresh ∅)
-      (.var x) (.var y))
-      database =
-    {{(2, ⟨false, 3⟩), (3, ⟨false, 3⟩)},
-      {(2, ⟨false, 4⟩), (3, ⟨false, 4⟩)}} := by decide
-
-/- Repeated occurrences of one variable use one column. -/
-example : Eval.evalRaw
-    (equalityRaw schema [] nameMap allocated (Tests.Freshness.fresh ∅)
-      (.var x) (.var x))
-      database = {{(2, ⟨false, 3⟩)}, {(2, ⟨false, 4⟩)}} := by decide
-
-/- A whole-query constant can supply a new active value. -/
-example : Eval.evalRaw
-    (equalityRaw schema [⟨false, 7⟩] nameMap allocated (Tests.Freshness.fresh ∅)
-      (.var x) (.const ⟨false, 7⟩)) database =
-      {{(2, ⟨false, 7⟩)}} := by decide
-
-/- The constant-first equality branch has the same guard. -/
-example : Eval.evalRaw
-    (equalityRaw schema [] nameMap allocated (Tests.Freshness.fresh ∅)
-      (.const ⟨false, 4⟩) (.var x)) database =
-      {{(2, ⟨false, 4⟩)}} := by decide
-
-/- True and false closed comparisons are nullary results. -/
-example : Eval.evalRaw
-    (equalityRaw schema [] nameMap allocated (Tests.Freshness.fresh ∅)
-      (.const ⟨false, 3⟩) (.const ⟨false, 3⟩)) database = {∅} ∧
-    Eval.evalRaw
-      (equalityRaw schema [] nameMap allocated (Tests.Freshness.fresh ∅)
-        (.const ⟨false, 3⟩) (.const ⟨false, 4⟩)) database = ∅ := by decide
-
-/- Malformed mixed-sort equality keeps distinct tags. -/
-example : Eval.evalRaw
-    (equalityRaw schema [] nameMap allocated (Tests.Freshness.fresh ∅)
-      (.const ⟨false, 3⟩) (.const ⟨true, 3⟩)) database = ∅ := by decide
 
 /- Closed construction copies function payloads directly. -/
 example : (match equalityRaw (δ := fun _ => Nat → Nat)
@@ -231,58 +178,10 @@ example : (match argumentConditions nameMap
         some (a, b, c, d)
     | _ => none) = some (0, 2, 1, 2) := by decide
 
-/- Only the stored row with equal coordinates survives. -/
-example : Eval.evalRaw
-    (relationRaw schema [] nameMap allocated 0 repeatedArgs)
-      database = {{(2, ⟨false, 3⟩)}} := by decide
-
-/- Relation-local sorts select the distinct allocation. -/
-example : Eval.evalRaw
-    (relationRaw schema [] nameMap allocated 1 [(0, .var z)])
-      database = {{(4, ⟨true, 9⟩)}} := by decide
-
-/- Repeated constant terms select a nullary true result. -/
-example : Eval.evalRaw
-    (relationRaw schema [] nameMap allocated 0
-      [(0, .const ⟨false, 3⟩), (1, .const ⟨false, 3⟩)]) database = {∅} := by
-  decide
-
-/- Nullary stored truth and falsehood remain distinct. -/
-example : Eval.evalRaw
-    (relationRaw schema [] nameMap allocated 2 [])
-      database = {∅} ∧
-    Eval.evalRaw
-      (relationRaw schema [] nameMap allocated 3 [])
-        database = ∅ := by
-  decide
-
-/- A missing relation deterministically yields emptiness. -/
-example : Eval.evalRaw
-    (relationRaw schema [] nameMap allocated 99
-      [(0, .var x)])
-      database = ∅ := by decide
-
-/- Repeated raw attribute names compile predictably. -/
-example : Eval.evalRaw
-    (relationRaw schema [] nameMap allocated 0
-      [(0, .var x), (0, .var y)]) database =
-      {{(2, ⟨false, 3⟩), (3, ⟨false, 3⟩)}} := by decide
-
 /- The executable heading checker observes exact columns. -/
 example : ((relationRaw schema [] nameMap allocated 0
     repeatedArgs).heading? schema).map
       (fun H => (H.attrs, Heading.lookup H 2)) =
       some ({2}, some false) := by decide
-
-/- The checked equality stores its computational context. -/
-private def checkedEquality : RAExpr schema (fun _ => Nat) :=
-  ((equalityRaw schema [] nameMap allocated
-    (Tests.Freshness.fresh ∅) (.var x) (.const ⟨false, 4⟩)).toRAExpr?
-      schema).get (by decide)
-
-/- Actual decoded equality payloads reduce as well. -/
-example : Eval.encodeRelation
-    (Eval.evaluate checkedEquality database).2 =
-      {{(2, ⟨false, 4⟩)}} := by decide
 
 end ReverseAtomTests

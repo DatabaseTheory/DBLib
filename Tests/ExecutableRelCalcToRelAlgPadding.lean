@@ -8,12 +8,9 @@ module
 import Tests.Support.Freshness
 import Theory.Core.FreshNames
 import Theory.RelCalc.ToRelAlg
-import Executable.RelAlg.Evaluation
 
 /-!
-Padding checks observe named columns and decoded values.
-The fixed domain guards both old and added variables,
-including unused binders and empty contexts.
+Padding checks observe named columns.
 -/
 
 /- This regression module intentionally exports no API. -/
@@ -87,12 +84,6 @@ local instance : Attributes Nat where
 local instance : Sorts Bool where
   decEq := inferInstance
 
-/- Both sorts have ordinary natural-number payloads. -/
-local instance : Interpretation (fun _ : Bool => Nat) where
-  domain _ := { inhabited := inferInstance, decEq := inferInstance }
-
-attribute [local instance] DataValue.decEq
-
 /- The source variable inhabits the first sort. -/
 private def x : SortedVar Bool := ⟨0, false⟩
 
@@ -108,10 +99,6 @@ private abbrev nameMap : SortedVar Bool → Nat :=
 
 /- Source and target share a fixed empty vocabulary. -/
 private def schema : Schema Nat Nat Bool := ⟨∅, fun _ => Heading.empty⟩
-
-/- Empty metadata needs no relation payloads. -/
-private def database : Instance schema (fun _ => Nat) :=
-  fun X => False.elim (Finset.notMem_empty _ X.property)
 
 /- Whole-query constants provide both target domains. -/
 private def constants : List (DataValue (fun _ : Bool => Nat)) :=
@@ -142,40 +129,5 @@ example : padded.heading.attrs = {1, 2} ∧
     Heading.lookup padded.heading 2 = some true ∧
     (padded.raw.heading? schema).map (fun H => H.attrs) = some {1, 2} := by
   decide
-
-/- Joining adds each value of the previously unused sort. -/
-example : Eval.encodeRelation (Eval.evaluate padded database).2 =
-    {{(1, ⟨false, 3⟩), (2, ⟨true, 5⟩)},
-      {(1, ⟨false, 3⟩), (2, ⟨true, 7⟩)}} := by decide
-
-/- A missing unused-binder domain removes all results. -/
-example : Eval.evalRaw
-    (padRaw schema [⟨false, 3⟩]
-      (VariableContext.heading nameMap allocated {x, y}) source)
-        database = ∅ := by
-  decide
-
-/- Already-present variables also obey the fixed domain. -/
-example : Eval.evalRaw
-    (padRaw schema [⟨false, 4⟩, ⟨true, 5⟩]
-      (VariableContext.heading nameMap allocated {x, y}) source)
-        database = ∅ := by
-  decide
-
-/- Same-context padding preserves exactly active values. -/
-example : Eval.evalRaw
-    (padRaw schema constants
-      (VariableContext.heading nameMap allocated {x})
-      source) database = {{(1, ⟨false, 3⟩)}} := by decide
-
-/- Nullary truth persists when every domain is empty. -/
-example : Eval.evalRaw
-    (padRaw schema [] (VariableContext.heading nameMap allocated ∅) .top)
-      database = {∅} := by decide
-
-/- Nullary falsehood remains empty after padding. -/
-example : Eval.evalRaw
-    (padRaw schema [] (VariableContext.heading nameMap allocated ∅)
-      (.empty Heading.empty)) database = ∅ := by decide
 
 end ReversePaddingTests

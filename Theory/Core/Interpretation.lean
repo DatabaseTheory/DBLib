@@ -70,14 +70,8 @@ public theorem eq_iff (u v : DataValue δ) :
 /--
 Decide equality of sort-tagged values. Clients can select
 this procedure as a local instance.
-
-API tags: `kernel-reducible`.
-Sort and carrier equality dictionaries must reduce.
-For equal sorts, the carrier-type cast must also reduce.
-This includes definitionally equal carrier types even
-when the sort representations differ. Arbitrary
-dependent carrier families may require extra transport
-support; sort equality alone does not provide it.
+For equal sorts, the procedure casts the first value
+to the second carrier before comparing the two values.
 -/
 @[expose, reducible] public def decEq
     {ι : Type} [Sorts ι] {δ : ι → Type} [Interpretation δ] :

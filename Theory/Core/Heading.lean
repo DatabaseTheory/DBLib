@@ -51,10 +51,6 @@ variable [Sorts ι]
 /--
 Look up an ambient attribute's sort when it belongs to
 the heading.
-
-API tags: `kernel-reducible`.
-Requires reducing attribute sets, sort assignments, and
-attribute equality.
 -/
 @[expose] public def lookup (H : Heading α ι) (a : α) : Option ι :=
   if h : a ∈ H.attrs then some (H.sort ⟨a, h⟩) else none
@@ -147,8 +143,6 @@ public theorem lookup_singleton_self (a : α) (s : ι) :
 /--
 Restrict a heading's sort assignment to a finite subset
 of its attributes.
-
-API tags: `kernel-reducible`.
 -/
 @[expose] public def project
     (H : Heading α ι)
@@ -189,10 +183,6 @@ public theorem project_project (H : Heading α ι) (A B : Finset α)
 /--
 Rename a live attribute to a fresh target while
 preserving its domain sort.
-
-API tags: `kernel-reducible`.
-Requires reducing attribute sets, sort assignments, and
-attribute equality.
 -/
 @[expose] public def rename
     (H : Heading α ι)
@@ -209,10 +199,6 @@ attribute equality.
 /--
 Form the union heading, taking the left sort on shared
 attributes.
-
-API tags: `kernel-reducible`.
-Requires reducing attribute sets, sort assignments, and
-attribute equality.
 -/
 @[expose] public def join (H K : Heading α ι) : Heading α ι where
   attrs := H.attrs ∪ K.attrs
@@ -432,10 +418,6 @@ variable {α ι : Type} [Attributes α] [Sorts ι]
 /--
 Compare headings while retaining evidence that their
 attributes and sorts match.
-
-API tags: `kernel-reducible`.
-Requires reducing attribute sets, sort assignments, and
-attribute and sort equality.
 -/
 @[expose] public def same? (H K : Heading α ι) : Option (Same H K) :=
   if hHK : H.attrs ⊆ K.attrs then
@@ -454,10 +436,6 @@ attribute and sort equality.
 /--
 Check natural-join compatibility while retaining
 shared-sort equalities.
-
-API tags: `kernel-reducible`.
-Requires reducing attribute sets, sort assignments, and
-attribute and sort equality.
 -/
 @[expose] public def compatible? (H K : Heading α ι) :
     Option (Compatible H K) :=

@@ -92,9 +92,6 @@ variable [LinearOrder Rel] [LinearOrder α]
 
 /--
 List all schema columns in relation and attribute order.
-
-API tags: `kernel-reducible`.
-Requires reducing metadata and supplied orders.
 -/
 @[expose] public def columns (Γ : Schema Rel α ι) :
     List (Σ X : Γ.relations, Γ.attrs X) :=

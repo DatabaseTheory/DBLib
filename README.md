@@ -21,9 +21,8 @@ queries and Datalog.
 | Directory | Contents |
 | --- | --- |
 | [`Theory/`](Theory) | The mathematical library. |
-| [`Executable/`](Executable) | Implementations for applications, with their correctness proofs. |
-| [`Tests/`](Tests) | Checks of the public APIs and supported computations. |
-| [`docs/`](docs/README.md) | Architecture, conventions, testing, and API documentation guides. |
+| [`Tests/`](Tests) | Tests of the public interfaces and examples. |
+| [`docs/`](docs/README.md) | Contributor guides, testing and API documentation. |
 
 ## Build
 
@@ -32,7 +31,7 @@ build the library:
 
 ```sh
 lake exe cache get
-lake build Theory Executable Tests
+lake build Theory Tests
 ```
 
 The default `lake build` selects only `Theory`.
@@ -41,8 +40,8 @@ The default `lake build` selects only `Theory`.
 
 Contributions are welcome. Use [Issues](https://github.com/DatabaseTheory/DBLib/issues) for bugs and
 unclear definitions, and [Discussions](https://github.com/DatabaseTheory/DBLib/discussions) for
-questions and ideas. Read the [conventions](docs/CONVENTIONS.md) and
-[architecture](docs/ARCHITECTURE.md) before opening a pull request.
+questions and ideas. Read the [requirements](docs/REQUIREMENTS.md) before opening a pull request.
+The [conventions](docs/CONVENTIONS.md) offer guidance on writing and organizing Lean code.
 
 ## License
 

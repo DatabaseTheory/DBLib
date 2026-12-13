@@ -25,9 +25,6 @@ variable {ι : Type} {δ : ι → Type}
 
 /--
 Rename variables without changing their sorts or constants.
-
-API tags: `kernel-reducible`.
-Requires a reducing supplied name map.
 -/
 @[expose] public def rename (ρ : ι → Var → Var) :
     Term ι δ → Term ι δ
@@ -70,9 +67,6 @@ variable {Rel α ι : Type} {δ : ι → Type}
 
 /--
 Rename every free and bound occurrence, preserving sorts.
-
-API tags: `kernel-reducible`.
-Requires a reducing supplied name map.
 -/
 @[expose] public def rename (ρ : ι → Var → Var) :
     RawFormula Rel α ι δ → RawFormula Rel α ι δ
@@ -263,12 +257,7 @@ namespace RelCalc.Term
 
 variable {ι : Type} [Sorts ι] {δ : ι → Type}
 
-/--
-Replace one variable by a new name at the same sort.
-
-API tags: `kernel-reducible`.
-Requires a reducing supplied sort-equality dictionary.
--/
+/-- Replace one variable by a new name at the same sort. -/
 @[expose] public def renameFree (x : SortedVar ι) (n : Var) :
     Term ι δ → Term ι δ
   | .var y => .var (if y = x then ⟨n, x.sort⟩ else y)
@@ -324,9 +313,6 @@ variable {Rel α ι : Type} {δ : ι → Type} [Sorts ι]
 /--
 Replace free occurrences of `x`, stopping at its binders.
 The target must be fresh to avoid variable capture.
-
-API tags: `kernel-reducible`.
-Requires a reducing supplied sort-equality dictionary.
 -/
 @[expose] public def renameFree (x : SortedVar ι) (n : Var) :
     RawFormula Rel α ι δ → RawFormula Rel α ι δ

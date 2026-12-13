@@ -31,8 +31,7 @@ fresh-attribute operation supplies arbitrarily many names.
 The directional existence proofs use the verified
 reference translators, choosing identifier orders
 classically. Their witnesses preserve headings and all
-instance answers. The translators have qualified kernel
-reduction contracts; existence and `codd` do not.
+instance answers.
 
 Key declarations:
 

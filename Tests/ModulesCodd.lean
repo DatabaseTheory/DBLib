@@ -12,8 +12,8 @@ import Lean
 Ordinary-import clients of active-domain Codd equivalence.
 Every witness preserves the source heading and is chosen
 once for all input instances. The reference translators
-that prove both existence theorems are ordinary API here;
-their required computational support remains public.
+that prove both existence theorems are public, along
+with the operations used in their definitions.
 Proof helpers stay private, and the endpoints rely on
 standard axioms only. These clients use theorem interfaces
 without reducing either translation.

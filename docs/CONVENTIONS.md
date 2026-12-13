@@ -1,108 +1,57 @@
 # Conventions
 
-This is the canonical guide to DBLib contributing style, public parameter naming, and source
-documentation. The [documentation index](README.md) identifies the guides for architecture,
-execution contracts, and validation; Lean docstrings explain the mathematics.
+These recommendations describe how we write and organize DBLib. Use judgment when a different
+choice makes the mathematics clearer. The [requirements](REQUIREMENTS.md) list the binding rules.
 
-## Lean Sources
+## Organizing a development
 
-- Use focused namespaces such as `Schema`, `Instance`, and `RelAlg`. Scope `variable` declarations
-  to the namespace or section where they are needed, and include only the required assumptions.
-- Follow ordinary Lean formatting and the configured linters. Use approximately 100 characters
-  as the line-length baseline, matching Mathlib's `longLine` linter, and wrap at logical boundaries
-  where that improves readability.
-- Do not use `sorry` or `admit`.
-- Use `simp only` and `simpa only` in new and migrated proofs instead of flexible simplification.
-  Keep the flexible-simp linter enabled.
-- Follow the [architecture's placement and logical trust policy](ARCHITECTURE.md). It governs
-  mathematical assumptions, classical definitions, and the proofs produced by tactics or elaborators.
+Start with the mathematical definition a reader would expect to find in a database theory
+textbook. If a different formulation is easier to use in a proof, prove the equivalence and
+use the convenient formulation there.
 
-## File Headers
+Place definitions and results together by subject. A construction that supplies the witness
+for a theorem often belongs next to that theorem. For example, the
+[translation from algebra to calculus](../Theory/RelAlg/ToRelCalc.lean) supplies a witness for
+one direction of [Codd's theorem](../Theory/Equiv/Codd.lean).
 
-Begin every Lean file with a copyright and authorship header, immediately followed by `module`:
+Keep imports small. A reader working with the syntax and semantics of one language should be
+able to import them without importing a translation to another language. Put shared concepts
+in `Theory/Core/` once their common meaning is clear.
 
-```lean
-/-
-Copyright (c) <year> <original authors>. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: <author>, <author>, ...
--/
-module
-```
+## Lean interfaces and proofs
 
-The copyright line records the year the file was created and its original author or authors, and
-does not change when the file is later edited. The `Authors` line lists everyone who made
-significant contributions to the writing or design of the file; add a contributor's name there when
-their changes meet that standard.
+- Prefer Lean's `module` system. Mark the declarations intended for clients `public` and keep
+  implementation details private. Give clients useful equations or characterizations for
+  definitions with hidden bodies.
+- Use `@[expose]` when clients benefit from unfolding a definition. For a relation defined
+  by a query, a theorem characterizing membership often suffices. For instance,
+  [`RelCalc.Query.mem_answer`](../Theory/RelCalc/AdomSemantics.lean) lets clients reason
+  directly about satisfying assignments.
+- Keep `variable` declarations close to their uses. Check the resulting signature for
+  unintended assumptions, especially after adding a typeclass instance.
+- Prefer local instances, notation and simplification rules when they serve only one development.
+  Consider how a global instance, coercion or `@[simp]` lemma affects unrelated proofs.
+- Follow the formatting of the surrounding file. Aim for lines of about 100 characters,
+  breaking long statements and calculations at natural boundaries.
 
-## Module Interfaces
+## Writing for readers
 
-After the file header, start module-system files with `module`. Mark public declarations
-explicitly and keep implementation helpers private by default. Use `/-! ... -/` for a module
-overview explaining its mathematical purpose and specification, and `/-- ... -/` docstrings for
-public declarations and fields.
-Document their role, meaningful assumptions, and supported guarantees. Explain non-obvious helper
-constructions and proof arguments where that helps readers understand the implementation.
+Write the module overview for someone familiar with database theory who may be new to Lean.
+Explain what the file establishes and how the main results fit together. A short list of key
+declarations can help readers find their way around a long file.
 
-For example, a module overview may identify its main denotation and correctness theorem. A complete
-list of declarations is available in generated API documentation; an overview need not duplicate
-that inventory. Complex constructions should have an explicit specification and a theorem proving
-that the construction meets it. Explain the main construction idea when it is not apparent from the
-interface.
+Use declaration docstrings for local definitions and results. Explain a subtle invariant or
+the key idea of a long proof where it occurs. For a change that spans files, give the rationale
+in the issue or pull request and link to the relevant definitions.
 
-Preserve public signatures, mathematical meaning, and documented representation and execution
-guarantees. Decide visibility and exposure deliberately: public operations with hidden bodies
-need public laws for client reasoning, while an exposed definition makes its definitional behavior
-available to clients. Private implementation lemmas can establish a public endpoint contract
-without becoming a separate API. Follow the
-[translation boundary](ARCHITECTURE.md#query-specifications-and-translations) for compiler support.
-Public abbreviations and data-valued instances may expose bodies automatically. New global
-instances, coercions, notation, and automation registrations can affect existing clients even when
-they only add declarations.
+## Names and notation
 
-In `Theory/RelAlg/`, keep lemma additions purposeful. In that directory and in the shared
-enumeration, matching, and denotation APIs (`Core/Enumeration`, `Core/AssignmentsAndTuples`, and
-`Core/Query`), avoid new global simplification registrations such as `@[simp]`.
-This registration restriction is separate from the proof-tactic convention above.
+Use the following names consistently where practical, particularly in public signatures.
+Choose names for local hypotheses that suggest what they establish.
 
-Record implementation guarantees and qualifications in declaration docstrings using
-[API tags](API_TAGS.md). Those docstrings are the authoritative location for per-declaration
-contracts and appear in editor hovers and generated API pages. Ordinary public projections follow
-the shared convention there; they do not need repeated execution tags.
-
-## Documentation Homes
-
-Give each rule, invariant, or explanation one authoritative home and link to it when another
-context needs it:
-
-- The root `README.md` is a brief human-facing introduction, build quick start, and documentation
-  pointer. The root `MANIFESTO.md` holds the project's motivation, goals, scope, and governance.
-  The root `AGENTS.md` directs agents to the relevant authoritative guides.
-- Shared architecture, contributor rules, and validation guidance belong in
-  the corresponding tracked document under `docs/`; the [index](README.md) maps their subjects.
-- Module overviews and declaration docstrings describe the local mathematics, assumptions, and API
-  guarantees. Keep them current alongside the declarations they document.
-- Tooling documentation under `docs/`, such as the API build and report guides, explains that
-  tool's operation and artifact contracts.
-
-Maintained source directories do not need their own `README.md` or `AGENTS.md`. Preserve useful
-local guidance in its appropriate shared guide or source comment before removing a redundant
-file. Keep required constraints in tracked documentation rather than only in ignored local notes.
-Do not duplicate personal workflow preferences as contributor requirements.
-
-Use repository-relative paths in saved documentation and check links after moving files.
-Preserve recorded approvals when maintaining the audit checklist. Generated documentation belongs
-in ignored build output; its configuration and reproduction instructions belong in
-[`docs/docbuild/`](docbuild/README.md).
-
-## Public Parameter Conventions
-
-Use these conventional roles consistently in public signatures and explanatory documentation.
-They distinguish mathematical objects that Lean may represent by similar dependent function types.
-Local proof names should serve the argument being written.
-
-Use “sort” for a syntactic attribute-level sort, not a heading, attribute set, or Lean type.
-Surface literals must specify their sort when the expected Lean type does not determine it.
+A *sort* is a syntactic label. Its *carrier* is the Lean type assigned to it by an
+interpretation. Two distinct sorts can have the same carrier. In the table, `ι` indexes
+sorts and `δ s` is the carrier of `s`.
 
 | Parameter | Mathematical role |
 | --- | --- |

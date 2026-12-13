@@ -46,5 +46,5 @@ the configuration, locked dependency paths, and [workflow paths](../../.github/w
 together.
 
 After changes affecting generation, run the clean and build commands above and inspect generated
-declaration pages and search data for public docstrings and API tags. Check that the selected
+declaration pages and search data for public docstrings. Check that the selected
 targets and their import closures cover the intended published modules.

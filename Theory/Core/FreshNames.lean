@@ -21,9 +21,6 @@ variable {κ α : Type*} [DecidableEq κ] [DecidableEq α]
 /--
 Allocate one name to each listed source identity.
 Unlisted identities deterministically use the fallback.
-
-API tags: `kernel-reducible`.
-Requires reducing lists, equality, and supplied freshness.
 -/
 @[expose] public def assign (fresh : Finset α → α) :
     Finset α → List κ → κ → α

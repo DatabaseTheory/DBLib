@@ -86,11 +86,7 @@ public theorem empty_unique
   intro a
   nomatch a
 
-/--
-Restrict a tuple to a subset of its attributes.
-
-API tags: `kernel-reducible`.
--/
+/-- Restrict a tuple to a subset of its attributes. -/
 @[expose] public def restrict
     (t : Tuple A τ)
     {B : Finset α}

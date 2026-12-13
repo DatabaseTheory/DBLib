@@ -9,12 +9,9 @@ import Tests.Support.Freshness
 import Theory.Core.FreshNames
 import Theory.RelAlg.ActiveDomain
 import Theory.RelCalc.ToRelAlg
-import Executable.RelAlg.Evaluation
 
 /-!
-Ordinary-import domain construction and execution tests.
-The tests inspect full syntax, computed headings, and
-decoded values, with empty and nonempty product factors.
+Ordinary-import domain construction tests.
 -/
 
 /- This regression module intentionally exports no API. -/
@@ -76,20 +73,10 @@ local instance : Attributes Nat where
 local instance : Sorts Bool where
   decEq := inferInstance
 
-/- Concrete natural payloads support typed evaluation. -/
-local instance : Interpretation (fun _ : Bool => Nat) where
-  domain _ := { inhabited := inferInstance, decEq := inferInstance }
-
-attribute [local instance] DataValue.decEq
-
 /- Relation-local sorts differ at the same column name. -/
 private def schema : Schema Nat Nat Bool where
   relations := {1, 0}
   headingOf X := Heading.singleton 0 (X.val = 1)
-
-/- Every relation contributes a distinct stored value. -/
-private def database : Instance schema (fun _ => Nat) :=
-  fun X => {fun _ => if X.val = 0 then 3 else 4}
 
 /- Constants retain duplicates and their syntactic tags. -/
 private def constants : List (DataValue (fun _ : Bool => Nat)) :=
@@ -151,54 +138,9 @@ private def product :=
 example : (product.raw.heading? schema).map headingView =
     some [(5, false), (6, true)] := by decide
 
-/- Expected tuples contain both constant and cell values. -/
-private def expected : Eval.Relation Nat (fun _ : Bool => Nat) :=
-  {{(5, ⟨false, 3⟩), (6, ⟨true, 4⟩)},
-   {(5, ⟨false, 3⟩), (6, ⟨true, 11⟩)},
-   {(5, ⟨false, 7⟩), (6, ⟨true, 4⟩)},
-   {(5, ⟨false, 7⟩), (6, ⟨true, 11⟩)}}
-
-/- Decoding exposes all four full product tuples. -/
-example : Eval.encodeRelation
-    (Eval.evaluate product database).2 = expected := by decide
-
-/- A relation outside any queried atom still contributes. -/
-example : Eval.encodeRelation
-    (Eval.evaluate (((unaryDomainRaw schema [] 8 true).toRAExpr? schema).get
-      (by decide)) database).2 =
-      {{(8, ⟨true, 4⟩)}} := by decide
-
-/- The public execution certificate transfers the data. -/
-example : Eval.encodeRelation (product.eval database) = expected := by
-  have hComputed : Eval.encodeRelation
-      (Eval.evaluate product database).2 = expected := by decide
-  have hSound := congrArg
-    (fun r : Σ H : Heading Nat Bool, SortedRelation H (fun _ => Nat) =>
-      Eval.encodeRelation r.2)
-    (Eval.evaluate_eq product database)
-  exact hSound.symm.trans hComputed
-
-/- Empty factors and unused binders. -/
-
 /- The empty vocabulary contains no stored cells. -/
 private def emptySchema : Schema Nat Nat Bool :=
   ⟨∅, fun _ => Heading.empty⟩
-
-/- Its instance needs no relation payloads. -/
-private def emptyDatabase : Instance emptySchema (fun _ => Nat) :=
-  fun X => False.elim (Finset.notMem_empty _ X.property)
-
-/- A missing sort empties a nonempty product heading. -/
-example : Eval.encodeRelation
-    (Eval.evaluate (((domainProductRaw emptySchema [⟨false, 7⟩]
-      (Heading.singleton 2 true)).toRAExpr? emptySchema).get (by decide))
-        emptyDatabase).2 = ∅ := by decide
-
-/- The empty product contains its unique empty tuple. -/
-example : Eval.encodeRelation
-    (Eval.evaluate (((domainProductRaw emptySchema [] Heading.empty).toRAExpr?
-      emptySchema).get (by decide))
-      emptyDatabase).2 = {∅} := by decide
 
 /- The binder is unused but still has a sorted identity. -/
 private def bound : SortedVar Bool := ⟨0, true⟩
@@ -213,12 +155,8 @@ private def boundContext : Heading Nat Bool :=
     (FreshNames.assign Tests.Freshness.fresh ∅ quantified.variablesList)
     quantified.variablesList {bound}
 
-/- The unused factor remains in syntax and evaluation. -/
-example : headingView boundContext = [(1, true)] ∧
-    Eval.encodeRelation
-      (Eval.evaluate (((domainProductRaw emptySchema [⟨false, 7⟩]
-        boundContext).toRAExpr? emptySchema).get (by decide))
-          emptyDatabase).2 = ∅ := by decide
+/- The unused factor remains in syntax. -/
+example : headingView boundContext = [(1, true)] := by decide
 
 /- Function payloads need no carrier equality. -/
 example : (match unaryDomainRaw (δ := fun _ => Nat → Nat)
@@ -227,40 +165,3 @@ example : (match unaryDomainRaw (δ := fun _ => Nat → Nat)
     | _ => (0, true, 0)) = (2, false, 9) := by decide
 
 end ReverseDomainTests
-
-------------------------------------------------------------
--- Empty Sort Universe
-------------------------------------------------------------
-
-namespace ReverseEmptySortTests
-
-/- Natural relation names retain ordinary equality. -/
-local instance : RelationNames Nat where
-  decEq := inferInstance
-
-/- Natural attributes retain ordinary equality. -/
-local instance : Attributes Nat where
-  decEq := inferInstance
-
-/- There are no syntactic sorts to interpret. -/
-local instance : Sorts Empty where
-  decEq := inferInstance
-
-/- An empty sort family needs no domain dictionary. -/
-local instance : Interpretation (fun _ : Empty => Nat) where
-  domain s := nomatch s
-
-/- The vocabulary and all headings are empty. -/
-private def schema : Schema Nat Nat Empty := ⟨∅, fun _ => Heading.empty⟩
-
-/- No stored table is needed for this empty vocabulary. -/
-private def database : Instance schema (fun _ => Nat) :=
-  fun X => False.elim (Finset.notMem_empty _ X.property)
-
-/- Nullary products compute even without any sort value. -/
-example : Eval.encodeRelation
-    (Eval.evaluate (((domainProductRaw schema [] Heading.empty).toRAExpr?
-      schema).get (by decide))
-      database).2 = {∅} := by decide
-
-end ReverseEmptySortTests

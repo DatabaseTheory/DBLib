@@ -8,7 +8,7 @@ module
 public import Mathlib.Data.Finset.Sort
 
 /-!
-Ordered finite-set enumeration for kernel execution.
+Ordered finite-set enumeration.
 Insertion sorting descends through the multiset quotient
 because its result is invariant under permutations.
 The supplied order determines the resulting list.
@@ -18,12 +18,7 @@ namespace Enumeration
 
 variable {α : Type*} [LinearOrder α]
 
-/--
-Insert at the first greater or equal list element.
-
-API tags: `kernel-reducible`.
-Requires reducing lists and the supplied comparison.
--/
+/-- Insert at the first greater or equal list element. -/
 @[expose] public def orderedInsert (a : α) : List α → List α
   | [] => [a]
   | b :: xs => if a ≤ b then a :: b :: xs
@@ -45,12 +40,7 @@ private theorem foldr_orderedInsert_eq (xs : List α) :
   | cons a xs ih =>
     rw [List.foldr_cons, List.insertionSort_cons, ih, orderedInsert_eq]
 
-/--
-Enumerate a finite set in increasing order.
-
-API tags: `kernel-reducible`.
-Requires reducing finite sets and supplied comparisons.
--/
+/-- Enumerate a finite set in increasing order. -/
 @[expose] public def elements (A : Finset α) : List α :=
   Quot.liftOn A.val (fun xs => xs.foldr orderedInsert [])
     (fun xs ys h => by

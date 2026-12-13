@@ -14,14 +14,12 @@ from schema-relative heading judgments. Constants carry
 values tagged with their syntactic sorts. The heading
 judgment follows the mathematical typing rules. Checked
 constructors package those rules for ordinary clients.
-Their raw syntax is exposed; supplied headings may contain
+Their raw syntax is exposed. Supplied headings may contain
 opaque metadata.
 
 Condition checks, heading inference, and raw-to-checked
 conversion compute independently of the typing judgments.
 Correctness laws relate the procedures to those judgments.
-Kernel reduction requires reducing input syntax, inspected
-schema headings, and supplied equality decisions.
 
 Key declarations:
 
@@ -197,10 +195,7 @@ variable {δ : ι → Type}
 
 /--
 Check condition attributes and sorts by heading lookup.
-
-API tags: `kernel-reducible`.
-Requires reducing syntax, heading metadata, and identifier
-equality. Constant payloads are not inspected.
+The check ignores constant payloads.
 -/
 @[expose] public def wellFormed (H : Heading α ι) : Condition α ι δ → Bool
   | .top => true
@@ -265,10 +260,7 @@ public theorem wellFormed_eq_true_iff
 
 /--
 Decide condition well-formedness with its Boolean check.
-
-API tags: `kernel-reducible`.
-Requires reducing syntax, heading metadata, and identifier
-equality. Constant payloads are not inspected.
+The check ignores constant payloads.
 -/
 @[reducible] public instance wellFormedDecidable
     (H : Heading α ι) (condition : Condition α ι δ) :
@@ -550,8 +542,6 @@ variable {δ : ι → Type}
 /--
 Compute an expression's heading while checking every
 schema-relative side condition.
-
-API tags: `kernel-reducible`.
 -/
 @[expose] public def heading?
     (expr : RawRAExpr Rel α ι δ)
@@ -767,8 +757,6 @@ public theorem heading?_eq_some_iff
 /--
 Decide expression well-formedness by inspecting the
 computed heading and applying checker correctness.
-
-API tags: `kernel-reducible`.
 -/
 @[reducible] public instance wellFormedDecidable
     (Γ : Schema Rel α ι) (expr : RawRAExpr Rel α ι δ) :
@@ -797,8 +785,6 @@ variable {δ : ι → Type}
 /--
 Convert raw syntax to a checked expression when heading
 computation succeeds.
-
-API tags: `kernel-reducible`.
 -/
 @[expose] public def toRAExpr?
     (expr : RawRAExpr Rel α ι δ)

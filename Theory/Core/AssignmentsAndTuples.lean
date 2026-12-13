@@ -27,12 +27,7 @@ namespace VariableContext
 
 variable {α ι : Type} [Attributes α]
 
-/--
-Find the first output variable for a known attribute.
-
-API tags: `kernel-reducible`.
-Reduction requires a reducing list and attribute equality.
--/
+/-- Find the first output variable for a known attribute. -/
 @[expose] public def outputVariable (out : List (α × SortedVar ι))
     (a : (out.map Prod.fst).toFinset) : SortedVar ι :=
   let found := out.find? fun p => decide (p.1 = a.val)
@@ -73,9 +68,6 @@ variable {α ι : Type} [Attributes α] [Sorts ι]
 /--
 Build the heading described by a named output list.
 The first occurrence determines a repeated name's sort.
-
-API tags: `kernel-reducible`.
-Reduction requires a reducing list and attribute equality.
 -/
 @[expose] public def outputHeading (out : List (α × SortedVar ι)) :
     Heading α ι where

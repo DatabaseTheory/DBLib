@@ -37,11 +37,6 @@ active-domain denotation with the source. The final
 existence theorem chooses an attribute order classically,
 so its statement requires no order assumption.
 
-Raw construction, computed headings, and the checked
-wrapper have qualified kernel-reduction contracts in
-their docstrings. The existence theorem promises no
-kernel reduction.
-
 Key declarations:
 
 * `RelAlg.RawRAExpr.toRelCalc`
@@ -414,12 +409,7 @@ variable {δ : ι → Type}
 private def columns [LinearOrder α] (H : Heading α ι) : List (α × ι) :=
   (elements H.attrs.attach).map fun a => (a.val, H.sort a)
 
-/--
-Give consecutive variable names to listed columns.
-
-API tags: `kernel-reducible`.
-Requires a reducing input list and starting name.
--/
+/-- Give consecutive variable names to listed columns. -/
 @[expose] public def allocate : List (α × ι) → Nat → List (α × SortedVar ι)
   | [], _ => []
   | (a, s) :: cols, n => (a, ⟨n, s⟩) :: allocate cols (n + 1)
@@ -437,9 +427,6 @@ private def guardOutput (out : List (α × SortedVar ι)) :
 /--
 Translate a condition using its named output variables.
 Missing attribute lookups produce falsehood.
-
-API tags: `kernel-reducible`.
-Requires reducing syntax, outputs, and equality decisions.
 -/
 @[expose] public def condition (out : List (α × SortedVar ι)) :
     Condition α ι δ → RawFormula Rel α ι δ
@@ -461,9 +448,6 @@ Requires reducing syntax, outputs, and equality decisions.
 /--
 Equate right variables to their same-named left columns.
 Missing attribute lookups produce falsehood.
-
-API tags: `kernel-reducible`.
-Requires reducing output lists and equality decisions.
 -/
 @[expose] public def equalColumns (left : List (α × SortedVar ι)) :
     List (α × SortedVar ι) → RawFormula Rel α ι δ
@@ -497,11 +481,6 @@ private def aligned (left : List (α × SortedVar ι))
 /--
 Compile raw syntax from a supplied variable-name bound.
 The result records the next unused name for composition.
-
-API tags: `kernel-reducible`.
-Requires reducing syntax, schema relation membership and
-headings, supplied ordering and equality decisions, and
-any demanded constant payloads.
 -/
 @[expose] public def compileFrom [LinearOrder α] (Γ : Schema Rel α ι) :
     RawRAExpr Rel α ι δ → Nat → RawQuery Rel α ι δ × Nat
@@ -2524,13 +2503,8 @@ variable {δ : ι → Type}
 /--
 Translate raw algebra syntax using ordered attributes and
 fresh sorted variables, beginning at variable name zero.
-
-API tags: `kernel-reducible`.
-Requires reducing syntax, schema relation membership and
-headings, supplied ordering and equality decisions, and
-any demanded constant payloads. Malformed raw inputs are
-accepted; typing and semantic guarantees concern valid
-source expressions.
+The translation accepts malformed inputs. The typing and
+correctness theorems apply to well-formed expressions.
 -/
 @[expose] public def toRelCalc (e : RawRAExpr Rel α ι δ)
     (Γ : Schema Rel α ι) : RelCalc.RawQuery Rel α ι δ :=
@@ -2558,10 +2532,6 @@ variable {δ : ι → Type} {Γ : Schema Rel α ι}
 /--
 Translate a checked expression at its computed heading.
 The stored source heading is used only in proofs.
-
-API tags: `kernel-reducible`.
-Requires the raw translation's reducing inputs and
-supplied dictionaries. The source heading may be opaque.
 -/
 @[expose] public def toRelCalc (e : RAExpr Γ δ) : RelCalc.Query Γ δ :=
   let q : RelCalc.Query Γ δ :=
@@ -2665,8 +2635,7 @@ One calculus query preserves the heading and answers of
 the algebra expression on every instance. Active domains
 contain whole-instance values and whole-query constants.
 A classically chosen attribute order instantiates the
-reference translator. This existence result has no
-kernel-reduction guarantee.
+reference translator.
 -/
 public theorem exists_relCalc (e : RAExpr Γ δ) :
     ∃ q : RelCalc.Query Γ δ,

@@ -35,9 +35,6 @@ public structure SortedVar (ι : Type) where
 
 /--
 Decide variable equality by comparing names and sorts.
-
-API tags: `kernel-reducible`.
-Requires a reducing supplied sort-equality dictionary.
 -/
 @[expose] public instance instDecidableEqSortedVar
     {ι : Type} [DecidableEq ι] : DecidableEq (SortedVar ι) :=
@@ -76,12 +73,7 @@ end Var
 
 namespace SortedVar
 
-/--
-Rename variables independently within each sort.
-
-API tags: `kernel-reducible`.
-Requires the supplied name maps to reduce.
--/
+/-- Rename variables independently within each sort. -/
 @[expose] public def rename {ι : Type} (ρ : ι → Var → Var)
     (x : SortedVar ι) : SortedVar ι :=
   ⟨ρ x.sort x.name, x.sort⟩

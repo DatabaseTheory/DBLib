@@ -21,7 +21,3 @@ globs = ["Theory.+"]
 [[lean_lib]]
 name = "Tests"
 globs = ["Tests.+"]
-
-[[lean_lib]]
-name = "Executable"
-globs = ["Executable.+"]

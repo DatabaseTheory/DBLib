@@ -20,6 +20,11 @@ set_option linter.privateModule false
 -- Generic Clients
 ------------------------------------------------------------
 
+/- Generic tuple equality needs no finite value carriers. -/
+example {α ι : Type} [Attributes α] [Sorts ι]
+    {δ : ι → Type} [Interpretation δ] (H : Heading α ι) :
+    DecidableEq (SortedTuple H δ) := inferInstance
+
 section
 
 variable {α : Type} [Attributes α] {A : Finset α}

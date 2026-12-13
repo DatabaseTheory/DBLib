@@ -145,9 +145,6 @@ variable {Rel α ι : Type} {δ : ι → Type} [Sorts ι]
 
 /--
 All variable identities, including unused binder names.
-
-API tags: `kernel-reducible`.
-Requires a reducing supplied sort-equality dictionary.
 -/
 @[expose] public def allVars :
     RawFormula Rel α ι δ → Finset (SortedVar ι)
@@ -235,10 +232,8 @@ variable {δ : ι → Type}
 /--
 Check term sorts and named relation arguments against
 schema headings, without inspecting constant values.
-
-API tags: `kernel-reducible`.
-Syntax, inspected schema metadata, and identifier equality
-must reduce. No carrier equality or interpretation is used.
+The check needs neither an interpretation nor a decision
+procedure for equality of carrier values.
 -/
 @[expose] public def wellFormed (Γ : Schema Rel α ι) :
     RawFormula Rel α ι δ → Bool
@@ -327,10 +322,6 @@ public theorem wellFormed_eq_true_iff (Γ : Schema Rel α ι)
 
 /--
 Decide formula well-formedness using its Boolean check.
-
-API tags: `kernel-reducible`.
-Requires reducing syntax, inspected schema metadata, and
-identifier equality, as specified by the Boolean check.
 -/
 @[reducible] public instance wellFormedDecidable
     (φ : RawFormula Rel α ι δ) (Γ : Schema Rel α ι) :
