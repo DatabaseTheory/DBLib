@@ -1,57 +1,44 @@
 # Conventions
 
-These recommendations describe how we write and organize DBLib. Use judgment when a different
-choice makes the mathematics clearer. The [requirements](REQUIREMENTS.md) list the binding rules.
+Contributors are expected to follow the conventions below unless there is a compelling reason
+to depart from them. Project owners and reviewers may require revisions to enforce these
+conventions. The [requirements](REQUIREMENTS.md) specify the rules that all contributions
+must satisfy before merging.
 
-## Organizing a development
+Some conventions are easy to check, such as whether a module overview lists key declarations.
+Others, such as whether a proof needs an introductory comment, require judgment.
 
-Start with the mathematical definition a reader would expect to find in a database theory
-textbook. If a different formulation is easier to use in a proof, prove the equivalence and
-use the convenient formulation there.
+## Organization and imports
 
-Place definitions and results together by subject. A construction that supplies the witness
-for a theorem often belongs next to that theorem. For example, the
-[translation from algebra to calculus](../Theory/RelAlg/ToRelCalc.lean) supplies a witness for
-one direction of [Codd's theorem](../Theory/Equiv/Codd.lean).
-
-Keep imports small. A reader working with the syntax and semantics of one language should be
-able to import them without importing a translation to another language. Put shared concepts
-in `Theory/Core/` once their common meaning is clear.
+- Group definitions and results by subject.
+- Prefer the narrowest imports that provide the declarations you need.
 
 ## Lean interfaces and proofs
 
-- Prefer Lean's `module` system. Mark the declarations intended for clients `public` and keep
-  implementation details private. Give clients useful equations or characterizations for
-  definitions with hidden bodies.
-- Use `@[expose]` when clients benefit from unfolding a definition. For a relation defined
-  by a query, a theorem characterizing membership often suffices. For instance,
-  [`RelCalc.Query.mem_answer`](../Theory/RelCalc/AdomSemantics.lean) lets clients reason
-  directly about satisfying assignments.
-- Keep `variable` declarations close to their uses. Check the resulting signature for
-  unintended assumptions, especially after adding a typeclass instance.
-- Prefer local instances, notation and simplification rules when they serve only one development.
-  Consider how a global instance, coercion or `@[simp]` lemma affects unrelated proofs.
-- Follow the formatting of the surrounding file. Aim for lines of about 100 characters,
-  breaking long statements and calculations at natural boundaries.
+- Mark declarations intended for use outside the module `public` and keep
+  implementation details `private`.
+- Use `@[expose]` when the implementation closely reflects the mathematical definition.
+  Keep incidental representation choices private and provide public theorems characterizing
+  the behavior of the definition.
+- Enclose `variable` declarations in the smallest practical `namespace` or `section`. Check
+  that the resulting declaration signatures contain only the intended assumptions.
+- Register instances globally when they represent a canonical choice for the underlying type.
+  Use local or scoped instances, notation, and simplification rules when their intended use is
+  confined to a particular development.
+- When modifying an existing file, follow its established formatting.
+- Aim for lines of about 100 characters, breaking long lines at natural boundaries.
 
 ## Writing for readers
 
-Write the module overview for someone familiar with database theory who may be new to Lean.
-Explain what the file establishes and how the main results fit together. A short list of key
-declarations can help readers find their way around a long file.
-
-Use declaration docstrings for local definitions and results. Explain a subtle invariant or
-the key idea of a long proof where it occurs. For a change that spans files, give the rationale
-in the issue or pull request and link to the relevant definitions.
+- Include a short list of key declarations in each module overview.
+- When the main idea of a proof is not apparent from its statement and structure, briefly
+  explain it in a preceding comment.
+- For a change that spans files, give the rationale in the issue or pull request and link
+  to the relevant definitions.
 
 ## Names and notation
 
-Use the following names consistently where practical, particularly in public signatures.
-Choose names for local hypotheses that suggest what they establish.
-
-A *sort* is a syntactic label. Its *carrier* is the Lean type assigned to it by an
-interpretation. Two distinct sorts can have the same carrier. In the table, `ι` indexes
-sorts and `δ s` is the carrier of `s`.
+Use the following notation wherever practical.
 
 | Parameter | Mathematical role |
 | --- | --- |

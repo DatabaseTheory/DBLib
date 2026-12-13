@@ -5,7 +5,7 @@ Start with the [manifesto](../MANIFESTO.md) for DBLib's scope, design principles
 ## Contributing
 
 - [Contribution requirements](REQUIREMENTS.md)
-- [Recommended conventions for Lean code and documentation](CONVENTIONS.md)
+- [Conventions for Lean code and documentation](CONVENTIONS.md)
 - [Building the library, running tests and checking axioms](TESTING.md)
 
 ## Reading the library

@@ -1,8 +1,12 @@
 # Agents (DBLib)
 
 Read the [requirements](docs/REQUIREMENTS.md) before editing Lean source or its documentation.
-The [conventions](docs/CONVENTIONS.md) are recommendations. Consult the affected modules and
-declaration docstrings for mathematical assumptions and interfaces.
+Follow the [conventions](docs/CONVENTIONS.md) when writing and organizing Lean code. Consult
+the affected modules and declaration docstrings for mathematical assumptions and interfaces.
+
+Report any departures from the requirements or conventions to the developer. Identify the
+rule and where the departure occurs. Flag unmet requirements as merge blockers. For departures
+from conventions, explain the rationale if known so the reviewer can assess it.
 
 | Work | Relevant guidance |
 | --- | --- |
@@ -14,3 +18,17 @@ declaration docstrings for mathematical assumptions and interfaces.
 Keep the [documentation index](docs/README.md) current. Maintain shared rules in the tracked
 guides and descriptions of the mathematics in the Lean files. Preserve recorded approvals in
 the [audit checklist](docs/AUDIT.md). Do not add routine per-directory agent guides.
+
+## Checking axiom dependencies
+
+Before proposing a merge, check new and changed library declarations against the
+[`std3` requirement](docs/REQUIREMENTS.md#proofs-and-axioms). Run `#print axioms` on each
+fully qualified name to inspect its transitive dependencies, including those introduced by
+tactics and elaborators. For private declarations, run the check in the defining module.
+
+- Replace any remaining `sorry` or `admit` with proofs. Both introduce `sorryAx`.
+- Avoid `native_decide` and `decide +native`. They introduce additional axioms that trust
+  the result of native computation.
+- Check for custom axioms, including those used by imported results.
+
+See the [testing guide](docs/TESTING.md#checking-axioms) for an example and current CI coverage.

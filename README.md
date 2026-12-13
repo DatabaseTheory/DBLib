@@ -41,7 +41,8 @@ The default `lake build` selects only `Theory`.
 Contributions are welcome. Use [Issues](https://github.com/DatabaseTheory/DBLib/issues) for bugs and
 unclear definitions, and [Discussions](https://github.com/DatabaseTheory/DBLib/discussions) for
 questions and ideas. Read the [requirements](docs/REQUIREMENTS.md) before opening a pull request.
-The [conventions](docs/CONVENTIONS.md) offer guidance on writing and organizing Lean code.
+Contributors are expected to follow the [conventions](docs/CONVENTIONS.md) for writing and
+organizing Lean code.
 
 ## License
 
