@@ -17,11 +17,30 @@ execution contracts, and validation; Lean docstrings explain the mathematics.
 - Follow the [architecture's placement and logical trust policy](ARCHITECTURE.md). It governs
   mathematical assumptions, classical definitions, and the proofs produced by tactics or elaborators.
 
+## File Headers
+
+Begin every Lean file with a copyright and authorship header, immediately followed by `module`:
+
+```lean
+/-
+Copyright (c) <year> <original authors>. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: <author>, <author>, ...
+-/
+module
+```
+
+The copyright line records the year the file was created and its original author or authors, and
+does not change when the file is later edited. The `Authors` line lists everyone who made
+significant contributions to the writing or design of the file; add a contributor's name there when
+their changes meet that standard.
+
 ## Module Interfaces
 
-Start module-system files with `module`. Mark public declarations explicitly and keep implementation
-helpers private by default. Use `/-! ... -/` for a module overview explaining its mathematical
-purpose and specification, and `/-- ... -/` docstrings for public declarations and fields.
+After the file header, start module-system files with `module`. Mark public declarations
+explicitly and keep implementation helpers private by default. Use `/-! ... -/` for a module
+overview explaining its mathematical purpose and specification, and `/-- ... -/` docstrings for
+public declarations and fields.
 Document their role, meaningful assumptions, and supported guarantees. Explain non-obvious helper
 constructions and proof arguments where that helps readers understand the implementation.
 
