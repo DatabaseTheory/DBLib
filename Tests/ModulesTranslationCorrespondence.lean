@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.Core.Query
+import DBLib.Core.Query
 import Lean
 
 /-!

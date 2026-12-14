@@ -5,8 +5,8 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.Core.AssignmentsAndTuples
-import Theory.RelCalc.AdomSemantics
+import DBLib.Core.AssignmentsAndTuples
+import DBLib.RelCalc.AdomSemantics
 
 /-!
 Ordinary clients of fixed whole-query active domains.

@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.Core.FinRelation
+import DBLib.Core.FinRelation
 
 /-!
 Ordinary-import checks of dependent tuples and finite

@@ -6,10 +6,11 @@ The [manifesto](../MANIFESTO.md#governance) describes the review and approval pr
 
 ## Proofs and axioms
 
-- Every library declaration must pass Lean's kernel checks. The only axioms it may depend on,
-  directly or indirectly, are `propext`, `Classical.choice` and `Quot.sound` (collectively `std3`).
-- Do not mark library declarations `unsafe`. DBLib allows classical reasoning as well as
-  `noncomputable` and `partial` definitions.
+- Every library declaration, public or private, except those marked `unsafe`, may depend
+  directly or indirectly only on the axioms `propext`, `Classical.choice` and `Quot.sound`
+  (collectively `std3`).
+- Classical reasoning, `noncomputable` definitions and `partial` definitions are permitted.
+  Unsafe implementations are permitted for runtime execution.
 - Use the `only` forms of the simplification tactics (`simp only` and `simpa only`).
   Keep the flexible-simp linter enabled.
 
@@ -42,9 +43,9 @@ The [manifesto](../MANIFESTO.md#governance) describes the review and approval pr
 
 ## Builds and review
 
-- Keep library code in `Theory/` independent of tests and documentation tooling. Put tests in
+- Keep library code in `DBLib/` independent of tests and documentation tooling. Put tests in
   `Tests/`. Test the public interface through ordinary imports, without `import all`.
-- The library and tests must build with the pinned toolchain. Run `lake build Theory Tests`
+- The library and tests must build with the pinned toolchain. Run `lake build DBLib Tests`
   from the repository root. The [testing guide](TESTING.md) lists individual targets and the
   checks performed in CI.
 - Identify changes to public definitions, theorem statements and assumptions in the pull request.

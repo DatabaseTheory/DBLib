@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.Core.Instance
+public import DBLib.Core.Instance
 
 /-!
 Fixed active domains contain explicitly supplied constants

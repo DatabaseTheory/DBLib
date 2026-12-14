@@ -11,7 +11,7 @@ from conventions, explain the rationale if known so the reviewer can assess it.
 | Work | Relevant guidance |
 | --- | --- |
 | Scope, design decisions or review | [Manifesto](MANIFESTO.md) |
-| Translations or Codd's theorem | [Codd](Theory/Equiv/Codd.lean) and the relevant translator's module overview and docstrings |
+| Translations or Codd's theorem | [Codd](DBLib/Equiv/Codd.lean) and the relevant translator's module overview and docstrings |
 | Tests, builds or CI | [Testing](docs/TESTING.md) |
 | Generated API documentation | [Documentation build](docs/docbuild/README.md) |
 
@@ -22,9 +22,12 @@ the [audit checklist](docs/AUDIT.md). Do not add routine per-directory agent gui
 ## Checking axiom dependencies
 
 Before proposing a merge, check new and changed library declarations against the
-[`std3` requirement](docs/REQUIREMENTS.md#proofs-and-axioms). Run `#print axioms` on each
-fully qualified name to inspect its transitive dependencies, including those introduced by
-tactics and elaborators. For private declarations, run the check in the defining module.
+[`std3` requirement](docs/REQUIREMENTS.md#proofs-and-axioms). Skip only declarations Lean
+marks `unsafe`. Include private declarations and `partial` definitions.
+
+Run `#print axioms` on each fully qualified name to inspect its transitive dependencies,
+including those introduced by tactics and elaborators. For private declarations, run the
+check in the defining module.
 
 - Replace any remaining `sorry` or `admit` with proofs. Both introduce `sorryAx`.
 - Avoid `native_decide` and `decide +native`. They introduce additional axioms that trust

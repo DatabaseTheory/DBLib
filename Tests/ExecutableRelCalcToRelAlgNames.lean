@@ -6,10 +6,10 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 module
 
 import Tests.Support.Freshness
-import Theory.Core.FreshNames
-import Theory.Core.AssignmentsAndTuples
-import Theory.Core.Schema
-import Theory.RelCalc.ToRelAlg
+import DBLib.Core.FreshNames
+import DBLib.Core.AssignmentsAndTuples
+import DBLib.Core.Schema
+import DBLib.RelCalc.ToRelAlg
 
 /-!
 Ordinary-import reductions of reverse naming support.

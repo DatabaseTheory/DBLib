@@ -5,9 +5,9 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.Core.Query
-public import Theory.RelAlg.ToRelCalc
-public import Theory.RelCalc.ToRelAlg
+public import DBLib.Core.Query
+public import DBLib.RelAlg.ToRelCalc
+public import DBLib.RelCalc.ToRelAlg
 
 /-!
 Codd's theorem for named, sorted finite relations.

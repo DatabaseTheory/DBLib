@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.Core.Tuple
+public import DBLib.Core.Tuple
 
 /-!
 A finite relation is a finite set of dependent tuples.

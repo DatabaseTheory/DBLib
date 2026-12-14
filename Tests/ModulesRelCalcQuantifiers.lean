@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.RelCalc.Quantifiers
+import DBLib.RelCalc.Quantifiers
 
 /-!
 Ordinary-import checks for finite quantifier blocks.

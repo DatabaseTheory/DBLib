@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.Core.Variables
+public import DBLib.Core.Variables
 
 /-!
 An assignment gives each sorted variable a value of its

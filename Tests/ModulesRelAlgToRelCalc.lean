@@ -5,14 +5,14 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.RelAlg.ToRelCalc
-import Theory.RelAlg.Properties
+import DBLib.RelAlg.ToRelCalc
+import DBLib.RelAlg.Properties
 
 /-!
 Ordinary-import clients of algebra-to-calculus existence.
 Test-local choice supplies a witness at the source heading;
 its answer law supports composed and boundary examples.
-The reference translator is available through the Theory
+The reference translator is available through the DBLib
 import; its proof helpers stay private. A kernel
 fixture observes its complete output and computed heading.
 -/
@@ -374,7 +374,7 @@ private def renamed : RelAlg.RAExpr schema (fun _ => Nat) :=
 private def projected : RelAlg.RAExpr schema (fun _ => Nat) :=
   (RelAlg.RAExpr.relation ⟨0, by decide⟩).project {4} (by decide)
 
-/- The Theory import reduces the complete renamed query. -/
+/- The DBLib import reduces the complete renamed query. -/
 example : queryView renamed.toRelCalc.raw =
     (atom, [(9, 0, false), (4, 1, true)]) := by decide
 

@@ -6,8 +6,8 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 module
 
 import Tests.Support.Freshness
-import Theory.RelCalc.ToRelAlg
-import Theory.RelAlg.Syntax
+import DBLib.RelCalc.ToRelAlg
+import DBLib.RelAlg.Syntax
 
 /-!
 Raw reverse translation computes through ordinary imports.

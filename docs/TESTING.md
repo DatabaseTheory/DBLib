@@ -4,10 +4,10 @@ Use the [pinned Lean toolchain](../lean-toolchain) and the Mathlib revision in
 [lakefile.toml](../lakefile.toml). Follow the [build instructions](../README.md#build)
 for a fresh checkout.
 
-The default `lake build` builds `Theory`. To build the library and run the tests as in CI, use
+The default `lake build` builds `DBLib`. To build the library and run the tests as in CI, use
 
 ```sh
-lake build Theory Tests
+lake build DBLib Tests
 ```
 
 A single target builds its imports too. For example, when working on algebra syntax, try
@@ -19,7 +19,7 @@ lake build Tests.ModulesRelAlgSyntax Tests.ExecutableRelAlgSyntax
 ## Test map
 
 Each name in the table is a module under [Tests](../Tests). Use the prefix `Tests.` in Lake
-commands. Names beginning with `Executable` refer to examples of computations in `Theory`.
+commands. Names beginning with `Executable` refer to examples of computations in `DBLib`.
 
 | Modules | What they check |
 | --- | --- |
@@ -60,12 +60,16 @@ translation that depends on unfolding it.
 To inspect the transitive axiom dependencies of a declaration, use an ordinary Lean client.
 
 ```lean
-import Theory.Equiv.Codd
+import DBLib.Equiv.Codd
 
 #print axioms RelAlgRelCalc.codd
 ```
 
-Compare the output with the [allowed axioms](REQUIREMENTS.md#proofs-and-axioms).
+Compare the output with the [allowed axioms](REQUIREMENTS.md#proofs-and-axioms). The same
+check applies to definitions, which can contain proofs. Only declarations marked `unsafe`
+are exempt. A check of a function's axioms says nothing about the correctness of an
+`unsafe` implementation substituted at runtime.
+
 [ModulesCodd](../Tests/ModulesCodd.lean) checks this bound for Codd's theorem, both translation
 correctness theorems and both existence theorems. A passing build establishes this check only
 for those five results.
@@ -75,7 +79,7 @@ for those five results.
 - [Lean CI](../.github/workflows/lean_action_ci.yml) builds both targets on pushes, pull
   requests and manual runs.
 - [API documentation](../.github/workflows/docs.yml) runs manually and uploads an `api-docs`
-  artifact for `Theory.Core.Instance` and its imports. The [documentation guide](docbuild/README.md)
+  artifact for `DBLib.Core.Instance` and its imports. The [documentation guide](docbuild/README.md)
   describes the separate Lake project and how to preview its output.
 - [Dependency updates](../.github/workflows/update.yml) run manually and propose updates
   through a pull request or report a failure in an issue.

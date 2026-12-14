@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.Core.Basic
+public import DBLib.Core.Basic
 public import Mathlib.Data.Finset.Lattice.Fold
 
 /-!

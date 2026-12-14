@@ -5,13 +5,13 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.Core.Enumeration
-import Theory.Core.AssignmentsAndTuples
+import DBLib.Core.Enumeration
+import DBLib.Core.AssignmentsAndTuples
 
 /-!
 Ordinary-import regressions for shared translation support.
 Ordered enumeration must reduce in the kernel through the
-Theory path, and computed output headings must expose their
+DBLib path, and computed output headings must expose their
 attributes and sorts, including the first-entry fallback for
 repeated output names.
 -/

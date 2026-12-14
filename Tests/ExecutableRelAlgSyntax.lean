@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.RelAlg.Syntax
+import DBLib.RelAlg.Syntax
 
 /-!
 Reference heading checks and conversion reduce through

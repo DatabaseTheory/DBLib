@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.RelCalc.ToRelAlg
+import DBLib.RelCalc.ToRelAlg
 
 /-!
 Checked queries preserve fixed-domain semantics.

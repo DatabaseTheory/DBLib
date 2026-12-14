@@ -5,9 +5,9 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.Core.Instance
-public import Theory.Core.Tuple
-public import Theory.RelAlg.Syntax
+public import DBLib.Core.Instance
+public import DBLib.Core.Tuple
+public import DBLib.RelAlg.Syntax
 import Mathlib.Data.Finset.Prod
 
 /-!

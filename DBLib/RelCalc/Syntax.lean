@@ -5,9 +5,9 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.Core.Schema
-public import Theory.Core.Variables
-public import Theory.Core.AssignmentsAndTuples
+public import DBLib.Core.Schema
+public import DBLib.Core.Variables
+public import DBLib.Core.AssignmentsAndTuples
 public import Mathlib.Data.Finset.Basic
 
 /-!

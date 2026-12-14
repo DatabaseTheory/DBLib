@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.Core.Basic
+public import DBLib.Core.Basic
 
 /-!
 A map `F : κ → Type` selects a value type for each

@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.RelCalc.AdomSemantics
+import DBLib.RelCalc.AdomSemantics
 
 /-!
 Ordinary-import clients use the calculus's typing and

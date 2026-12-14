@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.Core.Interpretation
+import DBLib.Core.Interpretation
 
 /-!
 Ordinary-import checks of Interpretation's public API.

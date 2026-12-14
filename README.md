@@ -14,13 +14,13 @@ the database theory community can take part.
 ## Status
 
 DBLib is under active development. Its first milestone is a proof of
-[Codd's theorem](Theory/Equiv/Codd.lean): relational algebra and active-domain relational calculus
+[Codd's theorem](DBLib/Equiv/Codd.lean): relational algebra and active-domain relational calculus
 define the same functions on named, sorted finite relations. The next targets are conjunctive
 queries and Datalog.
 
 | Directory | Contents |
 | --- | --- |
-| [`Theory/`](Theory) | The mathematical library. |
+| [`DBLib/`](DBLib) | The mathematical library. |
 | [`Tests/`](Tests) | Tests of the public interfaces and examples. |
 | [`docs/`](docs/README.md) | Contributor guides, testing and API documentation. |
 
@@ -31,10 +31,16 @@ build the library:
 
 ```sh
 lake exe cache get
-lake build Theory Tests
+lake build DBLib Tests
 ```
 
-The default `lake build` selects only `Theory`.
+The default `lake build` selects only `DBLib`.
+
+## Logical trust
+
+DBLib requires every theorem to depend only on Lean's three standard axioms, directly or
+indirectly. See the [requirements](docs/REQUIREMENTS.md#proofs-and-axioms) for the full rule
+and the [testing guide](docs/TESTING.md#checking-axioms) for how to check a declaration.
 
 ## Contributing
 

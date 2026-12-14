@@ -1,7 +1,7 @@
 name = "DBLib"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["Theory"]
+defaultTargets = ["DBLib"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -15,8 +15,8 @@ scope = "leanprover-community"
 rev = "v4.30.0-rc1"
 
 [[lean_lib]]
-name = "Theory"
-globs = ["Theory.+"]
+name = "DBLib"
+globs = ["DBLib.+"]
 
 [[lean_lib]]
 name = "Tests"

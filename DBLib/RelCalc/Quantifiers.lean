@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.RelCalc.Satisfaction
+public import DBLib.RelCalc.Satisfaction
 
 /-!
 Finite quantifier blocks bind sorted variables in list

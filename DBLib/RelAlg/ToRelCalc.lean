@@ -5,15 +5,15 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.RelAlg.Semantics
-public import Theory.RelCalc.Quantifiers
-import Theory.RelCalc.Renaming
-import Theory.RelAlg.Properties
-public import Theory.Core.Enumeration
-public import Theory.Core.AssignmentsAndTuples
-public import Theory.Core.Query
-public import Theory.RelCalc.AdomSemantics
-public import Theory.RelCalc.Syntax
+public import DBLib.RelAlg.Semantics
+public import DBLib.RelCalc.Quantifiers
+import DBLib.RelCalc.Renaming
+import DBLib.RelAlg.Properties
+public import DBLib.Core.Enumeration
+public import DBLib.Core.AssignmentsAndTuples
+public import DBLib.Core.Query
+public import DBLib.RelCalc.AdomSemantics
+public import DBLib.RelCalc.Syntax
 import Mathlib.SetTheory.Cardinal.Order
 
 /-!

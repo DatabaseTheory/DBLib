@@ -5,8 +5,8 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.Core.Enumeration
-public import Theory.Core.Heading
+public import DBLib.Core.Enumeration
+public import DBLib.Core.Heading
 
 /-!
 A schema has a finite relation vocabulary and a local

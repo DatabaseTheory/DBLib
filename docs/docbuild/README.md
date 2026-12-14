@@ -1,7 +1,7 @@
 # API Documentation Build
 
 This nested Lake project generates searchable HTML documentation from the public declarations
-and docstrings in `Theory`. It uses [doc-gen4](https://github.com/leanprover/doc-gen4)
+and docstrings in `DBLib`. It uses [doc-gen4](https://github.com/leanprover/doc-gen4)
 at the release matching the repository's Lean toolchain. Documentation dependencies are isolated
 from the production library's dependency graph.
 
@@ -9,13 +9,12 @@ From this directory, run:
 
 ```sh
 lake clean docbuild
-lake build +Theory.Core.Instance:docs
+lake build +DBLib.Core.Instance:docs
 ```
 
 The site includes dependency documentation supplied by doc-gen4. The current target documents
-`Theory.Core.Instance` and its imported Core foundations:
-Basic, Interpretation, Heading, Tuple, FinRelation, and Schema. Expand the target when
-broader documentation coverage is needed.
+`DBLib.Core.Instance` and the modules it imports directly or indirectly. Expand the target
+when broader documentation coverage is needed.
 
 The clean step clears only this project's generated data, preserving dependency build caches.
 Use it for each documentation build: this pinned generator can retain old HTML after docstring

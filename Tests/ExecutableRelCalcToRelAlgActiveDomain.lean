@@ -6,9 +6,9 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 module
 
 import Tests.Support.Freshness
-import Theory.Core.FreshNames
-import Theory.RelAlg.ActiveDomain
-import Theory.RelCalc.ToRelAlg
+import DBLib.Core.FreshNames
+import DBLib.RelAlg.ActiveDomain
+import DBLib.RelCalc.ToRelAlg
 
 /-!
 Ordinary-import domain construction tests.

@@ -6,9 +6,9 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 module
 
 import Tests.Support.Heading
-import Theory.RelAlg.ToRelCalc
-import Theory.Core.Heading
-import Theory.RelAlg.Properties
+import DBLib.RelAlg.ToRelCalc
+import DBLib.Core.Heading
+import DBLib.RelAlg.Properties
 
 /-!
 Ordinary-import checks force complete raw query syntax,

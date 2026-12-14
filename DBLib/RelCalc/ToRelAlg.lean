@@ -5,12 +5,12 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.Core.FreshNames
-public import Theory.Core.Schema
-public import Theory.Core.Query
-public import Theory.RelAlg.Properties
-public import Theory.RelAlg.ActiveDomain
-public import Theory.RelCalc.AdomSemantics
+public import DBLib.Core.FreshNames
+public import DBLib.Core.Schema
+public import DBLib.Core.Query
+public import DBLib.RelAlg.Properties
+public import DBLib.RelAlg.ActiveDomain
+public import DBLib.RelCalc.AdomSemantics
 import Mathlib.Data.List.Dedup
 import Mathlib.SetTheory.Cardinal.Order
 

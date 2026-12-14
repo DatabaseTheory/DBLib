@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.Core.AssignmentsAndTuples
+import DBLib.Core.AssignmentsAndTuples
 
 /-!
 Ordinary clients of named assignment/tuple correspondence.

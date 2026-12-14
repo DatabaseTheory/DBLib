@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.RelAlg.Semantics
+public import DBLib.RelAlg.Semantics
 
 /-!
 Algebra evaluation cannot create new data values. Every

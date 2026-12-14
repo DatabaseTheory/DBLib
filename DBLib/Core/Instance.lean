@@ -5,8 +5,8 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.Core.FinRelation
-public import Theory.Core.Schema
+public import DBLib.Core.FinRelation
+public import DBLib.Core.Schema
 
 /-!
 A database instance assigns a finite relation to each

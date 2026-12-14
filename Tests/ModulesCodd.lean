@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.Equiv.Codd
+import DBLib.Equiv.Codd
 import Lean
 
 /-!

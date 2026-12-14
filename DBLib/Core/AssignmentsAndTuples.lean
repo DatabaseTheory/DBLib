@@ -5,8 +5,8 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.Core.Assignment
-public import Theory.Core.Tuple
+public import DBLib.Core.Assignment
+public import DBLib.Core.Tuple
 
 /-!
 Named outputs connect assignments and tuples.

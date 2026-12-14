@@ -5,8 +5,8 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.Core.AssignmentsAndTuples
-public import Theory.RelCalc.Satisfaction
+public import DBLib.Core.AssignmentsAndTuples
+public import DBLib.RelCalc.Satisfaction
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Fintype.Sigma

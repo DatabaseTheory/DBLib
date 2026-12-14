@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.RelCalc.Syntax
+import DBLib.RelCalc.Syntax
 
 /-!
 Formula typing checks reduce through the ordinary syntax

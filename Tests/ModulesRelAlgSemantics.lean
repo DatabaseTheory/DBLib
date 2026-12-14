@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.RelAlg.Semantics
+import DBLib.RelAlg.Semantics
 
 /-!
 Ordinary-import clients reason about hidden relational

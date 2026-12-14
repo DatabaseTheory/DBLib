@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.Core.Interpretation
+public import DBLib.Core.Interpretation
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.Fintype.Sets
 

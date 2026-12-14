@@ -5,9 +5,9 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.Core.Assignment
-public import Theory.Core.Instance
-public import Theory.RelCalc.Syntax
+public import DBLib.Core.Assignment
+public import DBLib.Core.Instance
+public import DBLib.RelCalc.Syntax
 
 /-!
 Satisfaction interprets formulas over an instance and

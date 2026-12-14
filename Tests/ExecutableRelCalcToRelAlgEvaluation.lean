@@ -7,8 +7,8 @@ module
 
 import Tests.Support.Heading
 import Tests.Support.Freshness
-import Theory.RelCalc.ToRelAlg
-import Theory.Core.Heading
+import DBLib.RelCalc.ToRelAlg
+import DBLib.Core.Heading
 
 /-!
 The fixtures cover heterogeneous carriers, named aliases,
