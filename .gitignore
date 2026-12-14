@@ -1,0 +1,13 @@
+# Lean / Lake build artifacts
+/.lake
+/docs/docbuild/.lake
+
+# OS metadata
+.DS_Store
+
+# Python caches
+__pycache__/
+
+# Local scratch and generated output
+/tmp/
+/output/
