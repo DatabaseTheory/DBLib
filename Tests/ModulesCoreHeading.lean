@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.Core.Heading
+import DBLib.Core.Heading
 
 /-!
 Ordinary-import checks of the heading mathematical API

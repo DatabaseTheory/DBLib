@@ -1,29 +1,37 @@
 # Agents (DBLib)
 
-DBLib formalizes database theory and verified database algorithms in Lean.
-This file is the entry point for repository instructions; the linked documents
-are authoritative for their subjects.
+Read the [requirements](docs/REQUIREMENTS.md) before editing Lean source or its documentation.
+Follow the [conventions](docs/CONVENTIONS.md) when writing and organizing Lean code. Consult
+the affected modules and declaration docstrings for mathematical assumptions and interfaces.
 
-## Before Editing
+Report any departures from the requirements or conventions to the developer. Identify the
+rule and where the departure occurs. Flag unmet requirements as merge blockers. For departures
+from conventions, explain the rationale if known so the reviewer can assess it.
 
-Read [Conventions](docs/CONVENTIONS.md) before changing maintained source or
-its documentation. Then select the guidance relevant to the work:
-
-| Work | Required guidance |
+| Work | Relevant guidance |
 | --- | --- |
-| Placement, dependencies, assumptions, or logical trust | [Architecture](docs/ARCHITECTURE.md) |
-| Foundations, query syntax, or semantics | [Architecture](docs/ARCHITECTURE.md) and affected declaration docstrings |
-| Translations or Codd's theorem | [Codd](Theory/Equiv/Codd.lean) and the relevant translator's module overview and docstrings |
-| Evaluators, concrete representations, or kernel execution | [API tags](docs/API_TAGS.md), [Testing](docs/TESTING.md), and affected declaration docstrings |
-| Tests, builds, or CI | [Testing](docs/TESTING.md) |
+| Scope, design decisions or review | [Manifesto](MANIFESTO.md) |
+| Translations or Codd's theorem | [Codd](DBLib/Equiv/Codd.lean) and the relevant translator's module overview and docstrings |
+| Tests, builds or CI | [Testing](docs/TESTING.md) |
 | Generated API documentation | [Documentation build](docs/docbuild/README.md) |
 
-Consult declaration docstrings for the API contracts affected by a change.
-Preserve the recorded approvals in [the audit checklist](docs/AUDIT.md).
-Required constraints belong in tracked documentation, not only in local notes.
+Keep the [documentation index](docs/README.md) current. Maintain shared rules in the tracked
+guides and descriptions of the mathematics in the Lean files. Preserve recorded approvals in
+the [audit checklist](docs/AUDIT.md). Do not add routine per-directory agent guides.
 
-## Documentation Maintenance
+## Checking axiom dependencies
 
-Use the [documentation index](docs/README.md) to find each topic's home.
-Maintain shared rules there and declaration-specific guarantees in Lean docstrings.
-Do not duplicate this guide or add routine per-directory agent guides.
+Before proposing a merge, check new and changed library declarations against the
+[`std3` requirement](docs/REQUIREMENTS.md#proofs-and-axioms). Skip only declarations Lean
+marks `unsafe`. Include private declarations and `partial` definitions.
+
+Run `#print axioms` on each fully qualified name to inspect its transitive dependencies,
+including those introduced by tactics and elaborators. For private declarations, run the
+check in the defining module.
+
+- Replace any remaining `sorry` or `admit` with proofs. Both introduce `sorryAx`.
+- Avoid `native_decide` and `decide +native`. They introduce additional axioms that trust
+  the result of native computation.
+- Check for custom axioms, including those used by imported results.
+
+See the [testing guide](docs/TESTING.md#checking-axioms) for an example and current CI coverage.

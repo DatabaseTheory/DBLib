@@ -5,11 +5,11 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.RelAlg.Syntax
+import DBLib.RelAlg.Syntax
 
 /-!
 Ordinary-import clients build checked expressions and
-prove their structural properties through the Theory API.
+prove their structural properties through the DBLib API.
 -/
 
 /- This regression module intentionally exports no API. -/

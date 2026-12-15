@@ -5,8 +5,8 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.Core.AssignmentsAndTuples
-import Theory.RelCalc.Syntax
+import DBLib.Core.AssignmentsAndTuples
+import DBLib.RelCalc.Syntax
 
 /-!
 Ordinary clients of sorted names and named correspondence.

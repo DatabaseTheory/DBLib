@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.Core.Enumeration
+import DBLib.Core.Enumeration
 
 /-!
 Ordinary-import ordered enumeration regressions.

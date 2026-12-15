@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.RelCalc.ToRelAlg
+import DBLib.RelCalc.ToRelAlg
 import Lean
 
 /-!
@@ -423,7 +423,7 @@ example :
 end
 
 ------------------------------------------------------------
--- Kernel Reduction Through the Theory Import
+-- Kernel Reduction Through the DBLib Import
 ------------------------------------------------------------
 
 namespace ReverseKernelTests
@@ -553,7 +553,7 @@ private def expected : SyntaxView :=
               (.empty [(6, false)]))
             .top))))))
 
-/- The complete raw target computes through Theory alone. -/
+/- The complete raw target computes through DBLib alone. -/
 example : syntaxView (rawQuery.toRelAlg schema fresh) = expected := by
   decide
 

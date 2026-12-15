@@ -6,11 +6,9 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 module
 
 import Tests.Support.Heading
-import Theory.RelAlg.ToRelCalc
-import Executable.RelCalc.AdomSemantics
-import Executable.RelAlg.Semantics
-import Theory.Core.Heading
-import Theory.RelAlg.Properties
+import DBLib.RelAlg.ToRelCalc
+import DBLib.Core.Heading
+import DBLib.RelAlg.Properties
 
 /-!
 Ordinary-import checks force complete raw query syntax,
@@ -358,14 +356,18 @@ example :
 end
 
 ------------------------------------------------------------
--- Computed Headings and Complete Answers
+-- Computed Headings
 ------------------------------------------------------------
 
 namespace ForwardAnswerTests
 
 open RelAlg
 
-attribute [local instance] DataValue.decEq
+/- The fixture must stay hidden across ordinary imports. -/
+example {α ι : Type} [Attributes α] [Sorts ι]
+    (H : Heading α ι) : Tests.hiddenHeading H = H := by
+  fail_if_success unfold Tests.hiddenHeading
+  exact Tests.hiddenHeading_eq H
 
 /- Natural relation identifiers have reducing equality. -/
 local instance : RelationNames Nat where
@@ -384,12 +386,6 @@ private abbrev carrier : Bool → Type
   | false => Nat
   | true => String
 
-/- Concrete dictionaries supply defaults and equality. -/
-local instance : Interpretation carrier where
-  domain s := match s with
-    | false => { inhabited := ⟨7⟩, decEq := inferInstance }
-    | true => { inhabited := ⟨"hello"⟩, decEq := inferInstance }
-
 /- Input metadata has one numeric and one text column. -/
 private abbrev heading : Heading Nat Bool :=
   Heading.join (Heading.singleton 0 false)
@@ -398,14 +394,6 @@ private abbrev heading : Heading Nat Bool :=
 /- The sole stored relation has computational metadata. -/
 private abbrev schema : Schema Nat Nat Bool :=
   ⟨{0}, fun _ => heading⟩
-
-/- The stored row contains both concrete carrier values. -/
-private def database : Instance schema carrier :=
-  fun _ => {fun _ => default}
-
-/- Empty tables supply no active values in either sort. -/
-private def emptyDatabase : Instance schema carrier :=
-  fun _ => ∅
 
 /- Renaming records the computed output heading. -/
 private def renamed : RAExpr schema carrier :=
@@ -420,119 +408,7 @@ private def joined : RAExpr schema carrier :=
       rw [Tests.hiddenHeading_eq]
       exact e.wf }
 
-/- The expected graph lists every heterogeneous payload. -/
-private def expected : Eval.Relation Nat carrier :=
-  {{(3, ⟨false, 7⟩), (1, ⟨true, "hello"⟩)}}
-
 /- The target computes independently of stored headings. -/
 example : joined.toRelCalc.heading.attrs = {1, 3} := by decide
 
-/- Complete answer encoding forces both actual payloads. -/
-example : Eval.encodeRelation
-    (RelCalc.Eval.answer joined.toRelCalc database) = expected := by
-  decide
-
-/- Computation certifies the original Theory result. -/
-example : Eval.encodeRelation (joined.eval database) = expected := by
-  have hComputed : Eval.encodeRelation
-      (RelCalc.Eval.answer joined.toRelCalc database) = expected := by
-    decide
-  have hSound := congrArg
-    (fun result : Σ H : Heading Nat Bool, SortedRelation H carrier =>
-      Eval.encodeRelation result.2)
-    (QueryDenotation.eval_eq joined.toRelCalc_correct database)
-  change Eval.encodeRelation (joined.eval database) =
-    Eval.encodeRelation (joined.toRelCalc.answer database) at hSound
-  rw [← RelCalc.Eval.answer_eq] at hSound
-  exact hSound.trans hComputed
-
-/- Negative and projected contexts retain constants. -/
-private def negativeProjected : RAExpr schema carrier :=
-  let selected := (RAExpr.singleton 0 ⟨false, 7⟩).select
-    (.neg (.equalConst 0 ⟨false, 11⟩)) (by
-      apply (Condition.wellFormed_neg_iff _ _).mpr
-      apply (Condition.wellFormed_equalConst_iff _ _ _).mpr
-      exact ⟨Finset.mem_singleton_self _, rfl⟩)
-  (selected.difference (RAExpr.singleton 0 ⟨false, 9⟩) rfl).project ∅
-    (Finset.empty_subset _)
-
-/- Whole-query constants permit the projected witness. -/
-example : Eval.encodeRelation
-    (RelCalc.Eval.answer negativeProjected.toRelCalc emptyDatabase) =
-      {∅} := by decide
-
-/- Difference also computes the complete empty relation. -/
-example : Eval.encodeRelation
-    (RelCalc.Eval.answer (joined.difference joined rfl).toRelCalc
-      database) = ∅ := by decide
-
-/- Nullary truth returns its row over empty domains. -/
-example : Eval.encodeRelation (RelCalc.Eval.answer
-    (RAExpr.top : RAExpr schema carrier).toRelCalc emptyDatabase) = {∅} := by
-  decide
-
-/- Nullary union preserves truth over empty domains. -/
-example : Eval.encodeRelation (RelCalc.Eval.answer
-    ((RAExpr.top : RAExpr schema carrier).union RAExpr.top rfl).toRelCalc
-      emptyDatabase) = {∅} := by decide
-
-/- Nullary join preserves truth without domain witnesses. -/
-example : Eval.encodeRelation (RelCalc.Eval.answer
-    ((RAExpr.top : RAExpr schema carrier).join RAExpr.top
-      (Heading.Compatible.refl _)).toRelCalc emptyDatabase) = {∅} := by
-  decide
-
-/- Existing active values do not change nullary truth. -/
-example : Eval.encodeRelation (RelCalc.Eval.answer
-    (RAExpr.top : RAExpr schema carrier).toRelCalc database) = {∅} := by
-  decide
-
-/- Nullary falsity remains empty without active values. -/
-example : Eval.encodeRelation (RelCalc.Eval.answer
-    (RAExpr.empty Heading.empty : RAExpr schema carrier).toRelCalc
-      emptyDatabase) = ∅ := by decide
-
 end ForwardAnswerTests
-
-------------------------------------------------------------
--- Checked Empty Sort Universes
-------------------------------------------------------------
-
-namespace ForwardEmptySortAnswers
-
-/- Relation names need no inhabited sort universe. -/
-local instance : RelationNames Nat where
-  decEq := inferInstance
-
-/- Attribute ordering is independent of available sorts. -/
-local instance : Attributes Nat where
-  decEq := inferInstance
-
-/- There is no syntactic sort to assign or enumerate. -/
-local instance : Sorts Empty where
-  decEq := inferInstance
-
-/- An empty interpretation has no carrier obligations. -/
-local instance : Interpretation (Empty.elim : Empty → Type) where
-  domain s := nomatch s
-
-/- The empty schema asks for no relation heading. -/
-private def schema : Schema Nat Nat Empty :=
-  ⟨∅, fun X => False.elim (Finset.notMem_empty X.val X.property)⟩
-
-/- There are no input tables from which to read values. -/
-private def database : Instance schema Empty.elim :=
-  fun X => False.elim (Finset.notMem_empty X.val X.property)
-
-/- The checked path computes without inventing sorts. -/
-example : RelAlg.Eval.encodeRelation (RelCalc.Eval.answer
-    (RelAlg.RAExpr.top : RelAlg.RAExpr schema Empty.elim).toRelCalc
-      database) = {∅} := by decide
-
-/- Empty nullary answers also need no sort or carrier. -/
-example :
-    let e : RelAlg.RAExpr schema Empty.elim := .empty Heading.empty
-    RelAlg.Eval.encodeRelation
-      (RelCalc.Eval.answer e.toRelCalc database) = ∅ := by decide
-
-end ForwardEmptySortAnswers

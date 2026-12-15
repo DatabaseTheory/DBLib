@@ -27,7 +27,7 @@ jobs:
 
       - name: Generate API documentation
         working-directory: docs/docbuild
-        run: lake build +Theory.Core.Instance:docs
+        run: lake build +DBLib.Core.Instance:docs
 
       - name: Upload API documentation
         uses: actions/upload-artifact@v4

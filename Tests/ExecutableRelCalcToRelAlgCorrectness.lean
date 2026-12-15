@@ -5,21 +5,17 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Tests.Support.Freshness
-import Theory.RelCalc.ToRelAlg
-import Executable.RelAlg.Evaluation
+import DBLib.RelCalc.ToRelAlg
 
 /-!
 Checked queries preserve fixed-domain semantics.
 Ordinary clients use the public translation certificate.
-Small kernel examples distinguish empty-domain quantifiers
-and Boolean context guards with explicit fixed constants.
 -/
 
 /- This regression module intentionally exports no API. -/
 set_option linter.privateModule false
 
-open RelAlg RelCalc RelCalc.ToRelAlg
+open RelAlg RelCalc
 
 /- Public statements use only ordinary interfaces. -/
 run_meta do
@@ -113,86 +109,3 @@ example (x : SortedVar ι) (hBody : q.raw.body = .forall x .bot)
       exact fun _ _ h => False.elim (List.not_mem_nil h)
 
 end
-
-------------------------------------------------------------
--- Small Kernel Results
-------------------------------------------------------------
-
-namespace ReverseFormulaTests
-
-/- Natural relation names have ordinary equality. -/
-local instance : RelationNames Nat where
-  decEq := inferInstance
-
-/- Natural attributes support ordered fresh allocation. -/
-local instance : Attributes Nat where
-  decEq := inferInstance
-
-/- Boolean tags distinguish same-named variables. -/
-local instance : Sorts Bool where
-  decEq := inferInstance
-
-/- Both sorts carry natural-number values. -/
-local instance : Interpretation (fun _ : Bool => Nat) where
-  domain _ := { inhabited := inferInstance, decEq := inferInstance }
-
-attribute [local instance] DataValue.decEq
-
-/- The empty schema leaves constants as domain sources. -/
-private def schema : Schema Nat Nat Bool :=
-  ⟨∅, fun _ => Heading.empty⟩
-
-/- Its only instance has no relation entries. -/
-private def database : Instance schema (fun _ => Nat) :=
-  fun X => False.elim (Finset.notMem_empty _ X.property)
-
-/- The first variable has a false-sort identity. -/
-private def x : SortedVar Bool := ⟨0, false⟩
-
-/- The same numeric name at another sort stays distinct. -/
-private def y : SortedVar Bool := ⟨0, true⟩
-
-/- Observe complete finite graph results of a formula. -/
-private def result (C : List (DataValue (fun _ : Bool => Nat)))
-    (φ : RawFormula Nat Nat Bool (fun _ => Nat)) :=
-  RelAlg.Eval.evalRaw
-    (compileFormula schema C Tests.Freshness.fresh ∅ [x, y] φ)
-    database
-
-/- An unused existential still needs a domain value. -/
-example : result [] (.exists x .top) = ∅ := by decide
-
-/- Universal falsehood is vacuous over an empty domain. -/
-example : result [] (.forall x .bot) = {∅} := by decide
-
-/- A constant supplies a witness to an unused binder. -/
-example : result [⟨false, 7⟩] (.exists x .top) = {∅} := by decide
-
-/- Universal falsehood fails on a nonempty domain. -/
-example : result [⟨false, 7⟩] (.forall x .bot) = ∅ := by decide
-
-/- Negation retains the full supplied domain. -/
-example : result [⟨false, 7⟩, ⟨false, 9⟩]
-    (.neg (.eq (.var x) (.const ⟨false, 7⟩))) =
-      {{(1, ⟨false, 9⟩)}} := by decide
-
-/- Conjunction observes both padded branches completely. -/
-example : result [⟨false, 7⟩, ⟨false, 9⟩]
-    (.conj (.eq (.var x) (.const ⟨false, 7⟩))
-      (.eq (.var x) (.var x))) = {{(1, ⟨false, 7⟩)}} := by decide
-
-/- Disjunction pads a closed true branch completely. -/
-example : result [⟨false, 7⟩, ⟨false, 9⟩]
-    (.disj (.eq (.var x) (.const ⟨false, 7⟩)) .top) =
-      {{(1, ⟨false, 7⟩)}, {(1, ⟨false, 9⟩)}} := by decide
-
-/- Rebinding one identity preserves ordinary shadowing. -/
-example : result [⟨false, 7⟩]
-    (.exists x (.forall x (.eq (.var x) (.const ⟨false, 7⟩)))) =
-      {∅} := by decide
-
-/- A missing second-sort domain blocks the inner witness. -/
-example : result [⟨false, 7⟩]
-    (.forall x (.exists y .top)) = ∅ := by decide
-
-end ReverseFormulaTests

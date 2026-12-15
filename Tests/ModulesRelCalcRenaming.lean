@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.RelCalc.Renaming
+import DBLib.RelCalc.Renaming
 
 /-!
 Renaming clients exercise injective uniform maps and fresh

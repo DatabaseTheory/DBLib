@@ -5,12 +5,12 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-public import Theory.Core.Heading
+public import DBLib.Core.Heading
 
 /-!
 Hidden heading metadata for ordinary-import clients.
-Execution must use raw syntax rather than unfold this
-wrapper around a checked expression's stored heading.
+The wrapper prevents translation tests from unfolding
+a checked expression's stored heading.
 -/
 
 namespace Tests

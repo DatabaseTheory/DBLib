@@ -19,4 +19,4 @@ jobs:
       - name: Build Lean project
         uses: leanprover/lean-action@v1
         with:
-          build-args: "Theory Executable Tests"
+          build-args: "DBLib Tests"

@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.RelAlg.Syntax
+import DBLib.RelAlg.Syntax
 
 /-!
 Reference heading checks and conversion reduce through
@@ -689,3 +689,38 @@ example :
   decide
 
 end
+
+------------------------------------------------------------
+-- Empty Vocabularies
+------------------------------------------------------------
+
+namespace RelAlgEmptyVocabularyTests
+
+open RelAlg
+
+/- No relation symbols or attribute names are needed. -/
+private instance : RelationNames Empty where
+  decEq := inferInstance
+
+/- Empty attribute vocabularies still support truth. -/
+private instance : Attributes Empty where
+  decEq := inferInstance
+
+/- Truth does not require a syntactic sort. -/
+private instance : Sorts Empty where
+  decEq := inferInstance
+
+/- There are no domain types to interpret. -/
+private abbrev carrier : Empty → Type := Empty.elim
+
+/- No relation headings need to be assigned. -/
+private abbrev schema : Schema Empty Empty Empty where
+  relations := ∅
+  headingOf X := Empty.elim X.1
+
+/- Nullary truth checks and converts in an empty schema. -/
+example : Option.isSome
+    ((RawRAExpr.top : RawRAExpr Empty Empty Empty carrier).toRAExpr? schema) =
+      true := by decide
+
+end RelAlgEmptyVocabularyTests

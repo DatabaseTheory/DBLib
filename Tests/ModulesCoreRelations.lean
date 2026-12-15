@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.Core.FinRelation
+import DBLib.Core.FinRelation
 
 /-!
 Ordinary-import checks of dependent tuples and finite
@@ -19,6 +19,11 @@ set_option linter.privateModule false
 ------------------------------------------------------------
 -- Generic Clients
 ------------------------------------------------------------
+
+/- Generic tuple equality needs no finite value carriers. -/
+example {α ι : Type} [Attributes α] [Sorts ι]
+    {δ : ι → Type} [Interpretation δ] (H : Heading α ι) :
+    DecidableEq (SortedTuple H δ) := inferInstance
 
 section
 

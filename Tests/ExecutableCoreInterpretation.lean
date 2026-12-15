@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.Core.Interpretation
+import DBLib.Core.Interpretation
 import Mathlib.Data.Finset.Basic
 
 /-!

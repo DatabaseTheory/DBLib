@@ -5,7 +5,7 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
-import Theory.Core.Instance
+import DBLib.Core.Instance
 
 /-!
 Ordinary-import checks of schema carriers and database
