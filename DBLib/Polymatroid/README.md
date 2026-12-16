@@ -179,7 +179,10 @@ one with at most
 
 $$\lvert D \rvert + \sum_{X,Y} \mu_{X,Y} + 3 \sum_{X,Y} \sigma_{X,Y}$$
 
-steps (`IsIntegralShannonFlow.exists_proves`). It follows that rational weights $\lambda$ and $w$
+steps (`IsIntegralShannonFlow.exists_proves`). The steps are found in rounds of one or two. After
+each round, the current bag and $T$ form an integral Shannon-flow inequality again, and the
+quantity above has gone down by at least the number of steps taken
+(`IsIntegralShannonFlow.exists_round`). It follows that rational weights $\lambda$ and $w$
 with $\lVert \lambda \rVert_1 = 1$ and $\lambda_\emptyset = 0$ give a Shannon-flow inequality if
 and only if some positive integer multiple of it has a proof sequence
 (`isShannonFlowInequality_iff_exists_proves`).
@@ -194,7 +197,9 @@ unless no target is left. The quantity
 
 $$\lvert D \rvert + \sum_{X,Y} \mu_{X,Y} + 2 \sum_{X,Y} \sigma_{X,Y}$$
 
-goes down by at least one (`IsIntegralShannonFlow.reset`).
+goes down by at least one, and $\sum_{X,Y} \sigma_{X,Y}$ does not grow
+(`IsIntegralShannonFlow.reset`). So the bound on the number of proof steps, which has the factor
+3 instead of 2, also goes down.
 
 ### Shearer's lemma
 

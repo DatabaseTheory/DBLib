@@ -16,7 +16,8 @@ Ordinary-import clients of proof sequences. Five steps prove
 `h(012) + h(123) ≤ h(01) + h(12) + h(23)`, and a step whose terms
 are not in the bag is rejected. Proof sequences and integral
 witnesses are converted into each other, except when the empty
-set is a target. The Reset Lemma drops a source and keeps at
+set is a target. A single round leaves an integral inequality
+with a smaller witness. The Reset Lemma drops a source and keeps at
 least one of two targets.
 -/
 
@@ -60,6 +61,30 @@ example : ∃ μ σ, IsIntegralShannonFlow
   obtain ⟨μ, σ, hInt⟩ := proves_path.exists_isIntegralShannonFlow (by decide)
   exact ⟨μ, σ, hInt, hInt.exists_proves (by decide)⟩
 
+/- The first round shrinks the quantity that bounds the number of steps. -/
+example : ∃ (steps' : List (ProofStep (Fin 4))) (D' : Multiset (CondTerm (Fin 4)))
+    (μ σ μ' σ' : Finset (Fin 4) → Finset (Fin 4) → ℕ), IsProofSequence steps' sources D' ∧
+      IsIntegralShannonFlow
+        (fun B => ({{0, 1, 2}, {1, 2, 3}} : Multiset (Finset (Fin 4))).count B)
+        (fun X Y => D'.count ⟨X, Y⟩) μ' σ' ∧
+      D'.card + ∑ X, ∑ Y, μ' X Y + 3 * ∑ X, ∑ Y, σ' X Y <
+        3 + ∑ X, ∑ Y, μ X Y + 3 * ∑ X, ∑ Y, σ X Y := by
+  obtain ⟨μ, σ, hInt⟩ := proves_path.exists_isIntegralShannonFlow (by decide)
+  obtain ⟨steps', D', μ', σ', hNe, _, hSeq, hInt', hCard⟩ :=
+    hInt.exists_round (by decide) (by decide +kernel)
+  exact ⟨steps', D', μ, σ, μ', σ', hSeq, hInt',
+    lt_of_lt_of_le (Nat.lt_add_of_pos_right (List.length_pos_of_ne_nil hNe)) hCard⟩
+
+/- The Reset Lemma also lowers the bound with the factor three. -/
+example {D : Multiset (CondTerm (Fin 4))} {T : Multiset (Finset (Fin 4))}
+    {M S : Multiset (Finset (Fin 4) × Finset (Fin 4))} (hBal : Balanced T D M S)
+    {W : Finset (Fin 4)} (hW : ⟨∅, W⟩ ∈ D) :
+    ∃ (T' : Multiset (Finset (Fin 4))) (D' : Multiset (CondTerm (Fin 4)))
+      (M' S' : Multiset (Finset (Fin 4) × Finset (Fin 4))), Balanced T' D' M' S' ∧
+      D'.card + M'.card + 3 * S'.card < D.card + M.card + 3 * S.card := by
+  obtain ⟨T', D', M', S', h, _, _, _, hS, hCard⟩ := hBal.reset hW
+  exact ⟨T', D', M', S', h, by omega⟩
+
 /- Dropping the source `h(12)` leaves an integral inequality with at least one target. -/
 example : ∃ (D' : Multiset (CondTerm (Fin 4))) (T' : Multiset (Finset (Fin 4)))
     (μ' σ' : Finset (Fin 4) → Finset (Fin 4) → ℕ),
@@ -94,7 +119,9 @@ example : IsIntegralShannonFlow (fun B => ({∅} : Multiset (Finset (Fin 1))).co
 run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.ProofStep.sum_produces_le, `Polymatroid.IsProofSequence.sum_le,
-      `Polymatroid.Proves.sum_le, ``proves_path, `Polymatroid.IsIntegralShannonFlow.exists_proves,
+      `Polymatroid.Proves.sum_le, ``proves_path, `Polymatroid.Balanced.exists_round,
+      `Polymatroid.IsIntegralShannonFlow.exists_round,
+      `Polymatroid.IsIntegralShannonFlow.exists_proves,
       `Polymatroid.Proves.exists_isIntegralShannonFlow,
       `Polymatroid.exists_isIntegralShannonFlow_iff_exists_proves,
       `Polymatroid.isShannonFlowInequality_iff_exists_proves,
