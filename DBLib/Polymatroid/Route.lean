@@ -87,11 +87,19 @@ public theorem IsRoutable.mono {w : Finset V → Finset V → ℝ} {T T' Z : Fin
   obtain ⟨R, f, hR, hSum, hCap⟩ := h
   exact ⟨R, f, fun r hr => ⟨(hR r hr).1.mono hT hT, (hR r hr).2⟩, hSum, hCap⟩
 
-/- A route can be extended by a source term whose `X` it reaches. -/
-private theorem IsRoute.concat {T S Z : Finset V} {r : List (CondTerm V)} {s : CondTerm V}
-    (hr : IsRoute T S r s.given) (hZ : Z ⊆ s.target) : IsRoute T S (r ++ [s]) Z := by
+/-- A route to `Z` is also a route to every subset of `Z`. -/
+public theorem IsRoute.of_subset {T S Z Z' : Finset V} {r : List (CondTerm V)}
+    (hr : IsRoute T S r Z) (hZ : Z' ⊆ Z) : IsRoute T S r Z' := by
   induction r generalizing S with
-  | nil => exact ⟨hr, hZ.trans Finset.subset_union_right⟩
+  | nil => exact hZ.trans hr
+  | cons a rest ih => exact ⟨hr.1, ih hr.2⟩
+
+/-- A route can be extended by a source term whose `X` it reaches. -/
+public theorem IsRoute.concat {T S Z : Finset V} {r : List (CondTerm V)} {s : CondTerm V}
+    (hr : IsRoute T S r s.given) (hZ : Z ⊆ T ∪ s.given ∪ s.target) :
+    IsRoute T S (r ++ [s]) Z := by
+  induction r generalizing S with
+  | nil => exact ⟨hr, hZ⟩
   | cons a rest ih => exact ⟨hr.1, ih hr.2⟩
 
 /- Before a route uses a source term, it has reached its `X`. -/
@@ -199,7 +207,8 @@ private theorem le_sum_of_le_len [Fintype V] {w ℓ : Finset V → Finset V → 
         have hPart : (a ++ [(⟨X, Y⟩ : CondTerm V)]).Nodup :=
           hNodup.sublist (List.Sublist.append_left (List.singleton_sublist.mpr
             (List.mem_cons_self)) a)
-        have h := hdr v _ hPart (hr.prefix.concat (Finset.singleton_subset_iff.mpr hv))
+        have h := hdr v _ hPart (hr.prefix.concat
+          (Finset.singleton_subset_iff.mpr (Finset.mem_union_right _ hv)))
         have hb := len_nonneg hℓ b
         have hXY := hℓ X Y
         simp only [len, List.map_append, List.sum_append, List.map_cons, List.sum_cons,
@@ -207,7 +216,7 @@ private theorem le_sum_of_le_len [Fintype V] {w ℓ : Finset V → Finset V → 
         linarith
       · have h := hdr v (r ++ [⟨X, Y⟩]) (List.nodup_append.mpr ⟨hNodup, List.nodup_singleton _,
           fun a ha b hb hab => hMem (List.mem_singleton.mp hb ▸ hab ▸ ha)⟩)
-          (hr.concat (Finset.singleton_subset_iff.mpr hv))
+          (hr.concat (Finset.singleton_subset_iff.mpr (Finset.mem_union_right _ hv)))
         simpa only [len, List.map_append, List.sum_append, List.map_cons, List.sum_cons,
           List.map_nil, List.sum_nil, add_zero] using h
     rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hX with hX | hX
