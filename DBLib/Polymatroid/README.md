@@ -549,6 +549,25 @@ steps (`exists_weightedProves_of_card_le_one`). This is $O(k n^2)$, whatever the
 The proof reaches one variable at a time, as in [[8](#ref-8)]. It needs fewer steps because the
 routes are fewer and shorter.
 
+### Heavy terms
+
+This is a first step towards short proof sequences for arbitrary Shannon-flow inequalities. Let
+$(\mu, \sigma)$ be a witness of the inequality given by $\lambda$ and $w$, and fix a threshold
+$\theta \ge 0$. A term is *heavy* if its weight is at least $\theta$. Let $\mathcal{K}(\theta)$ be
+the collection of all sets $Z$ with a route from $\emptyset$ to $Z$ that uses only heavy source
+terms (`IsHeavilyReachable`).
+
+If $3 \cdot 4^n \cdot \theta \lt \lVert \lambda \rVert_1$, then at least one of these holds
+(`exists_heavy_target_or_submodularity`):
+
+- Some target $B \in \mathcal{K}(\theta)$ is heavy: $\lambda_B \ge \theta$.
+- Some $I, J \in \mathcal{K}(\theta)$ with $I \cup J \notin \mathcal{K}(\theta)$ have a heavy
+  submodularity term: $\sigma_{I,J} \ge \theta$.
+
+The proof evaluates the identity form at the function that is $0$ on $\mathcal{K}(\theta)$ and $1$
+on every other set. The collection of reachable sets and these two cases are from [[2](#ref-2)].
+There, every term with positive weight counts. The threshold is added here.
+
 ## Files
 
 - [Basic.lean](Basic.lean): the definition, conditional values and conic combinations.
@@ -567,6 +586,7 @@ routes are fewer and shorter.
 - [Route.lean](Route.lean): routes through source terms, and why few short routes exist.
 - [RoutePass.lean](RoutePass.lean): the proof sequence that follows a route.
 - [ShortProofSequence.lean](ShortProofSequence.lean): short proof sequences for one target.
+- [HeavyTerm.lean](HeavyTerm.lean): heavy targets and submodularity terms that can be reached.
 - [IntegralSolution.lean](IntegralSolution.lean): small integral solutions of linear systems.
 - [WitnessSize.lean](WitnessSize.lean): the size of a witness and the common denominator.
 - [Reset.lean](Reset.lean): the Reset Lemma.
