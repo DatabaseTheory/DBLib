@@ -22,11 +22,13 @@ inequalities too.
 
 Key declarations:
 
-* `IsShannonInequality`
-* `isShannonInequality_mono`
-* `isShannonInequality_submodular`
-* `IsShannonInequality.conic`
+* `Polymatroid.IsShannonInequality`
+* `Polymatroid.isShannonInequality_mono`
+* `Polymatroid.isShannonInequality_submodular`
+* `Polymatroid.IsShannonInequality.conic`
 -/
+
+namespace Polymatroid
 
 variable {V : Type*} [DecidableEq V] [Fintype V]
 
@@ -69,3 +71,5 @@ public theorem IsShannonInequality.conic {ι : Type*} {s : Finset ι} {c : ι �
   refine Finset.sum_nonneg fun i hi => ?_
   simp only [mul_assoc, ← Finset.mul_sum]
   exact mul_nonneg (hc i hi) (ha i hi h)
+
+end Polymatroid

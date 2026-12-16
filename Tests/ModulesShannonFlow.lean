@@ -20,7 +20,7 @@ weights that leave an element uncovered are rejected.
 /- Regression modules intentionally export nothing. -/
 set_option linter.privateModule false
 
-open ShannonFlow
+open Polymatroid ShannonFlow
 
 /- The terms `h(0)` and `h(1 | 0)`, each with weight one. -/
 private def chain (X Y : Finset (Fin 2)) : ℝ :=
@@ -78,10 +78,13 @@ example : ¬ ∀ h : Polymatroid (Fin 3),
 /- Selected results rely on standard axioms only. -/
 run_meta do
   let env ← Lean.getEnv
-  for n in [`isShannonFlowInequality_iff_isShannonInequality, `ShannonFlow.excess_eq_iff,
-      `isShannonFlowInequality_iff_excess_eq, `isShannonFlowInequality_iff_le_excess,
-      `isShannonFlowInequality_single_iff_le_excess, `ShannonFlow.sum_excess,
-      `isShannonFlowInequality_iff_isFractionalEdgeCover, `shearer, `shearer_of_le_card] do
+  for n in [`Polymatroid.isShannonFlowInequality_iff_isShannonInequality,
+      `Polymatroid.ShannonFlow.excess_eq_iff, `Polymatroid.isShannonFlowInequality_iff_excess_eq,
+      `Polymatroid.isShannonFlowInequality_iff_le_excess,
+      `Polymatroid.isShannonFlowInequality_single_iff_le_excess,
+      `Polymatroid.ShannonFlow.sum_excess,
+      `Polymatroid.isShannonFlowInequality_iff_isFractionalEdgeCover, `Polymatroid.shearer,
+      `Polymatroid.shearer_of_le_card] do
     unless env.contains n do
       throwError "missing: {n}"
     for a in (← Lean.collectAxioms n) do

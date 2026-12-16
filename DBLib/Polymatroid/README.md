@@ -3,7 +3,8 @@
 Polymatroids underlie the output size bounds used in query optimization. This directory defines
 them, gives standard examples, and relates the main classes. Nothing here mentions databases.
 
-The Lean files are authoritative. This page is a summary in conventional notation.
+The Lean files are authoritative. This page is a summary in conventional notation. Names such as
+`cond` are short for `Polymatroid.cond`.
 
 ## Definition
 
