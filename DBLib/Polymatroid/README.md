@@ -386,7 +386,8 @@ the steps:
 A weighted proof sequence (`IsWeightedProofSequence`) works with the weights $w_{Y \mid X}$
 directly, instead of with bags. A weighted step is one of the four proof steps together with a real
 number $c \ge 0$. It takes weight $c$ from each term that it replaces, and gives weight $c$ to each
-new term. The terms that it replaces must have enough weight, so no weight becomes negative.
+new term. The terms that it replaces must have enough weight, so no weight becomes negative. This is
+how proof sequences are defined in [[2](#ref-2)].
 
 The steps prove an inequality when they turn $w$ into weights that give at least $\lambda_Z$ to
 every target $h(Z)$ (`WeightedProves`). The inequality then holds for every polymatroid
@@ -436,6 +437,9 @@ $n = \lvert V \rvert$.
 In the first two rows, the number of steps grows with the weights, since a source term occurs as
 often as its weight says. In the last row, the steps are weighted, and only the number $k$ of source
 terms with nonzero weight matters.
+
+The last row is based on [[8](#ref-8)], which shows that $O(k^2 n^2 + k n^3)$ steps are enough when
+$V$ is the only target.
 
 The rows are based on these papers:
 
@@ -495,6 +499,8 @@ them uses at most $p$ source terms. The number of routes comes from Carathéodor
 (`exists_basic_solution`), applied to the total weight and the use of each of the $k$ source terms.
 The routes are short because we can skip the part between two source terms with the same $X$.
 
+Routing weight to each variable separately is based on the network flows in [[8](#ref-8)].
+
 ### Following a route
 
 For a list $r$ of source terms and a set $S$, let $\mathcal{D}(r, S)$ be the bag that contains
@@ -511,6 +517,8 @@ $$h(B) \le h(T) + \sum_{X, Y} w_{Y \mid X} h(Y \mid T \cup X)$$
 to the same inequality with $T \cup Z$ in place of $T$. If the inequality with $T = \emptyset$ holds
 for every polymatroid, then so does the one for every other $T$ (`le_add_sum_cond_union`), since we
 can apply the first one to the contraction by $T$.
+
+Going forward along a route and then backward is the idea of the construction in [[8](#ref-8)].
 
 ### One target
 
@@ -537,6 +545,9 @@ there is a weighted proof sequence with at most
 $$14 \lvert B \rvert k (n + 1)$$
 
 steps (`exists_weightedProves_of_card_le_one`). This is $O(k n^2)$, whatever the weights are.
+
+The proof reaches one variable at a time, as in [[8](#ref-8)]. It needs fewer steps because the
+routes are fewer and shorter.
 
 ## Files
 
@@ -577,3 +588,7 @@ steps (`exists_weightedProves_of_card_le_one`). This is $O(k n^2)$, whatever the
    University Press, 2012.
 7. <a id="ref-7"></a>M. Abo Khamis, H. Q. Ngo, and D. Suciu. PANDAExpress: A simpler and faster
    PANDA algorithm. 2025. [arXiv:2512.10217](https://arxiv.org/abs/2512.10217).
+8. <a id="ref-8"></a>S. Im, B. Moseley, H. Q. Ngo, and K. Pruhs. Efficient algorithms for
+   cardinality estimation and conjunctive query evaluation with simple degree constraints.
+   *Proceedings of the ACM on Management of Data*, 3(2), 2025.
+   [arXiv:2504.02770](https://arxiv.org/abs/2504.02770).
