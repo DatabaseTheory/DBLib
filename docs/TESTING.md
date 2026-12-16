@@ -129,29 +129,32 @@ identifies the declaration and the forbidden axiom.
 - [API Documentation](../.github/workflows/docs.yml) runs manually and uploads the generated
   site as an `api-docs` artifact. The [documentation guide](docbuild/README.md) explains how
   to build and preview the site and how the script checks module pages and search results.
+- [Update Dependencies](#dependency-updates) tests new releases daily and reports the
+  results to project owners in a GitHub issue.
 
 ## Owner review
 
-The `Protect main` ruleset normally requires one approval from a reviewer with write access
-or higher, other than the author. Members of `@DatabaseTheory/dblib-owners` and
-`@DatabaseTheory/dblib-advisory` qualify. Granting write access to another contributor
-also makes their approval count.
+Every pull request to `main` requires approval from at least one member of
+`@DatabaseTheory/dblib-approvers` other than the author.
+Keep this team limited to human reviewers. Granting someone write access to DBLib
+does not automatically add them to the team.
 
-If a pull request changes `MANIFESTO.md` or `docs/REQUIREMENTS.md`, at least one approval
-must come from `@DatabaseTheory/dblib-owners`. That approval also counts toward the
-ordinary review requirement. [CODEOWNERS](../.github/CODEOWNERS) routes those changes
-to the owners. The [required team rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-a-pull-request-before-merging)
-enforces the approval even when the same pull request changes library code. The
-[manifesto](../MANIFESTO.md#governance) also requires owner approval for substantial
-changes to shared definitions or interfaces. Reviewers must identify those changes.
+Changes to `MANIFESTO.md` or `docs/REQUIREMENTS.md` also require approval from a member
+of `@DatabaseTheory/dblib-owners`, even if the pull request changes other files.
+[CODEOWNERS](../.github/CODEOWNERS) requests review from the owners. The `Protect main`
+ruleset enforces both [team approval requirements](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-a-pull-request-before-merging).
 
-When delegating an area, keep an independent requirement of at least one owner approval
-for both `/MANIFESTO.md` and `/docs/REQUIREMENTS.md`. Check the effective rules with
-`gh api repos/DatabaseTheory/DBLib/rules/branches/main`. Under `required_reviewers`, verify
-the team ID against `gh api orgs/DatabaseTheory/teams/dblib-owners --jq .id`, the paths
-and `minimum_approvals`. Check each file alone and alongside an area file. In all four
-cases, approval by an area maintainer outside the owners team must leave the owner
-requirement outstanding.
+The [manifesto](../MANIFESTO.md#governance) also requires public discussion and owner
+approval for substantial changes to shared definitions or interfaces. Reviewers must
+identify those changes.
+
+When delegating an area, preserve both rules. Run
+`gh api repos/DatabaseTheory/DBLib/rules/branches/main` and check `required_reviewers`.
+Look up each team ID with `gh api orgs/DatabaseTheory/teams/<team> --jq .id` and verify
+that `minimum_approvals` is one for each team. Check that `dblib-approvers` covers `**/*`
+and that `dblib-owners` covers both protected files. Test each protected file alone and
+alongside an area file. In all four cases, approval by a reviewer outside the owners
+team must leave the owner requirement outstanding.
 
 ## Dependency updates
 
@@ -159,14 +162,26 @@ requirement outstanding.
 the newest release tag shared by Lean, Mathlib and doc-gen4, including release candidates.
 If the latest Lean release is ahead of Mathlib or doc-gen4, the run summary lists the
 missing tags. The workflow compares the newest shared tag with [lean-toolchain](../lean-toolchain).
-If there is an upgrade and no open or closed pull request for that version, the workflow
-updates the pins and both Lake manifests.
-The scheduled run proposes the changes for review on `automation/lean-<tag>`.
 
-To preview an update, run the workflow on the default branch with `open_pr` unchecked.
-When an update is available, the `pins` artifact contains the five proposed files. Check the
-run summary and failed step's log if discovery, resolution or pull request creation fails.
-Fix compatibility errors on the update branch before merging.
+For a newer shared release, the workflow updates the pins and both Lake manifests in a
+temporary checkout. It runs the CI script tests, the [contribution checks](#contribution-checks)
+and the full [documentation build](docbuild/README.md). The trial stops at the first failed
+stage. A separate job opens an issue mentioning the project owners whether the trial
+succeeds or fails. The issue links to the run and includes a short excerpt of any
+available diagnostics. Only the reporting job has permission to write issues.
+Once both manifests pass verification, the workflow also saves the five proposed files
+in the `pins` artifact for seven days, even if a later check fails.
+
+The [issue reporter](../.github/scripts/update_issue.py) identifies each release by a
+hidden marker in the issue body. Keep the marker when editing an issue. An open or closed
+report for a version prevents another scheduled trial or notification for that version.
+To retry a trial without notifying anyone, run the workflow manually on the default branch
+with `open_issue` unchecked.
+
+To take an upgrade, create a branch from `main`, use the tag from the issue in the
+[local checks](#local-checks) below, and fix any compatibility errors. Open a pull request
+linking the issue for [review](#owner-review). The workflow never pushes a branch, opens a
+pull request or edits proofs.
 
 ### Local checks
 
@@ -182,26 +197,15 @@ python3 .github/scripts/toolchain.py verify
 lake env python3 -B -m unittest discover -s .github/scripts
 ```
 
-To try a newer release on a clean branch, set `tag` to the version printed by `discover`.
-The `prepare` command updates both Lake projects. Review the diff and run the remaining checks.
+On a clean branch, set `tag` to the version in the issue or use `discover` as below for
+the newest shared release. The `prepare` command updates both Lake projects. Review the
+diff and run the remaining checks.
 
 ```sh
 tag=$(python3 .github/scripts/toolchain.py discover)
 python3 .github/scripts/toolchain.py prepare "${tag:?No newer release found}"
 python3 .github/scripts/toolchain.py cache
+lake env python3 -B -m unittest discover -s .github/scripts
 python3 .github/scripts/check.py
 python3 docs/docbuild/build.py
 ```
-
-### Enabling pull requests
-
-Maintainers can configure either of the following options.
-
-- Set the Actions secret `DBLIB_UPDATE_TOKEN` to a fine-grained token limited to this repository
-  with write access to Contents and Pull requests.
-- Allow GitHub Actions to create pull requests in the repository's Actions settings and set
-  the Actions variable `DBLIB_USE_GITHUB_TOKEN` to `true`. A maintainer with write access may
-  need to [approve the workflow runs](https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs)
-  on a pull request opened with the built-in token.
-
-Without either option, a run that attempts to open a pull request stops before pushing a branch.
