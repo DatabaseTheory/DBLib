@@ -110,18 +110,18 @@ variable {V : Type*} [DecidableEq V] [Fintype V]
 
 /--
 An inequality is a Shannon inequality exactly when it has a
-witness: nonnegative weights `m` on the monotonicity
-inequalities and `s` on the submodularity inequalities whose
+witness: nonnegative weights `μ` on the monotonicity
+inequalities and `σ` on the submodularity inequalities whose
 weighted sum is the given inequality. The identity holds for
 every set function `h`, not only for polymatroids. Subtracting
 `h ∅` accounts for the condition `h ∅ = 0`.
 -/
 public theorem isShannonInequality_iff_exists_witness {a : Finset V → ℝ} :
-    IsShannonInequality a ↔ ∃ m s : Finset V → Finset V → ℝ,
-      (∀ X Y, 0 ≤ m X Y) ∧ (∀ X Y, 0 ≤ s X Y) ∧ ∀ h : Finset V → ℝ,
+    IsShannonInequality a ↔ ∃ μ σ : Finset V → Finset V → ℝ,
+      (∀ X Y, 0 ≤ μ X Y) ∧ (∀ X Y, 0 ≤ σ X Y) ∧ ∀ h : Finset V → ℝ,
         ∑ X, a X * (h X - h ∅) =
-          ∑ X, ∑ Y, m X Y * (h (X ∪ Y) - h X) +
-          ∑ X, ∑ Y, s X Y * (h X + h Y - h (X ∪ Y) - h (X ∩ Y)) := by
+          ∑ X, ∑ Y, μ X Y * (h (X ∪ Y) - h X) +
+          ∑ X, ∑ Y, σ X Y * (h X + h Y - h (X ∪ Y) - h (X ∩ Y)) := by
   constructor
   · intro ha
     -- The index of an inequality is a pair of sets, tagged by its kind.
@@ -153,13 +153,13 @@ public theorem isShannonInequality_iff_exists_witness {a : Finset V → ℝ} :
     simp only [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul, Fintype.sum_sum_type,
       Fintype.sum_prod_type] at this
     exact this
-  · rintro ⟨m, s, hm, hs, hid⟩ h
+  · rintro ⟨μ, σ, hμ, hσ, hid⟩ h
     have := hid h
     simp only [h.map_empty, sub_zero] at this
     rw [this]
     refine add_nonneg (Finset.sum_nonneg fun X _ => Finset.sum_nonneg fun Y _ => ?_)
       (Finset.sum_nonneg fun X _ => Finset.sum_nonneg fun Y _ => ?_)
-    · exact mul_nonneg (hm X Y) (sub_nonneg.mpr (h.mono Finset.subset_union_left))
-    · refine mul_nonneg (hs X Y) ?_
+    · exact mul_nonneg (hμ X Y) (sub_nonneg.mpr (h.mono Finset.subset_union_left))
+    · refine mul_nonneg (hσ X Y) ?_
       have := h.submodular X Y
       linarith

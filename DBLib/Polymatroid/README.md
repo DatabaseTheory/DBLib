@@ -109,6 +109,43 @@ Conversely, every Shannon inequality is a conic combination of monotonicity and 
 inequalities (`isShannonInequality_iff_exists_witness`). The weights are called a *witness*.
 This follows from Farkas' lemma (`farkas`), which is proved here over any ordered field.
 
+### Shannon-flow inequalities
+
+A *Shannon-flow inequality* is a Shannon inequality of the form
+
+$$\sum_{B} \lambda_B h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
+
+with weights $\lambda, w \ge 0$ and $\lVert \lambda \rVert_1 = \sum_B \lambda_B = 1$
+(`IsShannonFlowInequality`). View each term as moving weight between subsets of $V$:
+
+| Term | Weight | Takes from | Gives to |
+| --- | --- | --- | --- |
+| conditional term $h(Y \mid X)$ | $w_{Y \mid X}$ | $X$ | $X \cup Y$ |
+| monotonicity $h(X \cup Y) \ge h(X)$ | $\mu_{X,Y}$ | $X \cup Y$ | $X$ |
+| submodularity of $X$ and $Y$ | $\sigma_{X,Y}$ | $X$ and $Y$ | $X \cup Y$ and $X \cap Y$ |
+
+Let $\mathrm{excess}(Z)$ be the weight that $Z$ receives minus the weight that it gives away
+(`ShannonFlow.excess`). The inequality holds for every polymatroid if and only if there
+are $\mu, \sigma \ge 0$ with
+
+$$\mathrm{excess}(Z) = \lambda_Z \quad \text{for every } Z \ne \emptyset$$
+
+(`isShannonFlowInequality_iff_excess_eq`). Asking only for $\mathrm{excess}(Z) \ge \lambda_Z$ is
+equivalent (`isShannonFlowInequality_iff_le_excess`).
+
+When $V$ is the only target, $\lambda_V = 1$ and every other $\lambda_Z$ is zero. The condition
+becomes $\mathrm{excess}(V) \ge 1$ and $\mathrm{excess}(Z) \ge 0$ for every other nonempty $Z$
+(`isShannonFlowInequality_single_iff_le_excess`). The empty set is left out because the excesses
+of all sets add up to zero (`ShannonFlow.sum_excess`).
+
+### Shearer's lemma
+
+Take $V$ as the only target, with weight one, and unconditional terms on the right. For
+$w \ge 0$, the inequality $h(V) \le \sum_F w_F h(F)$ holds for every polymatroid if and only if
+$w$ is a *fractional edge cover*: $\sum_{F \ni v} w_F \ge 1$ for every $v \in V$ (`shearer`). In
+the classical form, if every element lies in at least $k$ of the sets $F_1, \dots, F_n$, then
+$k \cdot h(V) \le \sum_i h(F_i)$ (`shearer_of_le_card`).
+
 ## Files
 
 - [Basic.lean](Basic.lean): the definition, conditional values and conic combinations.
@@ -116,3 +153,5 @@ This follows from Farkas' lemma (`farkas`), which is proved here over any ordere
 - [Lattice.lean](Lattice.lean): rank functions of semimodular and distributive lattices.
 - [ShannonInequality.lean](ShannonInequality.lean): Shannon inequalities.
 - [Farkas.lean](Farkas.lean): Farkas' lemma and witnesses of Shannon inequalities.
+- [ShannonFlow.lean](ShannonFlow.lean): Shannon-flow inequalities and flow balance.
+- [Shearer.lean](Shearer.lean): Shearer's lemma.
