@@ -5,6 +5,7 @@ Authors: Hung Q. Ngo
 -/
 module
 
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Data.Rat.Cast.Order
@@ -34,13 +35,13 @@ namespace Polymatroid
 
 open scoped Matrix Nat
 
-/-
+/--
 A nonnegative combination of finitely many vectors can be
 rewritten so that the vectors with nonzero weight are linearly
 independent. The weights stay nonnegative. This is
 Carathéodory's theorem for cones.
 -/
-private theorem exists_basic_solution {K E ι : Type*} [Field K] [LinearOrder K]
+public theorem exists_basic_solution {K E ι : Type*} [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] [AddCommGroup E] [Module K E] [Fintype ι] (v : ι → E) {x : ι → K}
     (hx : ∀ j, 0 ≤ x j) :
     ∃ y : ι → K, (∀ j, 0 ≤ y j) ∧ ∑ j, y j • v j = ∑ j, x j • v j ∧

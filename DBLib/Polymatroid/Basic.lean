@@ -18,7 +18,9 @@ not mention databases.
 Conditional terms `h(Y | X) = h(X ∪ Y) - h(X)` are defined
 for any finite sets `X` and `Y`, which may overlap. They satisfy
 the chain rule and do not increase when `X` grows. These laws
-are the steps of Shannon-flow proof sequences.
+are the steps of Shannon-flow proof sequences. Conditioning every
+term on the same set `T` gives a polymatroid again, the
+contraction by `T`.
 
 A conic combination is a linear combination with nonnegative
 coefficients. Polymatroids are closed under finite ones.
@@ -30,6 +32,7 @@ Key declarations:
 
 * `Polymatroid`
 * `Polymatroid.cond`
+* `Polymatroid.contract`
 * `Polymatroid.conic`
 -/
 
@@ -128,6 +131,23 @@ public theorem cond_anti_mono (Y : Finset V) {X Z : Finset V} (hXZ : X ⊆ Z) :
 /-- Conditioning cannot increase a value: `h(Y | X) ≤ h(Y)`. -/
 public theorem cond_le (Y X : Finset V) : h.cond Y X ≤ h Y :=
   (h.cond_anti_mono Y (Finset.empty_subset X)).trans_eq (h.cond_empty Y)
+
+/-- The contraction of `h` by `T`: the polymatroid with the value `h(Z | T)` at `Z`. -/
+@[expose] public def contract (T : Finset V) : Polymatroid V where
+  toFun Z := h.cond Z T
+  map_empty := by rw [cond, Finset.union_empty, sub_self]
+  mono _ _ hXY := sub_le_sub_right (h.mono (Finset.union_subset_union_right hXY)) _
+  submodular X Y := by
+    have h' := h.submodular (T ∪ X) (T ∪ Y)
+    rw [← Finset.union_union_distrib_left, ← Finset.union_inter_distrib_left] at h'
+    unfold cond
+    linarith
+
+/-- Conditional values of the contraction: the value of `h(Y | X)` becomes `h(Y | T ∪ X)`. -/
+public theorem contract_cond (T X Y : Finset V) :
+    (h.contract T).cond Y X = h.cond Y (T ∪ X) := by
+  change (h (T ∪ (X ∪ Y)) - h T) - (h (T ∪ X) - h T) = h (T ∪ X ∪ Y) - h (T ∪ X)
+  rw [← Finset.union_assoc, sub_sub_sub_cancel_right]
 
 end Polymatroid
 
