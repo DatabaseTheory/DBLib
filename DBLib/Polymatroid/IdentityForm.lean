@@ -253,7 +253,8 @@ private theorem sum_count_pair_mul (ℳ : Multiset (Finset V × Finset V))
     ∑ X, ∑ Y, (ℳ.count (X, Y) : ℝ) * f X Y = (ℳ.map fun p => f p.1 p.2).sum := by
   rw [← sum_count_mul, Fintype.sum_prod_type]
 
-private theorem sum_count_term_mul (𝒟 : Multiset (CondTerm V)) (f : Finset V → Finset V → ℝ) :
+/-- Weighting each term by its number of occurrences gives the sum over the bag. -/
+public theorem sum_count_term_mul (𝒟 : Multiset (CondTerm V)) (f : Finset V → Finset V → ℝ) :
     ∑ X, ∑ Y, (𝒟.count ⟨X, Y⟩ : ℝ) * f X Y = (𝒟.map fun t => f t.given t.target).sum := by
   simp only [← count_map_pair, sum_count_pair_mul, Multiset.map_map, Function.comp_def]
 

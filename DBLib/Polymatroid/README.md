@@ -269,6 +269,28 @@ It follows that rational weights $\lambda$ and $w$ with $\lVert \lambda \rVert_1
 $\lambda_\emptyset = 0$ give a Shannon-flow inequality if and only if some positive integer
 multiple of it has a proof sequence (`isShannonFlowInequality_iff_exists_proves`).
 
+### Weighted proof sequences
+
+A weighted proof sequence (`IsWeightedProofSequence`) works with the weights $w_{Y \mid X}$
+directly, instead of with bags. A weighted step is one of the four proof steps together with a real
+number $c \ge 0$. It takes weight $c$ from each term that it replaces, and gives weight $c$ to each
+new term. The terms that it replaces must have enough weight, so no weight becomes negative.
+
+The steps prove an inequality when they turn $w$ into weights that give at least $\lambda_Z$ to
+every target $h(Z)$ (`WeightedProves`). The inequality then holds for every polymatroid
+(`WeightedProves.sum_le`).
+
+- Multiplying the weight of every step by $c \ge 0$ proves $c$ times the inequality
+  (`WeightedProves.scale`).
+- Running the steps for two inequalities one after the other proves their sum
+  (`WeightedProves.add`).
+- A proof sequence on bags is a weighted one in which every step has weight 1
+  (`Proves.weightedProves`).
+
+It follows that rational weights $\lambda$ and $w$ with $\lVert \lambda \rVert_1 = 1$ and
+$\lambda_\emptyset = 0$ give a Shannon-flow inequality if and only if it has a weighted proof
+sequence (`isShannonFlowInequality_iff_exists_weightedProves`).
+
 ### The size of a witness
 
 Let $n = \lvert V \rvert$. Every Shannon-flow inequality has a witness $(\mu, \sigma)$ with
@@ -331,6 +353,7 @@ goes down by at least one, and $\lvert \mathcal{S} \rvert$ does not grow
 - [IdentityForm.lean](IdentityForm.lean): integral inequalities as identities between bags.
 - [ProofSequenceExistence.lean](ProofSequenceExistence.lean): integral Shannon-flow inequalities
   are the ones with a proof sequence.
+- [WeightedProofSequence.lean](WeightedProofSequence.lean): proof sequences with weighted steps.
 - [IntegralSolution.lean](IntegralSolution.lean): small integral solutions of linear systems.
 - [WitnessSize.lean](WitnessSize.lean): the size of a witness and the common denominator.
 - [Reset.lean](Reset.lean): the Reset Lemma.
