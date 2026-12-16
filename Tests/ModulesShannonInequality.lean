@@ -59,11 +59,11 @@ example (a : Fin 2 → (Fin 3 → ℚ) →ₗ[ℚ] ℚ) (c : (Fin 3 → ℚ) →
   rw [hc x, Fin.sum_univ_two]
 
 /- The witness of a monotonicity inequality is an identity between all set functions. -/
-example : ∃ m s : Finset (Fin 3) → Finset (Fin 3) → ℝ,
-    (∀ X Y, 0 ≤ m X Y) ∧ (∀ X Y, 0 ≤ s X Y) ∧ ∀ h : Finset (Fin 3) → ℝ,
+example : ∃ μ σ : Finset (Fin 3) → Finset (Fin 3) → ℝ,
+    (∀ X Y, 0 ≤ μ X Y) ∧ (∀ X Y, 0 ≤ σ X Y) ∧ ∀ h : Finset (Fin 3) → ℝ,
       ∑ X, (Pi.single {0, 1} 1 - Pi.single {0} 1 : Finset (Fin 3) → ℝ) X * (h X - h ∅) =
-        ∑ X, ∑ Y, m X Y * (h (X ∪ Y) - h X) +
-        ∑ X, ∑ Y, s X Y * (h X + h Y - h (X ∪ Y) - h (X ∩ Y)) :=
+        ∑ X, ∑ Y, μ X Y * (h (X ∪ Y) - h X) +
+        ∑ X, ∑ Y, σ X Y * (h X + h Y - h (X ∪ Y) - h (X ∩ Y)) :=
   isShannonInequality_iff_exists_witness.mp (isShannonInequality_mono (by decide))
 
 /- A witness proves an inequality. Here one submodularity inequality has weight one. -/
