@@ -140,10 +140,16 @@ of all sets add up to zero (`ShannonFlow.sum_excess`).
 
 ### Shearer's lemma
 
-Take $V$ as the only target, with weight one, and unconditional terms on the right. For
-$w \ge 0$, the inequality $h(V) \le \sum_F w_F h(F)$ holds for every polymatroid if and only if
-$w$ is a *fractional edge cover*: $\sum_{F \ni v} w_F \ge 1$ for every $v \in V$ (`shearer`). In
-the classical form, if every element lies in at least $k$ of the sets $F_1, \dots, F_n$, then
+Shearer's lemma is a special case of the excess characterization above: $V$ is the only target,
+with weight one, and every term on the right is unconditional. For $w \ge 0$, weights
+$\mu, \sigma \ge 0$ with $\mathrm{excess}(V) \ge 1$ and $\mathrm{excess}(Z) \ge 0$ for every other
+nonempty $Z$ exist if and only if $w$ is a *fractional edge cover*: $\sum_{F \ni v} w_F \ge 1$ for
+every $v \in V$. Hence
+
+$$h(V) \le \sum_F w_F h(F)$$
+
+holds for every polymatroid if and only if $w$ is a fractional edge cover (`shearer`). In the
+classical form, if every element lies in at least $k$ of the sets $F_1, \dots, F_n$, then
 $k \cdot h(V) \le \sum_i h(F_i)$ (`shearer_of_le_card`).
 
 ## Files
