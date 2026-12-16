@@ -144,6 +144,20 @@ of all sets add up to zero (`ShannonFlow.sum_excess`).
 If $\lambda$ and $w$ are rational, then $\mu$ and $\sigma$ can be chosen rational
 (`isShannonFlowInequality_iff_exists_rat_excess_eq`).
 
+### Shearer's lemma
+
+Shearer's lemma is a special case of the excess characterization above: $V$ is the only target,
+with weight one, and every term on the right is unconditional. For $w \ge 0$, weights
+$\mu, \sigma \ge 0$ with $\mathrm{excess}(V) \ge 1$ and $\mathrm{excess}(Z) \ge 0$ for every other
+nonempty $Z$ exist if and only if $w$ is a *fractional edge cover*: $\sum_{F \ni v} w_F \ge 1$ for
+every $v \in V$. Hence
+
+$$h(V) \le \sum_F w_F h(F)$$
+
+holds for every polymatroid if and only if $w$ is a fractional edge cover (`shearer`). In the
+classical form, if every element lies in at least $k$ of the sets $F_1, \dots, F_n$, then
+$k \cdot h(V) \le \sum_i h(F_i)$ (`shearer_of_le_card`).
+
 ### Integral Shannon-flow inequalities
 
 In the integral form, all weights $\lambda, w, \mu, \sigma$ are natural numbers with
@@ -182,10 +196,21 @@ $$\lvert D \rvert + \sum_{X,Y} \mu_{X,Y} + 3 \sum_{X,Y} \sigma_{X,Y}$$
 steps (`IsIntegralShannonFlow.exists_proves`). The steps are found in rounds of one or two. After
 each round, the current bag and $T$ form an integral Shannon-flow inequality again, and the
 quantity above has gone down by at least the number of steps taken
-(`IsIntegralShannonFlow.exists_round`). It follows that rational weights $\lambda$ and $w$
-with $\lVert \lambda \rVert_1 = 1$ and $\lambda_\emptyset = 0$ give a Shannon-flow inequality if
-and only if some positive integer multiple of it has a proof sequence
-(`isShannonFlowInequality_iff_exists_proves`).
+(`IsIntegralShannonFlow.exists_round`).
+
+A round first sets aside the targets that are already in the bag. It then picks an unconditional
+source $h(W)$ with $W \ne \emptyset$. Some other term must cancel $h(W)$, and that term
+determines the steps:
+
+| Cancelling term | Steps |
+| --- | --- |
+| source $h(Y \mid W)$ | compose it with $h(W)$ to get $h(W \cup Y)$ |
+| monotonicity from $W$ down to $X$ | replace $h(W)$ by $h(X)$ |
+| submodularity of $W$ and $J$ | decompose $h(W)$ into $h(W \cap J) + h(W \mid W \cap J)$, then turn the second term into $h(W \mid J)$ |
+
+It follows that rational weights $\lambda$ and $w$ with $\lVert \lambda \rVert_1 = 1$ and
+$\lambda_\emptyset = 0$ give a Shannon-flow inequality if and only if some positive integer
+multiple of it has a proof sequence (`isShannonFlowInequality_iff_exists_proves`).
 
 ### The Reset Lemma
 
@@ -200,20 +225,6 @@ $$\lvert D \rvert + \sum_{X,Y} \mu_{X,Y} + 2 \sum_{X,Y} \sigma_{X,Y}$$
 goes down by at least one, and $\sum_{X,Y} \sigma_{X,Y}$ does not grow
 (`IsIntegralShannonFlow.reset`). So the bound on the number of proof steps, which has the factor
 3 instead of 2, also goes down.
-
-### Shearer's lemma
-
-Shearer's lemma is a special case of the excess characterization above: $V$ is the only target,
-with weight one, and every term on the right is unconditional. For $w \ge 0$, weights
-$\mu, \sigma \ge 0$ with $\mathrm{excess}(V) \ge 1$ and $\mathrm{excess}(Z) \ge 0$ for every other
-nonempty $Z$ exist if and only if $w$ is a *fractional edge cover*: $\sum_{F \ni v} w_F \ge 1$ for
-every $v \in V$. Hence
-
-$$h(V) \le \sum_F w_F h(F)$$
-
-holds for every polymatroid if and only if $w$ is a fractional edge cover (`shearer`). In the
-classical form, if every element lies in at least $k$ of the sets $F_1, \dots, F_n$, then
-$k \cdot h(V) \le \sum_i h(F_i)$ (`shearer_of_le_card`).
 
 ## Files
 
