@@ -424,16 +424,18 @@ witness, follows [[7](#ref-7)].
 
 ## Lengths of proof sequences
 
-This section bounds the number of steps that are enough to prove a Shannon-flow inequality. Let
+This section bounds the number of steps that are enough to prove an inequality. Let
 $n = \lvert V \rvert$.
 
 | Inequality | Steps that are enough |
 | --- | --- |
 | integral, with witness $(\mathcal{M}, \mathcal{S})$ | $\lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 3 \lvert \mathcal{S} \rvert$ |
 | integral, in terms of $\mathcal{D}$ only | $\bigl(1 + 3 \binom{n+1}{2}\bigr) \lvert \mathcal{D} \rvert$ |
+| one target $B$, with $\lvert X \rvert \le 1$ for every source term | $14 \lvert B \rvert k (n + 1)$ |
 
-In both rows, the number of steps grows with the weights, since a source term occurs as often as its
-weight says.
+In the first two rows, the number of steps grows with the weights, since a source term occurs as
+often as its weight says. In the last row, the steps are weighted, and only the number $k$ of source
+terms with nonzero weight matters.
 
 The rows are based on these papers:
 
@@ -456,36 +458,48 @@ under [The size of a witness](#the-size-of-a-witness).
 
 ### Routes
 
-A *route* from a starting set $T$ to a set $Z$ is a list of source terms $h(Y \mid X)$ that reaches
-$Z$ from $T$ (`IsRoute`):
+A *route* from a starting set $T$ of variables to a set $Z$ of variables is a list of source terms
 
-- The current set is $T$ at first.
-- A source term $h(Y \mid X)$ can be used if $X$ lies inside the current set. The current set then
-  becomes $T \cup X \cup Y$.
-- At the end, $Z$ must lie inside the current set.
+$$h(Y_1 \mid X_1), \quad h(Y_2 \mid X_2), \quad \dots, \quad h(Y_q \mid X_q)$$
 
-For example, $h(AB), h(C \mid A)$ is a route from $\emptyset$ to $C$. We say that weight one can be
-*routed* from $T$ to $Z$ if finitely many routes from $T$ to $Z$ have nonnegative weights that add
-up to one, and together use each source term $h(Y \mid X)$ for at most $w_{Y \mid X}$
-(`IsRoutable`).
+such that (`IsRoute`)
+
+$$X_1 \subseteq T, \qquad X_{i+1} \subseteq T \cup X_i \cup Y_i \quad \text{for } 1 \le i \lt q,
+\qquad Z \subseteq T \cup X_q \cup Y_q$$
+
+So each source term can be used once its $X_i$ has been reached, and the variables in $T$ stay
+available all along. The empty list, with $q = 0$, is a route if $Z \subseteq T$.
+
+For example, $h(AB), h(C \mid A)$ is a route from $\emptyset$ to $C$.
+
+We say that weight one can be *routed* from $T$ to $Z$ (`IsRoutable`) if there are routes
+$r_1, \dots, r_\ell$ from $T$ to $Z$ with weights $f_1, \dots, f_\ell \ge 0$ such that:
+
+- The weights add up to one: $\sum_i f_i = 1$.
+- No source term is used for more than its weight: for all $X$ and $Y$, the weights $f_i$ of the
+  routes that use $h(Y \mid X)$ add up to at most $w_{Y \mid X}$.
+
+If a route uses a source term several times, then its weight counts that many times.
 
 Suppose that $\lvert X \rvert \le 1$ for every source term with nonzero weight, and that
 
 $$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
 
-holds for every polymatroid. Then weight one can be routed from any $T$ to every element of $B$
+holds for every polymatroid. Then weight one can be routed from any $T$ to every variable of $B$
 (`isRoutable_of_card_le_one`).
 
 If weight one can be routed from $T$ to $Z$, then few short routes are enough
 (`IsRoutable.exists_few_routes`). Let $k$ be the number of source terms with nonzero weight, and let
 $p$ be the number of different sets $X$ in them. Then at most $k + 1$ routes are needed, and each of
-them uses at most $p$ source terms.
+them uses at most $p$ source terms. The number of routes comes from Carathéodory's theorem for cones
+(`exists_basic_solution`), applied to the total weight and the use of each of the $k$ source terms.
+The routes are short because we can skip the part between two source terms with the same $X$.
 
 ### Following a route
 
 For a list $r$ of source terms and a set $S$, let $\mathcal{D}(r, S)$ be the bag that contains
 $h(S)$ and, for each source term $h(Y \mid X)$ in $r$, the term $h(Y \mid S \cup X)$. If $r$ is a
-route from $T$ to $Z$ that uses $m$ source terms, then there is a proof sequence with $5m$ steps
+route from $T$ to $Z$ that uses $q$ source terms, then there is a proof sequence with $5q$ steps
 from $\mathcal{D}(r, T)$ to $\mathcal{D}(r, T \cup Z)$ (`IsRoute.exists_pass`). It follows the route
 forward to reach $Z$, and then backward to restore the source terms. So they can be used again, now
 from the larger starting set $T \cup Z$.
@@ -497,6 +511,32 @@ $$h(B) \le h(T) + \sum_{X, Y} w_{Y \mid X} h(Y \mid T \cup X)$$
 to the same inequality with $T \cup Z$ in place of $T$. If the inequality with $T = \emptyset$ holds
 for every polymatroid, then so does the one for every other $T$ (`le_add_sum_cond_union`), since we
 can apply the first one to the contraction by $T$.
+
+### One target
+
+Let $B \ne \emptyset$ be the only target, let $w \ge 0$ be real weights, and let $k$ and $p$ be as
+above. Suppose that weight one can be routed from $T$ to $Z$. Then one *round* moves from the
+inequality for $T$ to the one for $T \cup Z$ (`IsRoutable.exists_round`). It starts with $h(T)$ and
+the source terms conditioned on $T$, and it ends with $h(T \cup Z)$ and the source terms
+conditioned on $T \cup Z$, with the same weights (`conditionedWeights`). Each route is followed with
+its own weight, and submodularity conditions the weight that no route uses.
+
+Starting from $T = \emptyset$, we reach $B$ one variable at a time. Let $t_1, \dots, t_m$ be a list
+that contains every variable of $B$, such that weight one can be routed from
+$\lbrace t_1, \dots, t_{i-1} \rbrace$ to $t_i$ for every $i$. Then the inequality
+
+$$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
+
+has a weighted proof sequence with at most $14 m k p$ steps
+(`exists_weightedProves_of_isRoutable`). The list may contain variables outside $B$.
+
+If $\lvert X \rvert \le 1$ for every source term with nonzero weight, and the inequality holds for
+every polymatroid, then every order of $B$ works, and $p \le n + 1$ where $n = \lvert V \rvert$. So
+there is a weighted proof sequence with at most
+
+$$14 \lvert B \rvert k (n + 1)$$
+
+steps (`exists_weightedProves_of_card_le_one`). This is $O(k n^2)$, whatever the weights are.
 
 ## Files
 
@@ -515,6 +555,7 @@ can apply the first one to the contraction by $T$.
 - [WeightedProofSequence.lean](WeightedProofSequence.lean): proof sequences with weighted steps.
 - [Route.lean](Route.lean): routes through source terms, and why few short routes exist.
 - [RoutePass.lean](RoutePass.lean): the proof sequence that follows a route.
+- [ShortProofSequence.lean](ShortProofSequence.lean): short proof sequences for one target.
 - [IntegralSolution.lean](IntegralSolution.lean): small integral solutions of linear systems.
 - [WitnessSize.lean](WitnessSize.lean): the size of a witness and the common denominator.
 - [Reset.lean](Reset.lean): the Reset Lemma.
