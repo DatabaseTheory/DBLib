@@ -105,7 +105,7 @@ example (I : Instance Γ δ)
   rw [RAExpr.eval_top]
   apply Finset.mem_singleton.mpr
   funext a
-  exact False.elim (Finset.notMem_empty a.1 a.2)
+  exact False.elim (Finset.notMem_empty a.val a.property)
 
 /- A constant singleton supplies a matching value. -/
 example (I : Instance Γ δ) (a : α) (c : Constant ι δ) :
@@ -114,7 +114,7 @@ example (I : Instance Γ δ) (a : α) (c : Constant ι δ) :
   refine ⟨fun _ => c.value, ?_, ?_⟩
   · rw [RAExpr.eval_singleton]
     exact Finset.mem_singleton_self _
-  · rw [Condition.sat_equalConst_iff]
+  · erw [Condition.sat_equalConst_iff]
     exact SortedTuple.value?_of_mem _ a (Finset.mem_singleton_self a)
 
 /- Selecting truth from a schema relation preserves it. -/
@@ -137,7 +137,7 @@ example (I : Instance Γ δ) (e : RAExpr Γ δ)
     u ∈ ((e.select φ hφ).project A hA).eval I ↔
       ∃ t ∈ e.eval I,
         Condition.Sat e.heading φ t ∧ Tuple.project t A hA = u := by
-  rw [RAExpr.eval_project, RAExpr.eval_select]
+  erw [RAExpr.eval_project, RAExpr.eval_select]
   constructor
   · intro h
     obtain ⟨t, ht, hEq⟩ :=
@@ -161,7 +161,7 @@ example (I : Instance Γ δ) (e : RAExpr Γ δ) :
 example (I : Instance Γ δ) (e : RAExpr Γ δ) :
     (e.difference (e.select .bot (Condition.wellFormed_bot _)) rfl).eval I =
       e.eval I := by
-  rw [RAExpr.eval_difference, RAExpr.eval_select]
+  erw [RAExpr.eval_difference, RAExpr.eval_select]
   apply Finset.ext
   intro t
   have h := FinRelation.mem_difference rfl (e.eval I)
@@ -182,7 +182,7 @@ example (I : Instance Γ δ) (e : RAExpr Γ δ)
   refine ⟨Tuple.rename t hSource hTarget, ?_, ?_⟩
   · rw [RAExpr.eval_rename]
     exact (FinRelation.mem_rename (e.eval I) hSource hTarget _).mpr ⟨t, ht, rfl⟩
-  · simpa only [ite_true] using Tuple.value?_rename t hSource hTarget target
+  · simpa only [ite_true] using! Tuple.value?_rename t hSource hTarget target
 
 /- Joined rows retain values from the right operand. -/
 example (I : Instance Γ δ) (e f : RAExpr Γ δ)
@@ -222,12 +222,12 @@ example (H : Heading α ι) (R : SortedRelation H δ) (hR : R.Nonempty) :
   constructor
   · intro _
     funext a
-    exact False.elim (Finset.notMem_empty a.1 a.2)
+    exact False.elim (Finset.notMem_empty a.val a.property)
   · intro _
     obtain ⟨u, hu⟩ := hR
     refine ⟨u, hu, ?_⟩
     funext a
-    exact False.elim (Finset.notMem_empty a.1 a.2)
+    exact False.elim (Finset.notMem_empty a.val a.property)
 
 /- Nullary truth and falsity stay distinct under select. -/
 example (t : SortedTuple (Heading.empty : Heading α ι) δ) :

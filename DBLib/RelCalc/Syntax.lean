@@ -39,7 +39,9 @@ namespace RelCalc
 
 /-- Terms are sorted variables or direct domain values. -/
 public inductive Term (ι : Type) (δ : ι → Type) where
+  /-- A variable of the given sort. -/
   | var (x : SortedVar ι)
+  /-- A domain value tagged with its sort. -/
   | const (value : DataValue δ)
 
 end RelCalc
@@ -76,15 +78,25 @@ Proof-free formulas use named relation arguments.
 A quantifier binds its complete sorted variable.
 -/
 public inductive RawFormula (Rel α ι : Type) (δ : ι → Type) where
+  /-- Truth under every assignment. -/
   | top
+  /-- Falsity under every assignment. -/
   | bot
+  /-- Equality of two terms. -/
   | eq (left right : Term ι δ)
+  /-- A relation atom with arguments named by attribute. -/
   | rel (name : Rel) (args : List (α × Term ι δ))
+  /-- Negation of the body. -/
   | neg (body : RawFormula Rel α ι δ)
+  /-- Both formulas must hold. -/
   | conj (left right : RawFormula Rel α ι δ)
+  /-- At least one formula must hold. -/
   | disj (left right : RawFormula Rel α ι δ)
+  /-- The left formula implies the right formula. -/
   | implies (left right : RawFormula Rel α ι δ)
+  /-- Existentially bind the sorted variable. -/
   | «exists» (x : SortedVar ι) (body : RawFormula Rel α ι δ)
+  /-- Universally bind the sorted variable. -/
   | «forall» (x : SortedVar ι) (body : RawFormula Rel α ι δ)
 
 end RelCalc
@@ -189,30 +201,47 @@ relation argument against the schema. Quantification
 imposes no range-restriction condition.
 -/
 public inductive WellFormed : RawFormula Rel α ι δ → Schema Rel α ι → Prop where
+  /-- Truth is well formed over every schema. -/
   | top {Γ : Schema Rel α ι} : WellFormed .top Γ
+  /-- Falsity is well formed over every schema. -/
   | bot {Γ : Schema Rel α ι} : WellFormed .bot Γ
+  /-- Equality requires two terms of the same sort. -/
   | eq {Γ : Schema Rel α ι} (left right : Term ι δ)
       (hSort : left.sort = right.sort) : WellFormed (.eq left right) Γ
+  /--
+  Each attribute of the relation must occur exactly once
+  with a term of the declared sort.
+  -/
   | rel {Γ : Schema Rel α ι} (X : Γ.relations) (args : List (α × Term ι δ))
       (hDistinct : (args.map Prod.fst).Nodup)
       (hAttrs : (args.map Prod.fst).toFinset = Γ.attrs X)
       (hSorts : ∀ a term, (a, term) ∈ args →
         ∃ ha : a ∈ Γ.attrs X, term.sort = Γ.sort X ⟨a, ha⟩) :
       WellFormed (.rel X.val args) Γ
+  /-- Negation preserves well-formedness. -/
   | neg {Γ : Schema Rel α ι} {body : RawFormula Rel α ι δ}
       (hBody : WellFormed body Γ) : WellFormed (.neg body) Γ
+  /-- Both conjuncts must be well formed. -/
   | conj {Γ : Schema Rel α ι} {left right : RawFormula Rel α ι δ}
       (hLeft : WellFormed left Γ) (hRight : WellFormed right Γ) :
       WellFormed (.conj left right) Γ
+  /-- Both disjuncts must be well formed. -/
   | disj {Γ : Schema Rel α ι} {left right : RawFormula Rel α ι δ}
       (hLeft : WellFormed left Γ) (hRight : WellFormed right Γ) :
       WellFormed (.disj left right) Γ
+  /-- Both premise and conclusion must be well formed. -/
   | implies {Γ : Schema Rel α ι} {left right : RawFormula Rel α ι δ}
       (hLeft : WellFormed left Γ) (hRight : WellFormed right Γ) :
       WellFormed (.implies left right) Γ
+  /--
+  Existential quantification requires a well-formed body.
+  -/
   | «exists» {Γ : Schema Rel α ι} (x : SortedVar ι)
       {body : RawFormula Rel α ι δ}
       (hBody : WellFormed body Γ) : WellFormed (.exists x body) Γ
+  /--
+  Universal quantification requires a well-formed body.
+  -/
   | «forall» {Γ : Schema Rel α ι} (x : SortedVar ι)
       {body : RawFormula Rel α ι δ}
       (hBody : WellFormed body Γ) : WellFormed (.forall x body) Γ
@@ -284,7 +313,7 @@ public theorem wellFormed_eq_true_iff (Γ : Schema Rel α ι)
       exact ⟨WellFormed.eq left right, fun h => by cases h; assumption⟩
   | rel name args =>
       by_cases hName : name ∈ Γ.relations
-      · simp only [wellFormed, dif_pos hName, Bool.and_eq_true,
+      · simp only [wellFormed, dite_eq_left hName, Bool.and_eq_true,
           decide_eq_true_eq, argumentSorts_iff]
         constructor
         · rintro ⟨⟨hDistinct, hAttrs⟩, hSorts⟩
@@ -293,7 +322,7 @@ public theorem wellFormed_eq_true_iff (Γ : Schema Rel α ι)
           cases h with
           | rel X args hDistinct hAttrs hSorts =>
               exact ⟨⟨hDistinct, hAttrs⟩, hSorts⟩
-      · simp only [wellFormed, dif_neg hName, Bool.false_eq_true]
+      · simp only [wellFormed, dite_eq_right hName, Bool.false_eq_true]
         constructor
         · exact False.elim
         · intro h

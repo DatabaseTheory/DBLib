@@ -1,0 +1,4 @@
+# Keep future area patterns above these entries. Protect main independently
+# requires an approval from this team, including on mixed-area changes.
+/MANIFESTO.md @DatabaseTheory/dblib-owners
+/docs/REQUIREMENTS.md @DatabaseTheory/dblib-owners

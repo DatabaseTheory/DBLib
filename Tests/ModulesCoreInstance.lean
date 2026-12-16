@@ -116,10 +116,10 @@ local instance : Interpretation testCarrier where
 private abbrev testSchema : Schema TestRel Nat Bool where
   relations := {.numbers, .flags, .truth}
   headingOf X :=
-    { attrs := match X.1 with
+    { attrs := match X.val with
         | .numbers | .flags => {0}
         | .truth => ∅
-      sort := fun _ => match X.1 with
+      sort := fun _ => match X.val with
         | .numbers | .truth => false
         | .flags => true }
 

@@ -12,6 +12,12 @@ Allocate fresh names for a finite list of source identities.
 Allocation avoids an initial finite set and is injective
 on the listed identities. Unlisted identities share the
 fallback, so global injectivity is not claimed.
+
+Key declarations:
+
+* `FreshNames.assign`
+* `FreshNames.assign_not_mem`
+* `FreshNames.assign_injective`
 -/
 
 namespace FreshNames
@@ -40,8 +46,8 @@ private theorem allocation_not_mem
   | cons y ys ih =>
     by_cases hxy : x = y
     · subst x
-      simpa only [assign, if_true] using hFresh A
-    · rw [assign, if_neg hxy]
+      simpa only [assign, ite_true] using hFresh A
+    · rw [assign, ite_eq_right hxy]
       exact fun ha => ih _ ((List.mem_cons.mp hx).resolve_left hxy)
         (Finset.mem_insert_of_mem ha)
 
@@ -59,17 +65,17 @@ private theorem allocation_injective
     · subst x
       by_cases hyz : y = z
       · exact hyz.symm
-      · rw [assign, if_pos rfl, assign, if_neg hyz] at hEqual
+      · rw [assign, ite_eq_left rfl, assign, ite_eq_right hyz] at hEqual
         have hAvoid := allocation_not_mem fresh hFresh zs
           (insert (fresh A) A) ((List.mem_cons.mp hy).resolve_left hyz)
         exact False.elim (hAvoid (hEqual ▸ Finset.mem_insert_self _ _))
     · by_cases hyz : y = z
       · subst y
-        rw [assign, if_neg hxz, assign, if_pos rfl] at hEqual
+        rw [assign, ite_eq_right hxz, assign, ite_eq_left rfl] at hEqual
         have hAvoid := allocation_not_mem fresh hFresh zs
           (insert (fresh A) A) ((List.mem_cons.mp hx).resolve_left hxz)
         exact False.elim (hAvoid (hEqual.symm ▸ Finset.mem_insert_self _ _))
-      · rw [assign, if_neg hxz, assign, if_neg hyz] at hEqual
+      · rw [assign, ite_eq_right hxz, assign, ite_eq_right hyz] at hEqual
         exact ih _ ((List.mem_cons.mp hx).resolve_left hxz)
           ((List.mem_cons.mp hy).resolve_left hyz) hEqual
 

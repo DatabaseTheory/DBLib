@@ -11,8 +11,8 @@ The [manifesto](../MANIFESTO.md#governance) describes the review and approval pr
   (collectively `std3`).
 - Classical reasoning, `noncomputable` definitions and `partial` definitions are permitted.
   Unsafe implementations are permitted for runtime execution.
-- Use the `only` forms of the simplification tactics (`simp only` and `simpa only`).
-  Keep the flexible-simp linter enabled.
+- Keep Mathlib's flexible tactic linter (`linter.flexible`) enabled. A proof may close
+  with `simp` or `simpa`.
 
 ## Modules, names and documentation
 
@@ -35,19 +35,26 @@ The [manifesto](../MANIFESTO.md#governance) describes the review and approval pr
 - Put declarations in a namespace appropriate to their subject. Reserve top-level names for
   concepts shared across the library. For example, use `RelCalc.Formula` for a formula of
   relational calculus. Other query languages need the name `Formula` too.
-- Give each library file a `/-! ... -/` overview explaining its mathematical purpose and main
-  results.
-- Document public declarations and structure fields with `/-- ... -/` docstrings. Explain
-  their meaning and any assumptions a reader needs to interpret them. Keep this documentation
-  current when changing the declarations.
+- Import `Mathlib.Init` directly or transitively in every library module. For example,
+  a module that imports `DBLib.Core.Basic` gets the linters through its public import of
+  `Mathlib.Init`. A private import would enable them only in `DBLib.Core.Basic`.
+- Immediately after the imports, give each library module a `/-! ... -/` overview. Write
+  one or more paragraphs explaining its mathematical purpose and main results. Follow these
+  with `Key declarations:` on a line of its own and at least one list item beginning with
+  `* `. See [Codd's theorem](../DBLib/Equiv/Codd.lean) for an example.
+- Give every hand-written public library declaration its own `/-- ... -/` docstring. This
+  includes lemmas, theorems, instances, explicit constructors and structure fields. Explain
+  their meaning and any assumptions a reader needs to interpret them. Keep the documentation
+  current when changing the declarations. Generated declarations and private helpers are exempt.
 
 ## Builds and review
 
 - Keep library code in `DBLib/` independent of tests and documentation tooling. Put tests in
-  `Tests/`. Test the public interface through ordinary imports, without `import all`.
-- The library and tests must build with the pinned toolchain. Run `lake build DBLib Tests`
-  from the repository root. The [testing guide](TESTING.md) lists individual targets and the
-  checks performed in CI.
+  `Tests/`. Library modules must never import tests, even indirectly. Test the public interface
+  through ordinary imports, without `import all`.
+- The library and tests must build without warnings with the pinned toolchain. Run
+  `python3 .github/scripts/check.py` from the repository root to reproduce the
+  [contribution checks](TESTING.md#contribution-checks).
 - Identify changes to public definitions, theorem statements and assumptions in the pull request.
   Substantial changes to shared definitions or interfaces require public discussion and owner
   approval under the [review policy](../MANIFESTO.md#governance).

@@ -69,12 +69,19 @@ public inductive Condition
     [Attributes α]
     [Sorts ι]
     (δ : ι → Type) where
+  /-- Accept every tuple. -/
   | top
+  /-- Reject every tuple. -/
   | bot
+  /-- Test two attributes for equal values. -/
   | equalAttrs (left right : α)
+  /-- Compare an attribute with a constant. -/
   | equalConst (attr : α) (constant : Constant ι δ)
+  /-- Negate the condition. -/
   | neg (condition : Condition α ι δ)
+  /-- Require both conditions to hold. -/
   | conj (left right : Condition α ι δ)
+  /-- Require at least one condition to hold. -/
   | disj (left right : Condition α ι δ)
 
 end RelAlg
@@ -95,23 +102,33 @@ public inductive RawRAExpr
     [Attributes α]
     [Sorts ι]
     (δ : ι → Type) where
+  /-- Look up a relation by name in the instance. -/
   | relation (name : Rel)
+  /-- The empty relation with the given heading. -/
   | empty (heading : Heading α ι)
+  /-- The relation containing only the empty tuple. -/
   | top
+  /-- One tuple with one specified attribute value. -/
   | singleton (attr : α) (constant : Constant ι δ)
+  /-- Keep the tuples satisfying the condition. -/
   | select
       (condition : Condition α ι δ)
       (expr : RawRAExpr Rel α ι δ)
+  /-- Restrict tuples to the listed attributes. -/
   | project
       (attrs : Finset α)
       (expr : RawRAExpr Rel α ι δ)
+  /-- Join tuples agreeing on shared attributes. -/
   | join
       (left right : RawRAExpr Rel α ι δ)
+  /-- Replace the source name with the target name. -/
   | rename
       (source target : α)
       (expr : RawRAExpr Rel α ι δ)
+  /-- Take the tuples in either relation. -/
   | union
       (left right : RawRAExpr Rel α ι δ)
+  /-- Keep the left tuples absent from the right. -/
   | difference
       (left right : RawRAExpr Rel α ι δ)
 
@@ -288,39 +305,49 @@ attribute sorts satisfy the relational typing rules.
 -/
 public inductive HasHeading :
     RawRAExpr Rel α ι δ → Schema Rel α ι → Heading α ι → Prop where
+  /-- The schema supplies the relation's heading. -/
   | relation {Γ : Schema Rel α ι} {name : Rel}
       (hName : name ∈ Γ.relations) :
       HasHeading (.relation name) Γ (Γ.headingOf ⟨name, hName⟩)
+  /-- An empty relation carries its stated heading. -/
   | empty {Γ : Schema Rel α ι} (H : Heading α ι) :
       HasHeading (.empty H) Γ H
+  /-- The empty tuple has no attributes. -/
   | top {Γ : Schema Rel α ι} :
       HasHeading .top Γ .empty
+  /-- The attribute takes the sort of the constant. -/
   | singleton {Γ : Schema Rel α ι} (attr : α) (constant : Constant ι δ) :
       HasHeading (.singleton attr constant) Γ
         (Heading.singleton attr constant.sort)
+  /-- A well-typed selection preserves the heading. -/
   | select {Γ : Schema Rel α ι} {expr : RawRAExpr Rel α ι δ}
       {H : Heading α ι} (condition : Condition α ι δ)
       (hExpr : HasHeading expr Γ H)
       (hCondition : Condition.WellFormed H condition) :
       HasHeading (.select condition expr) Γ H
+  /-- Projection restricts the heading to a subset. -/
   | project {Γ : Schema Rel α ι} {expr : RawRAExpr Rel α ι δ}
       {H : Heading α ι} (A : Finset α)
       (hExpr : HasHeading expr Γ H) (hAH : A ⊆ H.attrs) :
       HasHeading (.project A expr) Γ (H.project A hAH)
+  /-- Compatible headings combine by union. -/
   | join {Γ : Schema Rel α ι} {left right : RawRAExpr Rel α ι δ}
       {H K : Heading α ι}
       (hLeft : HasHeading left Γ H) (hRight : HasHeading right Γ K)
       (hCompatible : Heading.Compatible H K) :
       HasHeading (.join left right) Γ (H.join K)
+  /-- Renaming requires a fresh target attribute. -/
   | rename {Γ : Schema Rel α ι} {expr : RawRAExpr Rel α ι δ}
       {H : Heading α ι} {source target : α}
       (hExpr : HasHeading expr Γ H)
       (hSource : source ∈ H.attrs) (hTarget : target ∉ H.attrs) :
       HasHeading (.rename source target expr) Γ (H.rename hSource hTarget)
+  /-- Union preserves the common heading. -/
   | union {Γ : Schema Rel α ι} {left right : RawRAExpr Rel α ι δ}
       {H : Heading α ι}
       (hLeft : HasHeading left Γ H) (hRight : HasHeading right Γ H) :
       HasHeading (.union left right) Γ H
+  /-- Difference preserves the common heading. -/
   | difference {Γ : Schema Rel α ι} {left right : RawRAExpr Rel α ι δ}
       {H : Heading α ι}
       (hLeft : HasHeading left Γ H) (hRight : HasHeading right Γ H) :
@@ -397,7 +424,7 @@ variable {δ : ι → Type} {Γ : Schema Rel α ι}
 
 /-- Read one relation from the schema. -/
 @[expose] public def relation (X : Γ.relations) : RAExpr Γ δ :=
-  ⟨.relation X.1, Γ.headingOf X, .relation X.2⟩
+  ⟨.relation X.val, Γ.headingOf X, .relation X.property⟩
 
 /-- Form the empty relation at a specified heading. -/
 @[expose] public def empty (H : Heading α ι) : RAExpr Γ δ :=
@@ -614,10 +641,10 @@ private theorem heading?_sound
   induction expr generalizing H with
   | relation name =>
       by_cases hName : name ∈ Γ.relations
-      · simp only [heading?, dif_pos hName, Option.some.injEq] at hHeading
+      · simp only [heading?, dite_eq_left hName, Option.some.injEq] at hHeading
         cases hHeading
         exact .relation hName
-      · simp only [heading?, dif_neg hName, reduceCtorEq] at hHeading
+      · simp only [heading?, dite_eq_right hName, reduceCtorEq] at hHeading
   | empty K =>
       simp only [heading?, Option.some.injEq] at hHeading
       cases hHeading
@@ -635,22 +662,24 @@ private theorem heading?_sound
       | none => simp only [heading?, hExpr, reduceCtorEq] at hHeading
       | some K =>
           by_cases hCondition : Condition.WellFormed K condition
-          · simp only [heading?, hExpr, if_pos hCondition, Option.some.injEq]
+          · simp only [heading?, hExpr, ite_eq_left hCondition,
+              Option.some.injEq]
               at hHeading
             cases hHeading
             exact .select condition (ih hExpr) hCondition
-          · simp only [heading?, hExpr, if_neg hCondition, reduceCtorEq]
+          · simp only [heading?, hExpr, ite_eq_right hCondition, reduceCtorEq]
               at hHeading
   | project A expr ih =>
       cases hExpr : expr.heading? Γ with
       | none => simp only [heading?, hExpr, reduceCtorEq] at hHeading
       | some K =>
           by_cases hAK : A ⊆ K.attrs
-          · simp only [heading?, hExpr, dif_pos hAK, Option.some.injEq]
+          · simp only [heading?, hExpr, dite_eq_left hAK, Option.some.injEq]
               at hHeading
             cases hHeading
             exact .project A (ih hExpr) hAK
-          · simp only [heading?, hExpr, dif_neg hAK, reduceCtorEq] at hHeading
+          · simp only [heading?, hExpr, dite_eq_right hAK,
+              reduceCtorEq] at hHeading
   | join left right ihLeft ihRight =>
       cases hLeft : left.heading? Γ with
       | none => simp only [heading?, hLeft, reduceCtorEq] at hHeading
@@ -674,13 +703,15 @@ private theorem heading?_sound
       | some K =>
           by_cases hSource : source ∈ K.attrs
           · by_cases hTarget : target ∉ K.attrs
-            · simp only [heading?, hExpr, dif_pos hSource, dif_pos hTarget,
+            · simp only [heading?, hExpr, dite_eq_left hSource,
+                dite_eq_left hTarget,
                 Option.some.injEq] at hHeading
               cases hHeading
               exact .rename (ih hExpr) hSource hTarget
-            · simp only [heading?, hExpr, dif_pos hSource, dif_neg hTarget,
+            · simp only [heading?, hExpr, dite_eq_left hSource,
+                dite_eq_right hTarget,
                 reduceCtorEq] at hHeading
-          · simp only [heading?, hExpr, dif_neg hSource, reduceCtorEq]
+          · simp only [heading?, hExpr, dite_eq_right hSource, reduceCtorEq]
               at hHeading
   | union left right ihLeft ihRight =>
       cases hLeft : left.heading? Γ with
@@ -726,19 +757,19 @@ private theorem heading?_complete
     {Γ : Schema Rel α ι} {expr : RawRAExpr Rel α ι δ} {H : Heading α ι}
     (hHeading : expr.HasHeading Γ H) : expr.heading? Γ = some H := by
   induction hHeading with
-  | relation hName => simp only [heading?, dif_pos hName]
+  | relation hName => simp only [heading?, dite_eq_left hName]
   | empty H => rfl
   | top => rfl
   | singleton attr constant => rfl
   | select condition _ hCondition ih =>
-      simp only [heading?, ih, if_pos hCondition]
-  | project A _ hAH ih => simp only [heading?, ih, dif_pos hAH]
+      simp only [heading?, ih, ite_eq_left hCondition]
+  | project A _ hAH ih => simp only [heading?, ih, dite_eq_left hAH]
   | @join Γ left right H K _ _ hCompatible ihLeft ihRight =>
       obtain ⟨hChecked, hCheck⟩ := Option.isSome_iff_exists.mp
         ((Heading.compatible?_isSome_iff H K).mpr ⟨hCompatible⟩)
       simp only [heading?, ihLeft, ihRight, hCheck]
   | rename _ hSource hTarget ih =>
-      simp only [heading?, ih, dif_pos hSource, dif_pos hTarget]
+      simp only [heading?, ih, dite_eq_left hSource, dite_eq_left hTarget]
   | @union Γ left right H _ _ ihLeft ihRight =>
       obtain ⟨hChecked, hCheck⟩ := Option.isSome_iff_exists.mp
         (Heading.same?_complete (Heading.Same.refl H))
@@ -791,7 +822,8 @@ computation succeeds.
     (Γ : Schema Rel α ι) :
     Option (RAExpr Γ δ) :=
   (expr.heading? Γ).attach.map fun result =>
-    ⟨expr, result.1, (heading?_eq_some_iff expr Γ result.1).mp result.2⟩
+    ⟨expr, result.val,
+      (heading?_eq_some_iff expr Γ result.val).mp result.property⟩
 
 /--
 Every successful conversion packages the exact raw

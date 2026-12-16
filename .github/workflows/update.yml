@@ -1,41 +1,161 @@
 name: Update Dependencies
 
 on:
-  # schedule:             # Sets a schedule to trigger the workflow
-  #   - cron: "0 8 * * *" # Every day at 08:00 AM UTC (see https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule)
-  workflow_dispatch:    # Allows the workflow to be triggered manually via the GitHub interface
+  schedule:
+    - cron: "17 8 * * *"
+  workflow_dispatch:
+    inputs:
+      open_pr:
+        description: Push the update branch and open a pull request
+        type: boolean
+        default: false
+
+concurrency: update-dependencies
+
+permissions:
+  contents: read
+  pull-requests: read
 
 jobs:
-  check-for-updates: # Determines which updates to apply.
-    runs-on: ubuntu-latest
+  prepare:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
     outputs:
-      is-update-available: ${{ steps.check-for-updates.outputs.is-update-available }}
-      new-tags: ${{ steps.check-for-updates.outputs.new-tags }}
+      tag: ${{ steps.candidate.outputs.tag }}
     steps:
-      - name: Run the action
-        id: check-for-updates
-        uses: leanprover-community/mathlib-update-action@v1
-        # START CONFIGURATION BLOCK 1
-        # END CONFIGURATION BLOCK 1
-  do-update: # Runs the upgrade, tests it, and makes a PR/issue/commit.
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write      # Grants permission to push changes to the repository
-      issues: write        # Grants permission to create or update issues
-      pull-requests: write # Grants permission to create or update pull requests
-    needs: check-for-updates
-    if: ${{ needs.check-for-updates.outputs.is-update-available == 'true' }}
-    strategy: # Runs for each update discovered by the `check-for-updates` job.
-      max-parallel: 1 # Ensures that the PRs/issues are created in order.
-      matrix:
-        tag: ${{ fromJSON(needs.check-for-updates.outputs.new-tags) }}
-    steps:
-      - name: Run the action
-        id: update-the-repo
-        uses: leanprover-community/mathlib-update-action/do-update@v1
+      - uses: actions/checkout@v5
         with:
-          tag: ${{ matrix.tag }}
-          # START CONFIGURATION BLOCK 2
-          on_update_succeeds: pr # Create a pull request if the update succeeds
-          on_update_fails: issue # Create an issue if the update fails
-          # END CONFIGURATION BLOCK 2
+          persist-credentials: false
+
+      - name: Check whether the latest coordinated release needs a proposal
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          tag=$(python3 .github/scripts/toolchain.py discover)
+          if [[ -z "$tag" ]]; then
+            # Discovery already reports any matching tags still missing upstream.
+            if [[ ! -s "$GITHUB_STEP_SUMMARY" ]]; then
+              echo "No newer coordinated release is available." >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit 0
+          fi
+          number=$(gh api --method GET 'repos/{owner}/{repo}/pulls' -f state=all \
+            -f head="$GITHUB_REPOSITORY_OWNER:automation/lean-$tag" -f base="$BASE" \
+            --jq '.[0].number // empty')
+          if [[ -n "$number" ]]; then
+            echo "Already proposed $tag in #$number." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Install Lean
+        if: steps.candidate.outputs.tag != ''
+        uses: leanprover/lean-action@v1
+        env:
+          # Install only the candidate, even before the updater rewrites lean-toolchain.
+          ELAN_TOOLCHAIN: leanprover/lean4:${{ steps.candidate.outputs.tag }}
+        with:
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+
+      - name: Resolve and verify both Lake manifests
+        if: steps.candidate.outputs.tag != ''
+        env:
+          TAG: ${{ steps.candidate.outputs.tag }}
+        run: |
+          python3 .github/scripts/toolchain.py prepare "$TAG"
+          echo "Prepared the coordinated update to $TAG." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: steps.candidate.outputs.tag != ''
+        with:
+          name: pins
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            lean-toolchain
+            lakefile.toml
+            lake-manifest.json
+            docs/docbuild/lakefile.toml
+            docs/docbuild/lake-manifest.json
+
+      - if: failure()
+        run: |
+          echo "Could not prepare the update. See the failed step for details." >> "$GITHUB_STEP_SUMMARY"
+
+  # Never run Lake or code supplied by the new dependencies with write credentials.
+  publish:
+    needs: prepare
+    if: needs.prepare.outputs.tag != '' && (github.event_name == 'schedule' || inputs.open_pr)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check publishing is configured
+        id: credentials
+        env:
+          HAS_TOKEN: ${{ secrets.DBLIB_UPDATE_TOKEN != '' }}
+          USE_DEFAULT: ${{ vars.DBLIB_USE_GITHUB_TOKEN }}
+        run: |
+          if [[ "$HAS_TOKEN" != true && "$USE_DEFAULT" != true ]]; then
+            cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          No branch was pushed. Set the DBLIB_UPDATE_TOKEN secret with Contents and
+          Pull requests write access for this repository, or allow GitHub Actions to create
+          pull requests and set the DBLIB_USE_GITHUB_TOKEN repository variable to true.
+          EOF
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.DBLIB_UPDATE_TOKEN || github.token }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: pins
+          path: ${{ runner.temp }}/pins
+
+      - name: Propose the update for review
+        env:
+          GH_TOKEN: ${{ secrets.DBLIB_UPDATE_TOKEN || github.token }}
+          BASE: ${{ github.event.repository.default_branch }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v4\.[0-9]+\.[0-9]+(-rc[0-9]+)?$ ]]
+          branch="automation/lean-$TAG"
+          title="Upgrade Lean, Mathlib and doc-gen4 to $TAG"
+          for path in lean-toolchain lakefile.toml lake-manifest.json \
+                      docs/docbuild/lakefile.toml docs/docbuild/lake-manifest.json; do
+            cp "$RUNNER_TEMP/pins/$path" "$path"
+            git add -- "$path"
+          done
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "$title"
+
+          # A previous run might have pushed successfully before PR creation failed.
+          remote=$(git ls-remote --heads origin "refs/heads/$branch")
+          if [[ -n "$remote" ]]; then
+            git fetch origin "refs/heads/$branch"
+            git diff --exit-code HEAD FETCH_HEAD
+          else
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          gh pr create --head "$branch" --base "$BASE" --title "$title" \
+            --body-file - >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          Please review the coordinated pins and both manifests. The required build checks
+          the library, tests and complete API documentation. If checks await approval, a writer
+          must approve the workflow runs.
+          EOF
+
+      - if: failure() && steps.credentials.outcome == 'success'
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          Check for a conflicting branch and confirm that the selected token can push
+          a branch and create a pull request. Retry after correcting the failure.
+          EOF

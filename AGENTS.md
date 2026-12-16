@@ -21,11 +21,12 @@ the [audit checklist](docs/AUDIT.md). Do not add routine per-directory agent gui
 
 ## Checking axiom dependencies
 
-Before proposing a merge, check new and changed library declarations against the
-[`std3` requirement](docs/REQUIREMENTS.md#proofs-and-axioms). Skip only declarations Lean
-marks `unsafe`. Include private declarations and `partial` definitions.
+Before proposing a merge, run `python3 .github/scripts/check.py` from the repository root.
+The [contribution checks](docs/TESTING.md#contribution-checks) enforce the
+[`std3` requirement](docs/REQUIREMENTS.md#proofs-and-axioms) for every library declaration
+except those Lean marks `unsafe`. This includes private declarations and `partial` definitions.
 
-Run `#print axioms` on each fully qualified name to inspect its transitive dependencies,
+To investigate a failure, run `#print axioms` on the fully qualified name to inspect its dependencies,
 including those introduced by tactics and elaborators. For private declarations, run the
 check in the defining module.
 

@@ -54,7 +54,7 @@ example {t u : Tuple A τ} (h : ∀ a, t a = u a) : t = u := Tuple.ext h
 
 /- Restriction unfolds to the original tuple's value. -/
 example (t : Tuple A τ) {B : Finset α} (hBA : B ⊆ A) (b : B) :
-    Tuple.restrict t hBA b = t ⟨b.1, hBA b.2⟩ :=
+    Tuple.restrict t hBA b = t ⟨b.val, hBA b.property⟩ :=
   rfl
 
 /- Self-restriction reduces to the original tuple. -/
