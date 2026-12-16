@@ -45,6 +45,7 @@ commands. Names beginning with `Executable` refer to examples of computations in
 | `ModulesIntegralFlow` | An integral inequality obtained by doubling a fractional witness and selected axiom checks. |
 | `ModulesProofSequence` | A proof sequence run by the kernel, a rejected step, conversion to and from integral witnesses, the exception for the empty target, a single round, the size of a witness, the Reset Lemma and selected axiom checks. |
 | `ModulesWeightedProofSequence` | The triangle inequality from steps of weight one half, a step with an arbitrary weight, rejected step weights and selected axiom checks. |
+| `ModulesRoute` | Lists of source terms that are or are not routes, weight one routed to an element, missing capacity and selected axiom checks. |
 | `ModulesWitnessSize` | A linear system without integral solutions, a bound on the common denominator and selected axiom checks. |
 
 ## Writing tests
@@ -84,9 +85,10 @@ correctness theorems and both existence theorems.
 [ModulesShannonFlow](../Tests/ModulesShannonFlow.lean),
 [ModulesIntegralFlow](../Tests/ModulesIntegralFlow.lean),
 [ModulesProofSequence](../Tests/ModulesProofSequence.lean),
-[ModulesWeightedProofSequence](../Tests/ModulesWeightedProofSequence.lean) and
+[ModulesWeightedProofSequence](../Tests/ModulesWeightedProofSequence.lean),
+[ModulesRoute](../Tests/ModulesRoute.lean) and
 [ModulesWitnessSize](../Tests/ModulesWitnessSize.lean) check it for selected results on
-polymatroids. A passing build establishes this check only for the results listed in those eight
+polymatroids. A passing build establishes this check only for the results listed in those nine
 files.
 
 ## Workflows
