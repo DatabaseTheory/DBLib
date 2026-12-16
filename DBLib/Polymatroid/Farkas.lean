@@ -25,9 +25,11 @@ topology.
 
 Key declarations:
 
-* `farkas`
-* `isShannonInequality_iff_exists_witness`
+* `Polymatroid.farkas`
+* `Polymatroid.isShannonInequality_iff_exists_witness`
 -/
+
+namespace Polymatroid
 
 /- Extend the weights `w` on `s` by the weight `t` of a new index `j`. -/
 private theorem exists_weights_insert {K E ι : Type*} [Field K] [LinearOrder K]
@@ -106,6 +108,8 @@ public theorem farkas {K E ι : Type*} [Field K] [LinearOrder K] [IsStrictOrdere
         Finset.sum_sub_distrib, ← mul_assoc, ← Finset.sum_mul] at hx
       linarith
 
+section
+
 variable {V : Type*} [DecidableEq V] [Fintype V]
 
 /--
@@ -163,3 +167,7 @@ public theorem isShannonInequality_iff_exists_witness {a : Finset V → ℝ} :
     · refine mul_nonneg (hσ X Y) ?_
       have := h.submodular X Y
       linarith
+
+end
+
+end Polymatroid

@@ -24,6 +24,8 @@ Shannon inequalities and checked against them.
 /- Regression modules intentionally export nothing. -/
 set_option linter.privateModule false
 
+open Polymatroid
+
 private theorem sum_single_mul (h : Polymatroid (Fin 3)) (c : ℝ) (Y : Finset (Fin 3)) :
     ∑ X, (Pi.single Y c : Finset (Fin 3) → ℝ) X * h X = c * h Y := by
   simp only [Pi.single_apply, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true]
@@ -96,8 +98,9 @@ example : IsShannonInequality (fun X : Finset (Fin 2) =>
 /- Selected results rely on standard axioms only. -/
 run_meta do
   let env ← Lean.getEnv
-  for n in [`isShannonInequality_mono, `isShannonInequality_submodular,
-      `IsShannonInequality.conic, `farkas, `isShannonInequality_iff_exists_witness] do
+  for n in [`Polymatroid.isShannonInequality_mono, `Polymatroid.isShannonInequality_submodular,
+      `Polymatroid.IsShannonInequality.conic, `Polymatroid.farkas,
+      `Polymatroid.isShannonInequality_iff_exists_witness] do
     unless env.contains n do
       throwError "missing: {n}"
     for a in (← Lean.collectAxioms n) do

@@ -28,14 +28,16 @@ weights `σ` delivers `lam Z` to every nonempty set `Z`.
 
 Key declarations:
 
-* `IsShannonFlowInequality`
-* `isShannonFlowInequality_iff_isShannonInequality`
-* `ShannonFlow.excess`
-* `ShannonFlow.excess_eq_iff`
-* `isShannonFlowInequality_iff_excess_eq`
-* `isShannonFlowInequality_iff_le_excess`
-* `isShannonFlowInequality_single_iff_le_excess`
+* `Polymatroid.IsShannonFlowInequality`
+* `Polymatroid.isShannonFlowInequality_iff_isShannonInequality`
+* `Polymatroid.ShannonFlow.excess`
+* `Polymatroid.ShannonFlow.excess_eq_iff`
+* `Polymatroid.isShannonFlowInequality_iff_excess_eq`
+* `Polymatroid.isShannonFlowInequality_iff_le_excess`
+* `Polymatroid.isShannonFlowInequality_single_iff_le_excess`
 -/
+
+namespace Polymatroid
 
 variable {V : Type*} [DecidableEq V] [Fintype V]
 
@@ -284,3 +286,5 @@ public theorem isShannonFlowInequality_single_iff_le_excess {B : Finset V} (hB :
       exact hTarget
     · rw [Pi.single_eq_of_ne hZB]
       exact hOther Z hZ hZB
+
+end Polymatroid

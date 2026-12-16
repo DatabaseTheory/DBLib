@@ -25,11 +25,13 @@ are built by adding the elements of `V` one at a time.
 
 Key declarations:
 
-* `IsFractionalEdgeCover`
-* `isShannonFlowInequality_iff_isFractionalEdgeCover`
-* `shearer`
-* `shearer_of_le_card`
+* `Polymatroid.IsFractionalEdgeCover`
+* `Polymatroid.isShannonFlowInequality_iff_isFractionalEdgeCover`
+* `Polymatroid.shearer`
+* `Polymatroid.shearer_of_le_card`
 -/
+
+namespace Polymatroid
 
 variable {V : Type*} [DecidableEq V] [Fintype V]
 
@@ -204,3 +206,5 @@ public theorem shearer_of_le_card {ι : Type*} {I : Finset ι} {F : ι → Finse
   have hLe := (shearer fun A => div_nonneg (Nat.cast_nonneg _) hk₀.le).mpr hCover h
   rw [hSum, le_div_iff₀ hk₀] at hLe
   rwa [mul_comm]
+
+end Polymatroid
