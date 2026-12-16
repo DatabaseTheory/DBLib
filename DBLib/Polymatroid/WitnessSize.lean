@@ -79,7 +79,7 @@ private theorem quadratic_le (X : Finset V) :
   rw [Nat.cast_choose_two, Nat.cast_add, Nat.cast_one, quadratic]
   linarith
 
-/- The value grows by at least one when an element is added. -/
+/- The value grows by at least one when a variable is added. -/
 private theorem one_le_monoVal_quadratic {X Y : Finset V} (h : ¬ Y ⊆ X) :
     1 ≤ quadratic (X ∪ Y) - quadratic X := by
   have hLt : X.card < (X ∪ Y).card := Finset.card_lt_card

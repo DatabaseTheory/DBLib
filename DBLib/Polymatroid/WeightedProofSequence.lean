@@ -206,6 +206,18 @@ public theorem IsWeightedProofSequence.append {steps₁ steps₂ : List (Weighte
     exact h₂
   | cons s rest ih => exact ⟨h₁.1, h₁.2.1, ih h₁.2.2⟩
 
+/-- Two weighted proof sequences can be added: the second one runs after the first one. -/
+public theorem IsWeightedProofSequence.add {steps₁ steps₂ : List (WeightedStep V)}
+    {w₁ w₁' w₂ w₂' : Finset V → Finset V → ℝ} (h₁ : IsWeightedProofSequence steps₁ w₁ w₁')
+    (h₂ : IsWeightedProofSequence steps₂ w₂ w₂') (hw₁ : ∀ X Y, 0 ≤ w₁ X Y)
+    (hw₂ : ∀ X Y, 0 ≤ w₂ X Y) :
+    IsWeightedProofSequence (steps₁ ++ steps₂) (fun X Y => w₁ X Y + w₂ X Y)
+      (fun X Y => w₁' X Y + w₂' X Y) := by
+  -- The second list runs next to what the first one has produced.
+  have h₂' := h₂.add_right (h₁.nonneg hw₁)
+  simp only [add_comm _ (w₁' _ _)] at h₂'
+  exact (h₁.add_right hw₂).append h₂'
+
 /-- Multiplying all step weights by `c ≥ 0` proves `c` times the inequality. -/
 public theorem WeightedProves.scale {steps : List (WeightedStep V)}
     {w : Finset V → Finset V → ℝ} {lam : Finset V → ℝ} (hProves : WeightedProves steps w lam)
@@ -224,10 +236,7 @@ public theorem WeightedProves.add {steps₁ steps₂ : List (WeightedStep V)}
       (fun B => lam₁ B + lam₂ B) := by
   obtain ⟨w₁', hSeq₁, hlam₁⟩ := h₁
   obtain ⟨w₂', hSeq₂, hlam₂⟩ := h₂
-  -- The second list runs next to what the first one has produced.
-  have hSeq₂' := hSeq₂.add_right (hSeq₁.nonneg hw₁)
-  simp only [add_comm _ (w₁' _ _)] at hSeq₂'
-  exact ⟨_, (hSeq₁.add_right hw₂).append hSeq₂', fun B => add_le_add (hlam₁ B) (hlam₂ B)⟩
+  exact ⟨_, hSeq₁.add hSeq₂ hw₁ hw₂, fun B => add_le_add (hlam₁ B) (hlam₂ B)⟩
 
 ------------------------------------------------------------
 -- From Bags to Weights

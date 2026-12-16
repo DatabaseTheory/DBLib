@@ -77,7 +77,7 @@ example : ∃ (steps' : List (ProofStep (Fin 4))) (𝒟' : Multiset (CondTerm (F
   exact ⟨steps', 𝒟', μ, σ, μ', σ', hSeq, hInt',
     lt_of_lt_of_le (Nat.lt_add_of_pos_right (List.length_pos_of_ne_nil hNe)) hCard⟩
 
-/- Three source terms over four elements need at most `(1 + 3 * 10) * 3` steps. -/
+/- Three source terms over four variables need at most `(1 + 3 * 10) * 3` steps. -/
 example : ∃ steps', Proves steps' sources {{0, 1, 2}, {1, 2, 3}} ∧ steps'.length ≤ 93 := by
   obtain ⟨μ, σ, hInt⟩ := proves_path.exists_isIntegralShannonFlow (by decide)
   exact hInt.exists_short_proof (by decide)

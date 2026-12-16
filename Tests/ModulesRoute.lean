@@ -15,7 +15,7 @@ import Mathlib.Tactic.Linarith
 /-!
 Ordinary-import clients of routes. The list `h(01), h(2 | 0)` is
 a route from the empty set to `2`, but `h(2 | 0)` alone needs `0`
-in the starting set. A source term with two elements in `X` needs
+in the starting set. A source term with two variables in `X` needs
 both of them at once. The bound on `h(012)` gives a routing to
 `2`, with at most three routes of length at most two. Nothing can
 be routed without source terms. Ten steps follow the first route
@@ -115,7 +115,7 @@ example (h : Polymatroid (Fin 3))
     h {0, 1, 2} ≤ h {1} + ∑ X, ∑ Y, weights X Y * h.cond Y ({1} ∪ X) :=
   le_add_sum_cond_union hLe {1} h
 
-/- Without source terms, nothing can be routed to an element outside the starting set. -/
+/- Without source terms, nothing can be routed to a variable outside the starting set. -/
 example : ¬ IsRoutable (V := Fin 3) (fun _ _ => 0) ∅ {2} := by
   rintro ⟨R, f, hR, hSum, hCap⟩
   have hZero : ∀ r ∈ R, f r = 0 := by

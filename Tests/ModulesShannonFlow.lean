@@ -14,7 +14,7 @@ import Mathlib.Tactic.Linarith
 Ordinary-import clients of Shannon-flow inequalities and
 Shearer's lemma. A flow with a conditional term is balanced by
 hand, the triangle inequality follows from Shearer's lemma, and
-weights that leave an element uncovered are rejected.
+weights that leave a variable uncovered are rejected.
 -/
 
 /- Regression modules intentionally export nothing. -/

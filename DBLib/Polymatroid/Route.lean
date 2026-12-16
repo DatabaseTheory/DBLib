@@ -25,11 +25,11 @@ import Mathlib.Tactic.Linarith
 Routes. A route is a list of source terms `h(Y | X)` that leads
 from a starting set `T` to another set: each source term can be
 used once its `X` has been reached, and it then reaches `X ∪ Y`.
-The elements of the starting set stay available all along.
+The variables of the starting set stay available all along.
 
-Suppose that every source term has at most one element in `X`,
+Suppose that every source term has at most one variable in `X`,
 and that the source terms bound `h(B)` for every polymatroid.
-Then weight one can be routed to every element of `B`.
+Then weight one can be routed to every variable of `B`.
 
 Whenever weight one can be routed, few routes are enough, and
 they are short. This does not depend on the weights.
@@ -171,10 +171,10 @@ private theorem exists_dist [Finite V] {ℓ : Finset V → Finset V → ℝ} (h�
     exact not_lt.mp fun hlt => hShort ⟨⟨r, hNodup⟩, (hMem _).mpr hr, hlt⟩
 
 /-
-If source terms with lengths `ℓ` have at most one element in `X`,
+If source terms with lengths `ℓ` have at most one variable in `X`,
 and every route without repetitions to some `t ∈ B` has length at
 least `z`, then the weighted lengths add up to at least `z`. The
-reason is that the largest distance of an element of `X` from the
+reason is that the largest distance of a variable of `X` from the
 empty set is a polymatroid `h(X)`, with `h(Y | X) ≤ ℓ X Y`.
 -/
 private theorem le_sum_of_le_len [Fintype V] {w ℓ : Finset V → Finset V → ℝ} {B : Finset V}
@@ -187,7 +187,7 @@ private theorem le_sum_of_le_len [Fintype V] {w ℓ : Finset V → Finset V → 
   · exact hz.trans (Finset.sum_nonneg fun X _ => Finset.sum_nonneg fun Y _ =>
       mul_nonneg (hw X Y) (hℓ X Y))
   choose d hd hdz hdr hdEq using exists_dist hℓ hz
-  -- A source term extends a route to its `X` into a route to each element of its `Y`.
+  -- A source term extends a route to its `X` into a route to each variable of its `Y`.
   have hStep : ∀ X Y, X.card ≤ 1 → ∀ v ∈ Y, ∀ c : ℝ, 0 ≤ c → (∀ x ∈ X, d x ≤ c) →
       d v ≤ c + ℓ X Y := by
     intro X Y hX v hv c hc hcX
@@ -258,9 +258,9 @@ private theorem le_sum_of_le_len [Fintype V] {w ℓ : Finset V → Finset V → 
 
 /--
 Suppose that every source term with nonzero weight has at most one
-element in `X`, and that `h(B) ≤ ∑ X, ∑ Y, w X Y * h(Y | X)` holds
+variable in `X`, and that `h(B) ≤ ∑ X, ∑ Y, w X Y * h(Y | X)` holds
 for every polymatroid. Then weight one can be routed from any
-starting set to every element of `B`.
+starting set to every variable of `B`.
 -/
 public theorem isRoutable_of_card_le_one [Fintype V] {w : Finset V → Finset V → ℝ} {B : Finset V}
     (hw : ∀ X Y, 0 ≤ w X Y) (hCard : ∀ X Y, w X Y ≠ 0 → X.card ≤ 1)

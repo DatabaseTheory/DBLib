@@ -39,13 +39,14 @@ commands. Names beginning with `Executable` refer to examples of computations in
 | `ExecutableRelCalcToRelAlgPadding`, `ExecutableRelCalcToRelAlgAtoms` | Range guards, repeated variables, relation atoms and equality. |
 | `ExecutableRelCalcToRelAlg`, `ExecutableRelCalcToRelAlgCorrectness`, `ExecutableRelCalcToRelAlgEvaluation` | Translated algebra syntax, domains under binders, checked queries and their denotations. |
 | `ModulesCodd` | Expressive equivalence at a fixed heading, visibility of declarations and selected axiom checks. |
-| `ModulesPolymatroid` | Conditioning, step and modular functions, the two-element case of normality, lattice ranks and selected axiom checks. |
+| `ModulesPolymatroid` | Conditioning, step and modular functions, the two-variable case of normality, lattice ranks and selected axiom checks. |
 | `ModulesShannonInequality` | The triangle inequality, a linear inequality that is not a Shannon inequality, Farkas' lemma over the rationals, witnesses with real and rational weights and selected axiom checks. |
 | `ModulesShannonFlow` | A flow balanced by hand, the triangle inequality from Shearer's lemma, weights that are not an edge cover and selected axiom checks. |
 | `ModulesIntegralFlow` | An integral inequality obtained by doubling a fractional witness and selected axiom checks. |
 | `ModulesProofSequence` | A proof sequence run by the kernel, a rejected step, conversion to and from integral witnesses, the exception for the empty target, a single round, the size of a witness, the Reset Lemma and selected axiom checks. |
 | `ModulesWeightedProofSequence` | The triangle inequality from steps of weight one half, a step with an arbitrary weight, rejected step weights and selected axiom checks. |
-| `ModulesRoute` | Lists of source terms that are or are not routes, weight one routed to an element, missing capacity, the steps that follow a route and selected axiom checks. |
+| `ModulesRoute` | Lists of source terms that are or are not routes, weight one routed to a variable, missing capacity, the steps that follow a route and selected axiom checks. |
+| `ModulesShortProofSequence` | The triangle inequality with an arbitrary real weight and a fixed number of steps, a source term with two variables in `X` and selected axiom checks. |
 | `ModulesWitnessSize` | A linear system without integral solutions, a bound on the common denominator and selected axiom checks. |
 
 ## Writing tests
@@ -86,9 +87,10 @@ correctness theorems and both existence theorems.
 [ModulesIntegralFlow](../Tests/ModulesIntegralFlow.lean),
 [ModulesProofSequence](../Tests/ModulesProofSequence.lean),
 [ModulesWeightedProofSequence](../Tests/ModulesWeightedProofSequence.lean),
-[ModulesRoute](../Tests/ModulesRoute.lean) and
+[ModulesRoute](../Tests/ModulesRoute.lean),
+[ModulesShortProofSequence](../Tests/ModulesShortProofSequence.lean) and
 [ModulesWitnessSize](../Tests/ModulesWitnessSize.lean) check it for selected results on
-polymatroids. A passing build establishes this check only for the results listed in those nine
+polymatroids. A passing build establishes this check only for the results listed in those ten
 files.
 
 ## Workflows

@@ -6,10 +6,12 @@ them, gives standard examples, and relates the main classes. Nothing here mentio
 The Lean files are authoritative. This page is a summary in conventional notation. Names such as
 `cond` are short for `Polymatroid.cond`.
 
-## Definition
+## Definition and examples
 
-Let $V$ be a set. A *polymatroid* on $V$ is a function $h$ from the finite subsets of $V$ to
-$\mathbb{R}$ such that, for all finite $X, Y \subseteq V$,
+### Definition
+
+Let $V$ be a set, whose members we call *variables*. A *polymatroid* on $V$ is a function $h$ from
+the finite subsets of $V$ to $\mathbb{R}$ such that, for all finite $X, Y \subseteq V$,
 
 $$h(\emptyset) = 0$$
 
@@ -19,7 +21,7 @@ $$h(X \cup Y) + h(X \cap Y) \le h(X) + h(Y) \qquad \text{(submodular)}$$
 
 It follows that $h$ is nonnegative and subadditive: $h(X \cup Y) \le h(X) + h(Y)$.
 
-## Conditional values
+### Conditional values
 
 For any finite $X$ and $Y$, which may overlap, define
 
@@ -36,9 +38,9 @@ $$h(Y \mid X) = h(X \cup Y) - h(X)$$
 For a fixed set $T$, the function $Z \mapsto h(Z \mid T)$ is again a polymatroid, the *contraction*
 of $h$ by $T$ (`contract`).
 
-## Examples
+### Examples
 
-Each of these is a polymatroid. Here $W$ is a finite subset of $V$, $i$ is an element of $V$,
+Each of these is a polymatroid. Here $W$ is a finite subset of $V$, $i \in V$ is a variable,
 and the weights $w_i$ are nonnegative.
 
 | Name | Value at $X$ | Lean name |
@@ -56,7 +58,7 @@ function of the set containing only $i$.
 A *conic combination* is a finite sum $\sum_j c_j h_j$ with coefficients $c_j \ge 0$. A conic
 combination of polymatroids is a polymatroid (`conic`).
 
-## Normal and modular polymatroids
+### Normal and modular polymatroids
 
 A polymatroid is *normal* if it is a conic combination of step functions, and *modular* if it has
 the form $h(X) = \sum_{i \in X} w_i$ with every $w_i \ge 0$. When $V$ is finite:
@@ -75,14 +77,14 @@ Every normal polymatroid satisfies the following inequality for all finite $A$, 
 
 $$h(A \cup B) + h(A \cup C) + h(B \cup C) \le h(A) + h(B) + h(C) + h(A \cup B \cup C)$$
 
-## Rank functions of lattices
+### Rank functions of lattices
 
 Let $L$ be a lattice with a least element $\bot$ and a rank function $r$ taking values in
 $\mathbb{N}$. Assign an element $f(i)$ of $L$ to each $i \in V$, and define
 
 $$h(X) = r\Big(\bigvee_{i \in X} f(i)\Big)$$
 
-### Semimodular lattices
+#### Semimodular lattices
 
 The lattice $L$ is *(upper) semimodular* if, whenever $a$ covers $a \wedge b$, the join
 $a \vee b$ covers $b$. Here $x$ covers $y$ if $y \lt x$ with nothing strictly between them.
@@ -96,7 +98,7 @@ $$r(a \vee b) + r(a \wedge b) \le r(a) + r(b)$$
 More generally, $r$ can be any monotone and submodular real-valued function on a lattice with
 $r(\bot) = 0$ (`ofLattice`).
 
-### Distributive lattices
+#### Distributive lattices
 
 **If $L$ is distributive and $V$ is finite, then $h$ is a normal polymatroid**
 (`isNormal_latticeRank`). For example, if each $f(i)$ is a finite set, then
@@ -178,7 +180,7 @@ every $v \in V$. Hence
 $$h(V) \le \sum_F w_F h(F)$$
 
 holds for every polymatroid if and only if $w$ is a fractional edge cover (`shearer`). In the
-classical form, if every element lies in at least $k$ of the sets $F_1, \dots, F_n$, then
+classical form, if every variable lies in at least $k$ of the sets $F_1, \dots, F_n$, then
 $k \cdot h(V) \le \sum_i h(F_i)$ (`shearer_of_le_card`).
 
 ### Integral Shannon-flow inequalities
@@ -217,7 +219,37 @@ of $\lambda$, $w$ and a rational witness $(\mu, \sigma)$ together. It equals
 $\sum_Z N\lambda_Z$, which is the size $\lvert \mathcal{Z} \rvert$ of the bag of targets in the
 integral form (`sum_targets_eq`).
 
-### Proof sequences
+### The size of a witness
+
+Let $n = \lvert V \rvert$. Every Shannon-flow inequality has a witness $(\mu, \sigma)$ with
+
+$$\lVert \mu \rVert_1 + \lVert \sigma \rVert_1 \le \binom{n+1}{2} \lVert w \rVert_1$$
+
+(`IsShannonFlowInequality.exists_small_witness`). In fact every witness satisfies this bound, once
+we leave out the terms that are zero for every polymatroid: the monotonicities with
+$Y \subseteq X$, and the submodularities with $X \subseteq Y$ or $Y \subseteq X$
+(`ShannonFlow.sum_witness_le`).
+
+Likewise, every integral Shannon-flow inequality has a witness with
+
+$$\lvert \mathcal{M} \rvert + \lvert \mathcal{S} \rvert
+\le \binom{n+1}{2} \lvert \mathcal{D} \rvert$$
+
+(`IsIntegralShannonFlow.exists_small_witness`).
+
+It remains to bound the integer $N$ that turns a rational inequality into an integral one. Let
+$N_0$ be a common denominator of $\lambda$ and $w$. Then there is an integral form with
+
+$$N \le N_0 \cdot (2^n - 1)!$$
+
+whose witness has at most $2^n - 1$ nonzero weights and satisfies the bound above
+(`IsShannonFlowInequality.exists_small_integral`). In particular,
+$\log_2 N \le \log_2 N_0 + n 2^n$. The proof applies Cramer's rule to the balance equations, which
+have one equation for each nonempty subset of $V$ (`exists_nat_solution`).
+
+## Proof sequences
+
+### Proof steps
 
 A *proof sequence* (`IsProofSequence`) rewrites a bag of terms $h(Y \mid X)$ by the following
 steps (`ProofStep`). No step increases the total value.
@@ -231,6 +263,8 @@ steps (`ProofStep`). No step increases the total value.
 
 It proves an inequality when it turns the bag of source terms into a bag that contains every target
 (`Proves`). The inequality then holds for every polymatroid (`Proves.sum_le`).
+
+### Existence
 
 Let $\mathcal{D}$ be a bag of source terms and $\mathcal{Z}$ a nonempty bag of nonempty targets. A
 proof sequence from $\mathcal{D}$ to $\mathcal{Z}$ exists if and only if $\mathcal{D}$ and
@@ -294,83 +328,6 @@ It follows that rational weights $\lambda$ and $w$ with $\lVert \lambda \rVert_1
 $\lambda_\emptyset = 0$ give a Shannon-flow inequality if and only if it has a weighted proof
 sequence (`isShannonFlowInequality_iff_exists_weightedProves`).
 
-### Routes
-
-A *route* from a starting set $T$ to a set $Z$ is a list of source terms $h(Y \mid X)$ that reaches
-$Z$ from $T$ (`IsRoute`):
-
-- The current set is $T$ at first.
-- A source term $h(Y \mid X)$ can be used if $X$ lies inside the current set. The current set then
-  becomes $T \cup X \cup Y$.
-- At the end, $Z$ must lie inside the current set.
-
-For example, $h(AB), h(C \mid A)$ is a route from $\emptyset$ to $C$. We say that weight one can be
-*routed* from $T$ to $Z$ if finitely many routes from $T$ to $Z$ have nonnegative weights that add
-up to one, and together use each source term $h(Y \mid X)$ for at most $w_{Y \mid X}$
-(`IsRoutable`).
-
-Suppose that $\lvert X \rvert \le 1$ for every source term with nonzero weight, and that
-
-$$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
-
-holds for every polymatroid. Then weight one can be routed from any $T$ to every element of $B$
-(`isRoutable_of_card_le_one`).
-
-If weight one can be routed from $T$ to $Z$, then few short routes are enough
-(`IsRoutable.exists_few_routes`). Let $k$ be the number of source terms with nonzero weight, and let
-$p$ be the number of different sets $X$ in them. Then at most $k + 1$ routes are needed, and each of
-them uses at most $p$ source terms.
-
-### Following a route
-
-For a list $r$ of source terms and a set $S$, let $\mathcal{D}(r, S)$ be the bag that contains
-$h(S)$ and, for each source term $h(Y \mid X)$ in $r$, the term $h(Y \mid S \cup X)$. If $r$ is a
-route from $T$ to $Z$ that uses $m$ source terms, then there is a proof sequence with $5m$ steps
-from $\mathcal{D}(r, T)$ to $\mathcal{D}(r, T \cup Z)$ (`IsRoute.exists_pass`). It follows the route
-forward to reach $Z$, and then backward to restore the source terms. So they can be used again, now
-from the larger starting set $T \cup Z$.
-
-In this way we can move from the inequality
-
-$$h(B) \le h(T) + \sum_{X, Y} w_{Y \mid X} h(Y \mid T \cup X)$$
-
-to the same inequality with $T \cup Z$ in place of $T$. If the inequality with $T = \emptyset$ holds
-for every polymatroid, then so does the one for every other $T$ (`le_add_sum_cond_union`), since we
-can apply the first one to the contraction by $T$.
-
-### The size of a witness
-
-Let $n = \lvert V \rvert$. Every Shannon-flow inequality has a witness $(\mu, \sigma)$ with
-
-$$\lVert \mu \rVert_1 + \lVert \sigma \rVert_1 \le \binom{n+1}{2} \lVert w \rVert_1$$
-
-(`IsShannonFlowInequality.exists_small_witness`). In fact every witness satisfies this bound, once
-we leave out the terms that are zero for every polymatroid: the monotonicities with
-$Y \subseteq X$, and the submodularities with $X \subseteq Y$ or $Y \subseteq X$
-(`ShannonFlow.sum_witness_le`).
-
-Likewise, every integral Shannon-flow inequality has a witness with
-
-$$\lvert \mathcal{M} \rvert + \lvert \mathcal{S} \rvert
-\le \binom{n+1}{2} \lvert \mathcal{D} \rvert$$
-
-(`IsIntegralShannonFlow.exists_small_witness`). If $\emptyset$ is not a target, then it has a proof
-sequence with at most
-
-$$\left(1 + 3 \binom{n+1}{2}\right) \lvert \mathcal{D} \rvert$$
-
-steps (`IsIntegralShannonFlow.exists_short_proof`).
-
-It remains to bound the integer $N$ that turns a rational inequality into an integral one. Let
-$N_0$ be a common denominator of $\lambda$ and $w$. Then there is an integral form with
-
-$$N \le N_0 \cdot (2^n - 1)!$$
-
-whose witness has at most $2^n - 1$ nonzero weights and satisfies the bound above
-(`IsShannonFlowInequality.exists_small_integral`). In particular,
-$\log_2 N \le \log_2 N_0 + n 2^n$. The proof applies Cramer's rule to the balance equations, which
-have one equation for each nonempty subset of $V$ (`exists_nat_solution`).
-
 ### The Reset Lemma
 
 Take an integral Shannon-flow inequality with source terms $\mathcal{D}$, targets $\mathcal{Z}$ and
@@ -385,6 +342,113 @@ $$\lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 2 \lvert \mathcal{S} \
 goes down by at least one, and $\lvert \mathcal{S} \rvert$ does not grow
 (`IsIntegralShannonFlow.reset`). So the bound on the number of proof steps, which has the factor
 3 instead of 2, also goes down.
+
+## Lengths of proof sequences
+
+This section bounds the number of steps that are enough to prove an inequality. Let
+$n = \lvert V \rvert$.
+
+| Inequality | Steps that are enough |
+| --- | --- |
+| integral, with witness $(\mathcal{M}, \mathcal{S})$ | $\lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 3 \lvert \mathcal{S} \rvert$ |
+| integral, in terms of $\mathcal{D}$ only | $\bigl(1 + 3 \binom{n+1}{2}\bigr) \lvert \mathcal{D} \rvert$ |
+| one target $B$, with $\lvert X \rvert \le 1$ for every source term | $14 \lvert B \rvert k (n + 1)$ |
+
+In the first two rows, the number of steps grows with the weights, since a source term occurs as
+often as its weight says. In the last row, the steps are weighted, and only the number $k$ of source
+terms with nonzero weight matters.
+
+### Integral inequalities
+
+Every integral Shannon-flow inequality in which $\emptyset$ is not a target has a proof sequence
+with at most
+
+$$\left(1 + 3 \binom{n+1}{2}\right) \lvert \mathcal{D} \rvert$$
+
+steps (`IsIntegralShannonFlow.exists_short_proof`). This combines the number of steps for a given
+witness with the bound on the size of a witness.
+
+### Routes
+
+A *route* from a starting set $T$ of variables to a set $Z$ of variables is a list of source terms
+
+$$h(Y_1 \mid X_1), \quad h(Y_2 \mid X_2), \quad \dots, \quad h(Y_q \mid X_q)$$
+
+such that (`IsRoute`)
+
+$$X_1 \subseteq T, \qquad X_{i+1} \subseteq T \cup X_i \cup Y_i \quad \text{for } 1 \le i \lt q,
+\qquad Z \subseteq T \cup X_q \cup Y_q$$
+
+So each source term can be used once its $X_i$ has been reached, and the variables in $T$ stay
+available all along. The empty list, with $q = 0$, is a route if $Z \subseteq T$.
+
+For example, $h(AB), h(C \mid A)$ is a route from $\emptyset$ to $C$.
+
+We say that weight one can be *routed* from $T$ to $Z$ (`IsRoutable`) if there are routes
+$r_1, \dots, r_\ell$ from $T$ to $Z$ with weights $f_1, \dots, f_\ell \ge 0$ such that:
+
+- The weights add up to one: $\sum_i f_i = 1$.
+- No source term is used for more than its weight: for all $X$ and $Y$, the weights $f_i$ of the
+  routes that use $h(Y \mid X)$ add up to at most $w_{Y \mid X}$.
+
+If a route uses a source term several times, then its weight counts that many times.
+
+Suppose that $\lvert X \rvert \le 1$ for every source term with nonzero weight, and that
+
+$$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
+
+holds for every polymatroid. Then weight one can be routed from any $T$ to every variable of $B$
+(`isRoutable_of_card_le_one`).
+
+If weight one can be routed from $T$ to $Z$, then few short routes are enough
+(`IsRoutable.exists_few_routes`). Let $k$ be the number of source terms with nonzero weight, and let
+$p$ be the number of different sets $X$ in them. Then at most $k + 1$ routes are needed, and each of
+them uses at most $p$ source terms. The number of routes comes from Carathéodory's theorem for cones
+(`exists_basic_solution`), applied to the total weight and the use of each of the $k$ source terms.
+The routes are short because we can skip the part between two source terms with the same $X$.
+
+### Following a route
+
+For a list $r$ of source terms and a set $S$, let $\mathcal{D}(r, S)$ be the bag that contains
+$h(S)$ and, for each source term $h(Y \mid X)$ in $r$, the term $h(Y \mid S \cup X)$. If $r$ is a
+route from $T$ to $Z$ that uses $q$ source terms, then there is a proof sequence with $5q$ steps
+from $\mathcal{D}(r, T)$ to $\mathcal{D}(r, T \cup Z)$ (`IsRoute.exists_pass`). It follows the route
+forward to reach $Z$, and then backward to restore the source terms. So they can be used again, now
+from the larger starting set $T \cup Z$.
+
+In this way we can move from the inequality
+
+$$h(B) \le h(T) + \sum_{X, Y} w_{Y \mid X} h(Y \mid T \cup X)$$
+
+to the same inequality with $T \cup Z$ in place of $T$. If the inequality with $T = \emptyset$ holds
+for every polymatroid, then so does the one for every other $T$ (`le_add_sum_cond_union`), since we
+can apply the first one to the contraction by $T$.
+
+### One target
+
+Let $B \ne \emptyset$ be the only target, let $w \ge 0$ be real weights, and let $k$ and $p$ be as
+above. Suppose that weight one can be routed from $T$ to $Z$. Then one *round* moves from the
+inequality for $T$ to the one for $T \cup Z$ (`IsRoutable.exists_round`). It starts with $h(T)$ and
+the source terms conditioned on $T$, and it ends with $h(T \cup Z)$ and the source terms
+conditioned on $T \cup Z$, with the same weights (`conditionedWeights`). Each route is followed with
+its own weight, and submodularity conditions the weight that no route uses.
+
+Starting from $T = \emptyset$, we reach $B$ one variable at a time. Let $t_1, \dots, t_m$ be a list
+that contains every variable of $B$, such that weight one can be routed from
+$\lbrace t_1, \dots, t_{i-1} \rbrace$ to $t_i$ for every $i$. Then the inequality
+
+$$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
+
+has a weighted proof sequence with at most $14 m k p$ steps
+(`exists_weightedProves_of_isRoutable`). The list may contain variables outside $B$.
+
+If $\lvert X \rvert \le 1$ for every source term with nonzero weight, and the inequality holds for
+every polymatroid, then every order of $B$ works, and $p \le n + 1$ where $n = \lvert V \rvert$. So
+there is a weighted proof sequence with at most
+
+$$14 \lvert B \rvert k (n + 1)$$
+
+steps (`exists_weightedProves_of_card_le_one`). This is $O(k n^2)$, whatever the weights are.
 
 ## Files
 
@@ -403,6 +467,7 @@ goes down by at least one, and $\lvert \mathcal{S} \rvert$ does not grow
 - [WeightedProofSequence.lean](WeightedProofSequence.lean): proof sequences with weighted steps.
 - [Route.lean](Route.lean): routes through source terms, and why few short routes exist.
 - [RoutePass.lean](RoutePass.lean): the proof sequence that follows a route.
+- [ShortProofSequence.lean](ShortProofSequence.lean): short proof sequences for one target.
 - [IntegralSolution.lean](IntegralSolution.lean): small integral solutions of linear systems.
 - [WitnessSize.lean](WitnessSize.lean): the size of a witness and the common denominator.
 - [Reset.lean](Reset.lean): the Reset Lemma.

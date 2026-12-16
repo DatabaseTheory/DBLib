@@ -17,11 +17,11 @@ inequalities. The only target is the whole ground set `V`, with
 weight one, and every term `h(F)` on the other side is
 unconditional. The inequality `h(V) ≤ ∑ F, w F * h(F)` holds for
 every polymatroid exactly when `w` is a fractional edge cover:
-the sets containing any given element have total weight at
+the sets containing any given variable have total weight at
 least one.
 
 For a fractional edge cover, the weights that balance the flow
-are built by adding the elements of `V` one at a time.
+are built by adding the variables of `V` one at a time.
 
 Key declarations:
 
@@ -36,7 +36,7 @@ namespace Polymatroid
 variable {V : Type*} [DecidableEq V] [Fintype V]
 
 /--
-The sets containing any given element have total weight at
+The sets containing any given variable have total weight at
 least one. The edges are the sets with nonzero weight.
 -/
 @[expose] public def IsFractionalEdgeCover (w : Finset V → ℝ) : Prop :=
@@ -50,7 +50,7 @@ private theorem sum_sum_single_mul (A B : Finset V) (t : ℝ) (G : Finset V → 
 
 /-
 The witness for the sets `F ∩ S`, by induction on `S`. A new
-element `v` adds the following weights.
+variable `v` adds the following weights.
 
 * Each `F` containing `v` gives weight `w F` to the
   submodularity inequality of `insert v (F ∩ S)` and `S`.
@@ -180,7 +180,7 @@ public theorem shearer {w : Finset V → ℝ} (hw : ∀ F, 0 ≤ w F) :
   · exact fun hSF h => (key h).mp (hSF.le h)
 
 /--
-The classical form of Shearer's lemma. If every element lies in
+The classical form of Shearer's lemma. If every variable lies in
 at least `k` of the sets `F i`, then
 `k * h(V) ≤ ∑ i ∈ I, h(F i)`. The sets may repeat.
 -/

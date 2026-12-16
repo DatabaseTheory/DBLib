@@ -17,7 +17,7 @@ import Mathlib.Tactic.Ring
 
 /-!
 Ordinary-import clients of polymatroids: conditioning, step and
-modular functions, normality on two elements and the ranks of
+modular functions, normality on two variables and the ranks of
 joins of finite sets.
 -/
 
@@ -48,12 +48,12 @@ example : (0 : Polymatroid V).IsNormal := by
   ext X
   rw [Polymatroid.conic_apply, Finset.sum_empty, Polymatroid.zero_apply]
 
-/- Counting elements is modular, with every weight one. -/
+/- Counting variables is modular, with every weight one. -/
 example (X : Finset V) : Polymatroid.modular 1 (fun _ => zero_le_one) X = X.card := by
   rw [Polymatroid.modular_apply, Finset.card_eq_sum_ones, Nat.cast_sum]
   exact Finset.sum_congr rfl fun _ _ => Nat.cast_one.symm
 
-/- Three elements are needed: with two, every polymatroid is normal. -/
+/- Three variables are needed: with two, every polymatroid is normal. -/
 example (h : Polymatroid Bool) : h.IsNormal := by
   have hSub := h.subadditive {false} {true}
   have hf : h {false} ≤ h ({false} ∪ {true}) := h.mono Finset.subset_union_left
