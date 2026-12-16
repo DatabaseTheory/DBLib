@@ -4,7 +4,8 @@ Polymatroids underlie the output size bounds used in query optimization. This di
 them, gives standard examples, and relates the main classes. Nothing here mentions databases.
 
 The Lean files are authoritative. This page is a summary in conventional notation. Names such as
-`cond` are short for `Polymatroid.cond`.
+`cond` are short for `Polymatroid.cond`. Numbers in brackets point to the
+[references](#references) that a result is based on.
 
 ## Definition and examples
 
@@ -61,7 +62,8 @@ combination of polymatroids is a polymatroid (`conic`).
 ### Normal and modular polymatroids
 
 A polymatroid is *normal* if it is a conic combination of step functions, and *modular* if it has
-the form $h(X) = \sum_{i \in X} w_i$ with every $w_i \ge 0$. When $V$ is finite:
+the form $h(X) = \sum_{i \in X} w_i$ with every $w_i \ge 0$. Step functions and normal polymatroids
+are studied in [[1](#ref-1)]. When $V$ is finite:
 
 - The modular polymatroids are the conic combinations of Dirac polymatroids (`isModular_iff`).
 - The normal polymatroids are the conic combinations of hitting functions
@@ -91,7 +93,8 @@ $a \vee b$ covers $b$. Here $x$ covers $y$ if $y \lt x$ with nothing strictly be
 Modular, distributive and geometric lattices are all semimodular.
 
 **If $L$ is semimodular, then $h$ is a polymatroid** (`latticeRank f`). This holds because the
-rank function of a semimodular lattice is submodular (`grade_sup_add_grade_inf_le`):
+rank function of a semimodular lattice is submodular [[8](#ref-8)]
+(`grade_sup_add_grade_inf_le`):
 
 $$r(a \vee b) + r(a \wedge b) \le r(a) + r(b)$$
 
@@ -102,7 +105,8 @@ $r(\bot) = 0$ (`ofLattice`).
 
 **If $L$ is distributive and $V$ is finite, then $h$ is a normal polymatroid**
 (`isNormal_latticeRank`). For example, if each $f(i)$ is a finite set, then
-$h(X) = \lvert \bigcup_{i \in X} f(i) \rvert$ is normal.
+$h(X) = \lvert \bigcup_{i \in X} f(i) \rvert$ is normal. Normal polymatroids on lattices, including
+distributive ones, are studied in [[1](#ref-1)].
 
 ## Shannon inequalities
 
@@ -113,9 +117,9 @@ inequalities is a Shannon inequality (`IsShannonInequality.conic`).
 
 Conversely, every Shannon inequality is a conic combination of monotonicity and submodularity
 inequalities (`isShannonInequality_iff_exists_witness`). The weights are called a *witness*.
-This follows from Farkas' lemma (`farkas`), which is proved here over any ordered field. If the
-coefficients $a_X$ are rational, then the weights can be chosen rational
-(`isShannonInequality_iff_exists_rat_witness`).
+This characterization is from [[3](#ref-3)]. It follows from Farkas' lemma [[7](#ref-7)] (`farkas`),
+which is proved here over any ordered field. If the coefficients $a_X$ are rational, then the
+weights can be chosen rational (`isShannonInequality_iff_exists_rat_witness`).
 
 ### Shannon-flow inequalities
 
@@ -124,7 +128,8 @@ A *Shannon-flow inequality* is a Shannon inequality of the form
 $$\sum_{Z} \lambda_Z h(Z) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
 
 with weights $\lambda, w \ge 0$ and $\lVert \lambda \rVert_1 = \sum_Z \lambda_Z = 1$
-(`IsShannonFlowInequality`). View each term as moving weight between subsets of $V$:
+(`IsShannonFlowInequality`). These inequalities, and the view of their witnesses as flows, are from
+[[2](#ref-2)]. Each term moves weight between subsets of $V$:
 
 | Term | Weight | Takes from | Gives to |
 | --- | --- | --- | --- |
@@ -152,7 +157,7 @@ So weights $\mu, \sigma \ge 0$ are a witness of the inequality given by $\lambda
 only if the identity holds for *every* set function $h$ with $h(\emptyset) = 0$, not only for
 polymatroids (`ShannonFlow.excess_eq_iff`). Hence $\lambda$ and $w$ give a Shannon-flow
 inequality if and only if there is such an identity with $\mu, \sigma \ge 0$
-(`isShannonFlowInequality_iff_exists_identity`).
+(`isShannonFlowInequality_iff_exists_identity`). The identity form is from [[3](#ref-3)].
 
 One direction is easy to see: for a polymatroid, the last two sums are nonnegative, and dropping
 them gives the inequality. The proofs below work with this identity: they evaluate it at suitable
@@ -171,8 +176,8 @@ If $\lambda$ and $w$ are rational, then $\mu$ and $\sigma$ can be chosen rationa
 
 ### Shearer's lemma
 
-Shearer's lemma is a special case of the excess characterization above: $V$ is the only target,
-with weight one, and every term on the right is unconditional. For $w \ge 0$, weights
+Shearer's lemma [[5](#ref-5)] is a special case of the excess characterization above: $V$ is the
+only target, with weight one, and every term on the right is unconditional. For $w \ge 0$, weights
 $\mu, \sigma \ge 0$ with $\mathrm{excess}(V) \ge 1$ and $\mathrm{excess}(Z) \ge 0$ for every other
 nonempty $Z$ exist if and only if $w$ is a *fractional edge cover*: $\sum_{F \ni v} w_F \ge 1$ for
 every $v \in V$. Hence
@@ -187,8 +192,9 @@ $k \cdot h(V) \le \sum_i h(F_i)$ (`shearer_of_le_card`).
 
 In the integral form, all weights $\lambda, w, \mu, \sigma$ are natural numbers with
 $\mathrm{excess}(Z) = \lambda_Z$ for every nonempty $Z$, and there is at least one target
-(`IsIntegralShannonFlow`). The weight of a term says how often it occurs. The weights therefore
-describe four bags, in which a term can occur more than once:
+(`IsIntegralShannonFlow`). This form is from [[3](#ref-3), [4](#ref-4)]. The weight of a term says
+how often it occurs. The weights therefore describe four bags, in which a term can occur more than
+once:
 
 | Bag | Members | Occurrences |
 | --- | --- | --- |
@@ -237,6 +243,10 @@ $$\lvert \mathcal{M} \rvert + \lvert \mathcal{S} \rvert
 
 (`IsIntegralShannonFlow.exists_small_witness`).
 
+The proof evaluates the identity form at one set function that is quadratic in $\lvert X \rvert$.
+This is inspired by [[2](#ref-2)], which uses $\lvert X \rvert^2$ to bound the witness in terms of
+$\lVert \lambda \rVert_1$, after changing the inequality.
+
 It remains to bound the integer $N$ that turns a rational inequality into an integral one. Let
 $N_0$ be a common denominator of $\lambda$ and $w$. Then there is an integral form with
 
@@ -245,14 +255,16 @@ $$N \le N_0 \cdot (2^n - 1)!$$
 whose witness has at most $2^n - 1$ nonzero weights and satisfies the bound above
 (`IsShannonFlowInequality.exists_small_integral`). In particular,
 $\log_2 N \le \log_2 N_0 + n 2^n$. The proof applies Cramer's rule to the balance equations, which
-have one equation for each nonempty subset of $V$ (`exists_nat_solution`).
+have one equation for each nonempty subset of $V$ (`exists_nat_solution`). A similar bound, with the
+same argument, is in [[2](#ref-2)].
 
 ## Proof sequences
 
 ### Proof steps
 
 A *proof sequence* (`IsProofSequence`) rewrites a bag of terms $h(Y \mid X)$ by the following
-steps (`ProofStep`). No step increases the total value.
+steps (`ProofStep`). No step increases the total value. Proof sequences with these steps are from
+[[2](#ref-2)].
 
 | Step | Replaces | By |
 | --- | --- | --- |
@@ -274,7 +286,8 @@ with at most
 
 $$\lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 3 \lvert \mathcal{S} \rvert$$
 
-steps (`IsIntegralShannonFlow.exists_proves`).
+steps (`IsIntegralShannonFlow.exists_proves`). The theorem and its proof follow [[4](#ref-4)]. An
+earlier version is in [[2](#ref-2)].
 
 The steps are found in rounds. If $\mathcal{D}$ does not yet contain every target, then a round
 takes $k$ steps, where $1 \le k \le 2$, which turn $\mathcal{D}$ into a new bag $\mathcal{D}'$. The
@@ -311,7 +324,8 @@ multiple of it has a proof sequence (`isShannonFlowInequality_iff_exists_proves`
 A weighted proof sequence (`IsWeightedProofSequence`) works with the weights $w_{Y \mid X}$
 directly, instead of with bags. A weighted step is one of the four proof steps together with a real
 number $c \ge 0$. It takes weight $c$ from each term that it replaces, and gives weight $c$ to each
-new term. The terms that it replaces must have enough weight, so no weight becomes negative.
+new term. The terms that it replaces must have enough weight, so no weight becomes negative. This is
+how proof sequences are defined in [[2](#ref-2)].
 
 The steps prove an inequality when they turn $w$ into weights that give at least $\lambda_Z$ to
 every target $h(Z)$ (`WeightedProves`). The inequality then holds for every polymatroid
@@ -343,6 +357,9 @@ goes down by at least one, and $\lvert \mathcal{S} \rvert$ does not grow
 (`IsIntegralShannonFlow.reset`). So the bound on the number of proof steps, which has the factor
 3 instead of 2, also goes down.
 
+The Reset Lemma is from [[3](#ref-3)]. The form given here, which also bounds the size of the new
+witness, follows [[4](#ref-4)].
+
 ## Lengths of proof sequences
 
 This section bounds the number of steps that are enough to prove an inequality. Let
@@ -357,6 +374,9 @@ $n = \lvert V \rvert$.
 In the first two rows, the number of steps grows with the weights, since a source term occurs as
 often as its weight says. In the last row, the steps are weighted, and only the number $k$ of source
 terms with nonzero weight matters.
+
+The last row is based on [[6](#ref-6)], which shows that $O(k^2 n^2 + k n^3)$ steps are enough when
+$V$ is the only target.
 
 ### Integral inequalities
 
@@ -407,6 +427,8 @@ them uses at most $p$ source terms. The number of routes comes from Carathéodor
 (`exists_basic_solution`), applied to the total weight and the use of each of the $k$ source terms.
 The routes are short because we can skip the part between two source terms with the same $X$.
 
+Routing weight to each variable separately is based on the network flows in [[6](#ref-6)].
+
 ### Following a route
 
 For a list $r$ of source terms and a set $S$, let $\mathcal{D}(r, S)$ be the bag that contains
@@ -423,6 +445,8 @@ $$h(B) \le h(T) + \sum_{X, Y} w_{Y \mid X} h(Y \mid T \cup X)$$
 to the same inequality with $T \cup Z$ in place of $T$. If the inequality with $T = \emptyset$ holds
 for every polymatroid, then so does the one for every other $T$ (`le_add_sum_cond_union`), since we
 can apply the first one to the contraction by $T$.
+
+Going forward along a route and then backward is the idea of the construction in [[6](#ref-6)].
 
 ### One target
 
@@ -450,6 +474,9 @@ $$14 \lvert B \rvert k (n + 1)$$
 
 steps (`exists_weightedProves_of_card_le_one`). This is $O(k n^2)$, whatever the weights are.
 
+The proof reaches one variable at a time, as in [[6](#ref-6)]. It needs fewer steps because the
+routes are fewer and shorter.
+
 ## Files
 
 - [Basic.lean](Basic.lean): the definition, conditional values and conic combinations.
@@ -472,3 +499,24 @@ steps (`exists_weightedProves_of_card_le_one`). This is $O(k n^2)$, whatever the
 - [WitnessSize.lean](WitnessSize.lean): the size of a witness and the common denominator.
 - [Reset.lean](Reset.lean): the Reset Lemma.
 - [Shearer.lean](Shearer.lean): Shearer's lemma.
+
+## References
+
+1. <a id="ref-1"></a>M. Abo Khamis, H. Q. Ngo, and D. Suciu. Computing join queries with functional
+   dependencies. In *PODS*, 2016. [arXiv:1604.00111](https://arxiv.org/abs/1604.00111).
+2. <a id="ref-2"></a>M. Abo Khamis, H. Q. Ngo, and D. Suciu. What do Shannon-type inequalities,
+   submodular width, and disjunctive Datalog have to do with one another? In *PODS*, 2017.
+   [arXiv:1612.02503](https://arxiv.org/abs/1612.02503).
+3. <a id="ref-3"></a>M. Abo Khamis, H. Q. Ngo, and D. Suciu. PANDA: Query evaluation in submodular
+   width. *TheoretiCS*, 4, 2025. [arXiv:2402.02001](https://arxiv.org/abs/2402.02001).
+4. <a id="ref-4"></a>M. Abo Khamis, H. Q. Ngo, and D. Suciu. PANDAExpress: A simpler and faster
+   PANDA algorithm. 2025. [arXiv:2512.10217](https://arxiv.org/abs/2512.10217).
+5. <a id="ref-5"></a>F. R. K. Chung, R. L. Graham, P. Frankl, and J. B. Shearer. Some intersection
+   theorems for ordered sets and graphs. *Journal of Combinatorial Theory, Series A*, 43(1), 1986.
+6. <a id="ref-6"></a>S. Im, B. Moseley, H. Q. Ngo, and K. Pruhs. Efficient algorithms for
+   cardinality estimation and conjunctive query evaluation with simple degree constraints.
+   *Proceedings of the ACM on Management of Data*, 3(2), 2025.
+   [arXiv:2504.02770](https://arxiv.org/abs/2504.02770).
+7. <a id="ref-7"></a>A. Schrijver. *Theory of Linear and Integer Programming*. Wiley, 1986.
+8. <a id="ref-8"></a>R. P. Stanley. *Enumerative Combinatorics*, volume 1, second edition. Cambridge
+   University Press, 2012.
