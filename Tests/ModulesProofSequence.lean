@@ -16,11 +16,11 @@ import Mathlib.Tactic.Linarith
 Ordinary-import clients of proof sequences. Five steps prove
 `h(012) + h(123) ≤ h(01) + h(12) + h(23)`, and a step whose terms
 are not in the bag is rejected. Proof sequences and integral
-witnesses are converted into each other, except when the empty
-set is a target. A single round leaves an integral inequality
-with a smaller witness. The length of a proof sequence is
-bounded without a witness. The Reset Lemma drops a source and keeps at
-least one of two targets.
+witnesses are converted into each other, except when the empty set
+is a target. A single round leaves an integral inequality with a
+smaller witness. The length of a proof sequence is bounded without
+a witness. The Reset Lemma drops a source term and keeps at least
+one of two targets.
 -/
 
 /- Regression modules intentionally export nothing. -/
@@ -77,7 +77,7 @@ example : ∃ (steps' : List (ProofStep (Fin 4))) (𝒟' : Multiset (CondTerm (F
   exact ⟨steps', 𝒟', μ, σ, μ', σ', hSeq, hInt',
     lt_of_lt_of_le (Nat.lt_add_of_pos_right (List.length_pos_of_ne_nil hNe)) hCard⟩
 
-/- Three sources over four elements need at most `(1 + 3 * 10) * 3` steps. -/
+/- Three source terms over four elements need at most `(1 + 3 * 10) * 3` steps. -/
 example : ∃ steps', Proves steps' sources {{0, 1, 2}, {1, 2, 3}} ∧ steps'.length ≤ 93 := by
   obtain ⟨μ, σ, hInt⟩ := proves_path.exists_isIntegralShannonFlow (by decide)
   exact hInt.exists_short_proof (by decide)
@@ -104,7 +104,7 @@ example {𝒟 : Multiset (CondTerm (Fin 4))} {𝒵 : Multiset (Finset (Fin 4))}
   obtain ⟨𝒵', 𝒟', ℳ', 𝒮', h, _, _, _, h𝒮, hCard⟩ := hBal.reset hW
   exact ⟨𝒵', 𝒟', ℳ', 𝒮', h, by omega⟩
 
-/- Dropping the source `h(12)` leaves an integral inequality with at least one target. -/
+/- Dropping the source term `h(12)` leaves an integral inequality with at least one target. -/
 example : ∃ (𝒟' : Multiset (CondTerm (Fin 4))) (𝒵' : Multiset (Finset (Fin 4)))
     (μ' σ' : Finset (Fin 4) → Finset (Fin 4) → ℕ),
     𝒟' ≤ {⟨∅, {0, 1}⟩, ⟨∅, {2, 3}⟩} ∧ 𝒵' ≤ {{0, 1, 2}, {1, 2, 3}} ∧ 1 ≤ 𝒵'.card ∧
@@ -115,7 +115,7 @@ example : ∃ (𝒟' : Multiset (CondTerm (Fin 4))) (𝒵' : Multiset (Finset (F
   refine ⟨𝒟', 𝒵', μ', σ', ?_, h𝒵, hPos, hInt' (Multiset.card_pos.mp hPos)⟩
   rwa [show sources.erase ⟨∅, {1, 2}⟩ = {⟨∅, {0, 1}⟩, ⟨∅, {2, 3}⟩} by decide] at h𝒟
 
-/- Without sources no step can run, so `h(∅)` has no proof sequence. -/
+/- Without source terms no step can run, so `h(∅)` has no proof sequence. -/
 example (steps' : List (ProofStep (Fin 1))) : ¬ Proves steps' 0 {∅} := by
   rintro ⟨𝒟', hSeq, h𝒵⟩
   cases steps' with

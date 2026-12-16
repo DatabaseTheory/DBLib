@@ -9,11 +9,12 @@ public import DBLib.Polymatroid.IdentityForm
 import Mathlib.Tactic.Linarith
 
 /-!
-The Reset Lemma. An unconditional source `h(W)` of an integral
-Shannon-flow inequality can be dropped, at the price of at most
-one target. No new sources or targets appear, and the quantity
-`|𝒟| + |ℳ| + 2 |𝒮|` goes down, where `𝒟`, `ℳ` and `𝒮` are the
-bags of sources, monotonicity terms and submodularity terms.
+The Reset Lemma. An unconditional source term `h(W)` of an
+integral Shannon-flow inequality can be dropped, at the price of
+at most one target. No new source terms or targets appear, and the
+quantity `|𝒟| + |ℳ| + 2 |𝒮|` goes down, where `𝒟`, `ℳ` and `𝒮` are
+the bags of source terms, monotonicity terms and submodularity
+terms.
 
 If the last target is dropped, then no inequality is left. The
 result is therefore stated for the identity form first, where
@@ -30,15 +31,15 @@ namespace Polymatroid
 variable {V : Type*} [DecidableEq V]
 
 /-
-The proof follows the source `h(W)`. If `W` is empty, the source
-is zero and can be dropped. If `W` is a target, drop both.
-Otherwise some term cancels `h(W)`, and `h(W)` is replaced by
-another unconditional source, which is dropped in turn:
+The proof follows the source term `h(W)`. If `W` is empty, the
+source term is zero and can be dropped. If `W` is a target, drop
+both. Otherwise some term cancels `h(W)`, and `h(W)` is replaced
+by another unconditional source term, which is dropped in turn:
 
 * a monotonicity term from `W` to `X` leaves `h(X)`;
 * a submodularity term of `W` and `J` leaves `h(W ∪ J)` and a
   new monotonicity term from `J` to `W ∩ J`;
-* a source `h(Y | W)` is composed with `h(W)` to `h(W ∪ Y)`.
+* a source term `h(Y | W)` is composed with `h(W)` to `h(W ∪ Y)`.
 
 Each replacement lowers `|𝒟| + |ℳ| + 2 |𝒮|`.
 -/
@@ -96,11 +97,12 @@ private theorem Balanced.reset_aux (n : ℕ) : ∀ {𝒵 : Multiset (Finset V)}
     exact ⟨𝒵', 𝒟', ℳ', 𝒮', h, h𝒵, h𝒟.trans (Multiset.le_cons_self _ _), h𝒵Card, by omega, by omega⟩
 
 /--
-The Reset Lemma in identity form. An unconditional source `h(W)`
-can be dropped from the identity. The new targets and sources
-are among the old ones, at most one target is lost, and
-`|𝒟| + |ℳ| + 2 |𝒮|` goes down by at least one. Since `|𝒮|` does
-not grow, the same holds with any larger factor in place of two.
+The Reset Lemma in identity form. An unconditional source term
+`h(W)` can be dropped from the identity. The new targets and
+source terms are among the old ones, at most one target is lost,
+and `|𝒟| + |ℳ| + 2 |𝒮|` goes down by at least one. Since `|𝒮|`
+does not grow, the same holds with any larger factor in place of
+two.
 -/
 public theorem Balanced.reset {𝒵 : Multiset (Finset V)} {𝒟 : Multiset (CondTerm V)}
     {ℳ 𝒮 : Multiset (Finset V × Finset V)} (hBal : Balanced 𝒵 𝒟 ℳ 𝒮) {W : Finset V}
@@ -115,16 +117,16 @@ public theorem Balanced.reset {𝒵 : Multiset (Finset V)} {𝒟 : Multiset (Con
   omega
 
 /--
-The Reset Lemma. Let `𝒟` and `𝒵` be the sources and targets of an
-integral Shannon-flow inequality with witness `(μ, σ)`, and let
-`h(W)` be an unconditional source. There are sources `𝒟'` among
-the remaining ones and targets `𝒵'` among the old ones, with at
-most one target lost, that again form an integral Shannon-flow
-inequality, unless no target is left. The number of sources and
-monotonicity terms plus twice the number of submodularity terms
-goes down by at least one. Since the latter number does not grow,
-the same holds with any larger factor, such as the three in
-`IsIntegralShannonFlow.exists_round`.
+The Reset Lemma. Let `𝒟` and `𝒵` be the source terms and targets
+of an integral Shannon-flow inequality with witness `(μ, σ)`, and
+let `h(W)` be an unconditional source term. There are source terms
+`𝒟'` among the remaining ones and targets `𝒵'` among the old ones,
+with at most one target lost, that again form an integral
+Shannon-flow inequality, unless no target is left. The number of
+source terms and monotonicity terms plus twice the number of
+submodularity terms goes down by at least one. Since the latter
+number does not grow, the same holds with any larger factor, such
+as the three in `IsIntegralShannonFlow.exists_round`.
 -/
 public theorem IsIntegralShannonFlow.reset [Fintype V] {𝒟 : Multiset (CondTerm V)}
     {𝒵 : Multiset (Finset V)} {μ σ : Finset V → Finset V → ℕ}

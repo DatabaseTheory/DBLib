@@ -82,9 +82,9 @@ are large enough to cover what it consumes.
         IsWeightedProofSequence rest (s.apply w) w'
 
 /--
-The weighted steps prove the inequality with source weights `w`
-and target weights `lam`: they turn `w` into weights that give at
-least `lam B` to the term `h(B)`, for every `B`.
+The weighted steps prove the inequality with source-term weights
+`w` and target weights `lam`: they turn `w` into weights that give
+at least `lam B` to the term `h(B)`, for every `B`.
 -/
 @[expose] public def WeightedProves (steps : List (WeightedStep V))
     (w : Finset V → Finset V → ℝ) (lam : Finset V → ℝ) : Prop :=
@@ -135,7 +135,7 @@ public theorem IsWeightedProofSequence.sum_le [Fintype V] {steps : List (Weighte
 
 /--
 Soundness. If weighted steps prove an inequality with nonnegative
-source weights, then every polymatroid satisfies it.
+source-term weights, then every polymatroid satisfies it.
 -/
 public theorem WeightedProves.sum_le [Fintype V] {steps : List (WeightedStep V)}
     {w : Finset V → Finset V → ℝ} {lam : Finset V → ℝ} (hProves : WeightedProves steps w lam)

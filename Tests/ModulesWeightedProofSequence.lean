@@ -38,7 +38,7 @@ private theorem proves_triangle : Proves steps sources {{0, 1, 2}, {0, 1, 2}} :=
   simp only [steps, IsProofSequence]
   decide +kernel
 
-/- The target has weight one, and each of the sources has weight one half. -/
+/- The target has weight one, and each of the source terms has weight one half. -/
 private theorem weightedProves_triangle :
     WeightedProves (steps.map fun s => ⟨1 / 2 * 1, s⟩)
       (fun X Y => 1 / 2 * sources.count ⟨X, Y⟩) (fun B => if B = {0, 1, 2} then 1 else 0) := by

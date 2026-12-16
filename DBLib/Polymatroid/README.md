@@ -188,7 +188,7 @@ describe four bags, in which a term can occur more than once:
 | Bag | Members | Occurrences |
 | --- | --- | --- |
 | $\mathcal{Z}$ | targets $h(Z)$ | $\lambda_Z$ |
-| $\mathcal{D}$ | sources $h(Y \mid X)$ | $w_{Y \mid X}$ |
+| $\mathcal{D}$ | source terms $h(Y \mid X)$ | $w_{Y \mid X}$ |
 | $\mathcal{M}$ | monotonicity terms | $\mu_{X,Y}$ |
 | $\mathcal{S}$ | submodularity terms | $\sigma_{X,Y}$ |
 
@@ -226,14 +226,14 @@ steps (`ProofStep`). No step increases the total value.
 | monotonicity | $h(X \cup Y)$ | $h(X)$ |
 | submodularity | $h(Y \mid X)$ | $h(Y \mid X \cup Z)$ |
 
-It proves an inequality when it turns the bag of sources into a bag that contains every target
+It proves an inequality when it turns the bag of source terms into a bag that contains every target
 (`Proves`). The inequality then holds for every polymatroid (`Proves.sum_le`).
 
-Let $\mathcal{D}$ be a bag of sources and $\mathcal{Z}$ a nonempty bag of nonempty targets. A proof
-sequence from $\mathcal{D}$ to $\mathcal{Z}$ exists if and only if $\mathcal{D}$ and $\mathcal{Z}$
-form an integral Shannon-flow inequality for some witness $(\mathcal{M}, \mathcal{S})$
-(`exists_isIntegralShannonFlow_iff_exists_proves`). Given the witness, there is one proof
-sequence with at most
+Let $\mathcal{D}$ be a bag of source terms and $\mathcal{Z}$ a nonempty bag of nonempty targets. A
+proof sequence from $\mathcal{D}$ to $\mathcal{Z}$ exists if and only if $\mathcal{D}$ and
+$\mathcal{Z}$ form an integral Shannon-flow inequality for some witness $(\mathcal{M}, \mathcal{S})$
+(`exists_isIntegralShannonFlow_iff_exists_proves`). Given the witness, there is one proof sequence
+with at most
 
 $$\lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 3 \lvert \mathcal{S} \rvert$$
 
@@ -251,17 +251,17 @@ $$\lvert \mathcal{D}' \rvert + \lvert \mathcal{M}' \rvert + 3 \lvert \mathcal{S}
 rounds gives the bound on the total number of steps.
 
 A round first sets aside the targets that are already in $\mathcal{D}$, together with their copies
-in $\mathcal{D}$. The remaining sources and targets still form an integral Shannon-flow
-inequality, and at least one target remains. Then there is an unconditional source $h(W)$ with
+in $\mathcal{D}$. The remaining source terms and targets still form an integral Shannon-flow
+inequality, and at least one target remains. Then there is an unconditional source term $h(W)$ with
 $W \ne \emptyset$ (`Balanced.exists_unconditional`).
 
-The round picks such a source $h(W)$. It is not a target, since it would have been set aside. So
-some other term of the identity must cancel $h(W)$ (`Balanced.cancel`), and that term determines the
-steps:
+The round picks such a source term $h(W)$. It is not a target, since it would have been set aside.
+So some other term of the identity must cancel $h(W)$ (`Balanced.cancel`), and that term determines
+the steps:
 
 | Cancelling term | Steps |
 | --- | --- |
-| source $h(Y \mid W)$ | compose it with $h(W)$ to get $h(W \cup Y)$ |
+| source term $h(Y \mid W)$ | compose it with $h(W)$ to get $h(W \cup Y)$ |
 | monotonicity from $W$ down to $X$ | replace $h(W)$ by $h(X)$ |
 | submodularity of $W$ and $J$ | decompose $h(W)$ into $h(W \cap J) + h(W \mid W \cap J)$, then turn the second term into $h(W \mid J)$ |
 
@@ -348,9 +348,9 @@ have one equation for each nonempty subset of $V$ (`exists_nat_solution`).
 
 ### The Reset Lemma
 
-Take an integral Shannon-flow inequality with sources $\mathcal{D}$, targets $\mathcal{Z}$ and
-witness $(\mathcal{M}, \mathcal{S})$, and drop an unconditional source $h(W)$. Then there are
-sources $\mathcal{D}' \subseteq \mathcal{D} - \lbrace W \rbrace$ and targets
+Take an integral Shannon-flow inequality with source terms $\mathcal{D}$, targets $\mathcal{Z}$ and
+witness $(\mathcal{M}, \mathcal{S})$, and drop an unconditional source term $h(W)$. Then there are
+source terms $\mathcal{D}' \subseteq \mathcal{D} - \lbrace W \rbrace$ and targets
 $\mathcal{Z}' \subseteq \mathcal{Z}$ with
 $\lvert \mathcal{Z}' \rvert \ge \lvert \mathcal{Z} \rvert - 1$ that again form an integral
 Shannon-flow inequality, unless no target is left. The quantity
