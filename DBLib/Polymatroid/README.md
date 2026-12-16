@@ -116,6 +116,3 @@ This follows from Farkas' lemma (`farkas`), which is proved here over any ordere
 - [Lattice.lean](Lattice.lean): rank functions of semimodular and distributive lattices.
 - [ShannonInequality.lean](ShannonInequality.lean): Shannon inequalities.
 - [Farkas.lean](Farkas.lean): Farkas' lemma and witnesses of Shannon inequalities.
-
-Degree constraints and the polymatroid bound are in
-[QueryOptimization/CardinalityEstimation](../QueryOptimization/CardinalityEstimation).

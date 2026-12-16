@@ -45,16 +45,12 @@ Codd's theorem combines their existence results at a fixed heading.
 - [x] [RelCalc/ToRelAlg.lean](../DBLib/RelCalc/ToRelAlg.lean)
 - [x] [Equiv/Codd.lean](../DBLib/Equiv/Codd.lean)
 
-## Polymatroids and Cardinality Estimation
+## Polymatroids
 
-The polymatroid theory does not depend on databases. Degree constraints apply to polymatroids
-and to finite relations, and define the polymatroid bound.
+The polymatroid theory does not depend on databases.
 
 - [ ] [Polymatroid/Basic.lean](../DBLib/Polymatroid/Basic.lean)
 - [ ] [Polymatroid/Examples.lean](../DBLib/Polymatroid/Examples.lean)
 - [ ] [Polymatroid/Farkas.lean](../DBLib/Polymatroid/Farkas.lean)
 - [ ] [Polymatroid/Lattice.lean](../DBLib/Polymatroid/Lattice.lean)
 - [ ] [Polymatroid/ShannonInequality.lean](../DBLib/Polymatroid/ShannonInequality.lean)
-- [ ] [QueryOptimization/CardinalityEstimation/DegreeConstraint.lean](../DBLib/QueryOptimization/CardinalityEstimation/DegreeConstraint.lean)
-- [ ] [QueryOptimization/CardinalityEstimation/PolymatroidBound.lean](../DBLib/QueryOptimization/CardinalityEstimation/PolymatroidBound.lean)
-- [ ] [QueryOptimization/CardinalityEstimation/RelationDegree.lean](../DBLib/QueryOptimization/CardinalityEstimation/RelationDegree.lean)
