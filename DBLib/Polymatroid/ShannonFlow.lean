@@ -34,6 +34,7 @@ Key declarations:
 * `Polymatroid.ShannonFlow.excess`
 * `Polymatroid.ShannonFlow.excess_eq_iff`
 * `Polymatroid.isShannonFlowInequality_iff_excess_eq`
+* `Polymatroid.isShannonFlowInequality_iff_exists_identity`
 * `Polymatroid.isShannonFlowInequality_iff_le_excess`
 * `Polymatroid.isShannonFlowInequality_single_iff_le_excess`
 -/
@@ -249,6 +250,26 @@ public theorem isShannonFlowInequality_iff_excess_eq {lam : Finset V → ℝ}
   refine ⟨exists_excess_eq, ?_⟩
   rintro ⟨μ, σ, hμ, hσ, hbal⟩
   exact ⟨hlam, hsum, hw, sum_le_of_le_excess hμ hσ fun Z hZ => (hbal Z hZ).ge⟩
+
+/--
+The identity form. Weights `lam` and `w`, with `lam` adding up to
+one, give a Shannon-flow inequality exactly when there are
+nonnegative weights `μ` and `σ` for which the target terms equal
+the conditional terms minus the monotonicity and submodularity
+terms. This is an identity between all set functions `g` with
+`g ∅ = 0`, not only polymatroids.
+-/
+public theorem isShannonFlowInequality_iff_exists_identity {lam : Finset V → ℝ}
+    {w : Finset V → Finset V → ℝ} (hlam : ∀ B, 0 ≤ lam B) (hsum : ∑ B, lam B = 1)
+    (hw : ∀ X Y, 0 ≤ w X Y) :
+    IsShannonFlowInequality lam w ↔
+      ∃ μ σ : Finset V → Finset V → ℝ, (∀ X Y, 0 ≤ μ X Y) ∧ (∀ X Y, 0 ≤ σ X Y) ∧
+        ∀ g : Finset V → ℝ, g ∅ = 0 →
+          ∑ Z, lam Z * g Z =
+            ∑ X, ∑ Y, w X Y * (g (X ∪ Y) - g X) -
+            ∑ X, ∑ Y, μ X Y * (g (X ∪ Y) - g X) -
+            ∑ X, ∑ Y, σ X Y * (g X + g Y - g (X ∪ Y) - g (X ∩ Y)) := by
+  simp only [isShannonFlowInequality_iff_excess_eq hlam hsum hw, excess_eq_iff]
 
 /--
 The flow balance condition with inequalities: it is enough that

@@ -43,7 +43,7 @@ commands. Names beginning with `Executable` refer to examples of computations in
 | `ModulesShannonInequality` | The triangle inequality, a linear inequality that is not a Shannon inequality, Farkas' lemma over the rationals, witnesses with real and rational weights and selected axiom checks. |
 | `ModulesShannonFlow` | A flow balanced by hand, the triangle inequality from Shearer's lemma, weights that are not an edge cover and selected axiom checks. |
 | `ModulesIntegralFlow` | An integral inequality obtained by doubling a fractional witness and selected axiom checks. |
-| `ModulesProofSequence` | A proof sequence run by the kernel, a rejected step, conversion to and from integral witnesses, the exception for the empty target, a single round, the Reset Lemma and selected axiom checks. |
+| `ModulesProofSequence` | A proof sequence run by the kernel, a rejected step, conversion to and from integral witnesses, the exception for the empty target, a single round, the size of a witness, the Reset Lemma and selected axiom checks. |
 
 ## Writing tests
 

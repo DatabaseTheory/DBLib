@@ -80,6 +80,7 @@ run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.isShannonFlowInequality_iff_isShannonInequality,
       `Polymatroid.ShannonFlow.excess_eq_iff, `Polymatroid.isShannonFlowInequality_iff_excess_eq,
+      `Polymatroid.isShannonFlowInequality_iff_exists_identity,
       `Polymatroid.isShannonFlowInequality_iff_le_excess,
       `Polymatroid.isShannonFlowInequality_single_iff_le_excess,
       `Polymatroid.ShannonFlow.sum_excess,

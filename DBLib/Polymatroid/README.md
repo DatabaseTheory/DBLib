@@ -133,8 +133,28 @@ are $\mu, \sigma \ge 0$ with
 
 $$\mathrm{excess}(Z) = \lambda_Z \quad \text{for every } Z \ne \emptyset$$
 
-(`isShannonFlowInequality_iff_excess_eq`). Asking only for $\mathrm{excess}(Z) \ge \lambda_Z$ is
-equivalent (`isShannonFlowInequality_iff_le_excess`).
+(`isShannonFlowInequality_iff_excess_eq`). Such a pair $(\mu, \sigma)$ is called a
+*witness* of the inequality, because it certifies that the inequality holds.
+
+These equations compare the coefficients of each $h(Z)$ in the following identity, which is called
+the *identity form* of the inequality:
+
+$$\sum_{Z} \lambda_Z h(Z) = \sum_{X, Y} w_{Y \mid X} h(Y \mid X) -
+\sum_{X, Y} \mu_{X,Y} h(Y \mid X) -
+\sum_{X, Y} \sigma_{X,Y} \bigl( h(X) + h(Y) - h(X \cup Y) - h(X \cap Y) \bigr)$$
+
+So weights $\mu, \sigma \ge 0$ are a witness of the inequality given by $\lambda$ and $w$ if and
+only if the identity holds for *every* set function $h$ with $h(\emptyset) = 0$, not only for
+polymatroids (`ShannonFlow.excess_eq_iff`). Hence $\lambda$ and $w$ give a Shannon-flow
+inequality if and only if there is such an identity with $\mu, \sigma \ge 0$
+(`isShannonFlowInequality_iff_exists_identity`).
+
+One direction is easy to see: for a polymatroid, the last two sums are nonnegative, and dropping
+them gives the inequality. The proofs below work with this identity: they evaluate it at suitable
+functions $h$, or rewrite it term by term.
+
+In the balance equations, asking only for $\mathrm{excess}(Z) \ge \lambda_Z$ is equivalent
+(`isShannonFlowInequality_iff_le_excess`).
 
 When $V$ is the only target, $\lambda_V = 1$ and every other $\lambda_Z$ is zero. The condition
 becomes $\mathrm{excess}(V) \ge 1$ and $\mathrm{excess}(Z) \ge 0$ for every other nonempty $Z$
@@ -175,10 +195,17 @@ describe four bags, in which a term can occur more than once:
 We write $\lvert \mathcal{Z} \rvert$ for the number of members of $\mathcal{Z}$, counted with
 repetition, and similarly for the other bags.
 
-The weights $(\mu, \sigma)$, or equivalently the bags $(\mathcal{M}, \mathcal{S})$, are called the
-*witness*, because they show that the inequality holds. One inequality can have several witnesses,
-so an integral inequality is always given together with a specific one. The size of the witness
-matters below, where it bounds the length of a proof sequence.
+With bags, the identity form reads
+
+$$\sum_{Z \in \mathcal{Z}} h(Z) = \sum_{(Y \mid X) \in \mathcal{D}} h(Y \mid X) -
+\sum_{(X, Y) \in \mathcal{M}} h(Y \mid X) -
+\sum_{(X, Y) \in \mathcal{S}} \bigl( h(X) + h(Y) - h(X \cup Y) - h(X \cap Y) \bigr)$$
+
+for every set function $h$ with $h(\emptyset) = 0$ (`Balanced`).
+
+The witness of the inequality is now the pair of bags $(\mathcal{M}, \mathcal{S})$. One inequality
+can have several witnesses, so an integral inequality is always given together with a specific one.
+The size of the witness matters below, where it bounds the length of a proof sequence.
 
 Let $\lambda$ and $w$ be rational with $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow
 inequality if and only if, for some integer $N \ge 1$, the weights $N\lambda$ and $Nw$ have an
@@ -229,7 +256,8 @@ inequality, and at least one target remains. Then there is an unconditional sour
 $W \ne \emptyset$ (`Balanced.exists_unconditional`).
 
 The round picks such a source $h(W)$. It is not a target, since it would have been set aside. So
-some other term must cancel $h(W)$ (`Balanced.cancel`), and that term determines the steps:
+some other term of the identity must cancel $h(W)$ (`Balanced.cancel`), and that term determines the
+steps:
 
 | Cancelling term | Steps |
 | --- | --- |
@@ -240,6 +268,29 @@ some other term must cancel $h(W)$ (`Balanced.cancel`), and that term determines
 It follows that rational weights $\lambda$ and $w$ with $\lVert \lambda \rVert_1 = 1$ and
 $\lambda_\emptyset = 0$ give a Shannon-flow inequality if and only if some positive integer
 multiple of it has a proof sequence (`isShannonFlowInequality_iff_exists_proves`).
+
+### The size of a witness
+
+Let $n = \lvert V \rvert$. Every Shannon-flow inequality has a witness $(\mu, \sigma)$ with
+
+$$\lVert \mu \rVert_1 + \lVert \sigma \rVert_1 \le \binom{n+1}{2} \lVert w \rVert_1$$
+
+(`IsShannonFlowInequality.exists_small_witness`). In fact every witness satisfies this bound, once
+we leave out the terms that are zero for every polymatroid: the monotonicities with
+$Y \subseteq X$, and the submodularities with $X \subseteq Y$ or $Y \subseteq X$
+(`ShannonFlow.sum_witness_le`).
+
+Likewise, every integral Shannon-flow inequality has a witness with
+
+$$\lvert \mathcal{M} \rvert + \lvert \mathcal{S} \rvert
+\le \binom{n+1}{2} \lvert \mathcal{D} \rvert$$
+
+(`IsIntegralShannonFlow.exists_small_witness`). If $\emptyset$ is not a target, then it has a proof
+sequence with at most
+
+$$\left(1 + 3 \binom{n+1}{2}\right) \lvert \mathcal{D} \rvert$$
+
+steps (`IsIntegralShannonFlow.exists_short_proof`).
 
 ### The Reset Lemma
 
@@ -270,5 +321,6 @@ goes down by at least one, and $\lvert \mathcal{S} \rvert$ does not grow
 - [IdentityForm.lean](IdentityForm.lean): integral inequalities as identities between bags.
 - [ProofSequenceExistence.lean](ProofSequenceExistence.lean): integral Shannon-flow inequalities
   are the ones with a proof sequence.
+- [WitnessSize.lean](WitnessSize.lean): the total weight of a witness.
 - [Reset.lean](Reset.lean): the Reset Lemma.
 - [Shearer.lean](Shearer.lean): Shearer's lemma.

@@ -60,5 +60,6 @@ The polymatroid theory does not depend on databases.
 - [ ] [Polymatroid/ProofSequence.lean](../DBLib/Polymatroid/ProofSequence.lean)
 - [ ] [Polymatroid/IdentityForm.lean](../DBLib/Polymatroid/IdentityForm.lean)
 - [ ] [Polymatroid/ProofSequenceExistence.lean](../DBLib/Polymatroid/ProofSequenceExistence.lean)
+- [ ] [Polymatroid/WitnessSize.lean](../DBLib/Polymatroid/WitnessSize.lean)
 - [ ] [Polymatroid/Reset.lean](../DBLib/Polymatroid/Reset.lean)
 - [ ] [Polymatroid/Shearer.lean](../DBLib/Polymatroid/Shearer.lean)

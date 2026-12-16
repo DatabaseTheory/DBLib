@@ -275,6 +275,12 @@ public theorem sum_count_pair (ℳ : Multiset (Finset V × Finset V)) :
   rw [← Fintype.sum_prod_type fun p => ℳ.count p]
   exact Multiset.sum_count_eq_card fun p _ => Finset.mem_univ p
 
+/-- The occurrences of all pairs `(X, Y)` add up to the number of terms. -/
+public theorem sum_count_term (𝒟 : Multiset (CondTerm V)) :
+    ∑ X, ∑ Y, 𝒟.count ⟨X, Y⟩ = 𝒟.card := by
+  simpa only [count_map_pair, Multiset.card_map] using
+    sum_count_pair (𝒟.map fun t => (t.given, t.target))
+
 /-- Counting turns a balanced identity into an integral Shannon-flow inequality. -/
 public theorem Balanced.isIntegralShannonFlow {𝒵 : Multiset (Finset V)}
     {𝒟 : Multiset (CondTerm V)} {ℳ 𝒮 : Multiset (Finset V × Finset V)}

@@ -8,6 +8,7 @@ module
 import DBLib.Polymatroid.ProofSequence
 import DBLib.Polymatroid.ProofSequenceExistence
 import DBLib.Polymatroid.Reset
+import DBLib.Polymatroid.WitnessSize
 import Lean
 import Mathlib.Tactic.Linarith
 
@@ -17,7 +18,8 @@ Ordinary-import clients of proof sequences. Five steps prove
 are not in the bag is rejected. Proof sequences and integral
 witnesses are converted into each other, except when the empty
 set is a target. A single round leaves an integral inequality
-with a smaller witness. The Reset Lemma drops a source and keeps at
+with a smaller witness. The length of a proof sequence is
+bounded without a witness. The Reset Lemma drops a source and keeps at
 least one of two targets.
 -/
 
@@ -75,6 +77,23 @@ example : ∃ (steps' : List (ProofStep (Fin 4))) (𝒟' : Multiset (CondTerm (F
   exact ⟨steps', 𝒟', μ, σ, μ', σ', hSeq, hInt',
     lt_of_lt_of_le (Nat.lt_add_of_pos_right (List.length_pos_of_ne_nil hNe)) hCard⟩
 
+/- Three sources over four elements need at most `(1 + 3 * 10) * 3` steps. -/
+example : ∃ steps', Proves steps' sources {{0, 1, 2}, {1, 2, 3}} ∧ steps'.length ≤ 93 := by
+  obtain ⟨μ, σ, hInt⟩ := proves_path.exists_isIntegralShannonFlow (by decide)
+  exact hInt.exists_short_proof (by decide)
+
+/- A trivial monotonicity can have any weight, so the bound does not count it. -/
+example (c : ℝ) {Z : Finset (Fin 2)} (hZ : Z ≠ ∅) : ShannonFlow.excess (fun _ _ => 0)
+    (fun X Y => if X = {0} then if Y = {0} then c else 0 else 0) (fun _ _ => 0) Z = 0 := by
+  refine (ShannonFlow.excess_eq_iff (lam := fun _ => 0)).mpr (fun g _ => ?_) Z hZ
+  have h : ∀ X Y : Finset (Fin 2), (if X = {0} then if Y = {0} then c else 0 else 0) *
+      (g (X ∪ Y) - g X) = 0 := fun X Y => by
+    split_ifs with hX hY
+    · rw [hX, hY, Finset.union_self, sub_self, mul_zero]
+    · exact zero_mul _
+    · exact zero_mul _
+  simp only [h, zero_mul, Finset.sum_const_zero, sub_self]
+
 /- The Reset Lemma also lowers the bound with the factor three. -/
 example {𝒟 : Multiset (CondTerm (Fin 4))} {𝒵 : Multiset (Finset (Fin 4))}
     {ℳ 𝒮 : Multiset (Finset (Fin 4) × Finset (Fin 4))} (hBal : Balanced 𝒵 𝒟 ℳ 𝒮)
@@ -125,6 +144,10 @@ run_meta do
       `Polymatroid.Proves.exists_isIntegralShannonFlow,
       `Polymatroid.exists_isIntegralShannonFlow_iff_exists_proves,
       `Polymatroid.isShannonFlowInequality_iff_exists_proves,
+      `Polymatroid.ShannonFlow.sum_witness_le,
+      `Polymatroid.IsShannonFlowInequality.exists_small_witness,
+      `Polymatroid.IsIntegralShannonFlow.exists_small_witness,
+      `Polymatroid.IsIntegralShannonFlow.exists_short_proof,
       `Polymatroid.Balanced.reset, `Polymatroid.IsIntegralShannonFlow.reset] do
     unless env.contains n do
       throwError "missing: {n}"
