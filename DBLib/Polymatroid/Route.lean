@@ -7,13 +7,17 @@ module
 
 public import DBLib.Polymatroid.ProofSequence
 public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Basic.Real.Basic
 import DBLib.Polymatroid.Farkas
 import DBLib.Polymatroid.IdentityForm
+import DBLib.Polymatroid.IntegralSolution
 import DBLib.Polymatroid.Lattice
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fintype.List
 import Mathlib.Basic.NNReal.Basic
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.LinearAlgebra.Pi
 import Mathlib.Tactic.Linarith
 
@@ -27,11 +31,15 @@ Suppose that every source term has at most one element in `X`,
 and that the source terms bound `h(B)` for every polymatroid.
 Then weight one can be routed to every element of `B`.
 
+Whenever weight one can be routed, few routes are enough, and
+they are short. This does not depend on the weights.
+
 Key declarations:
 
 * `Polymatroid.IsRoute`
 * `Polymatroid.IsRoutable`
 * `Polymatroid.isRoutable_of_card_le_one`
+* `Polymatroid.IsRoutable.exists_few_routes`
 -/
 
 namespace Polymatroid
@@ -92,6 +100,32 @@ private theorem IsRoute.prefix {T S Z : Finset V} {a b : List (CondTerm V)} {s :
   induction a generalizing S with
   | nil => exact hr.1
   | cons c rest ih => exact ⟨hr.1, ih hr.2⟩
+
+/- After a route uses a source term, the rest continues from what it reached. -/
+private theorem IsRoute.suffix {T S Z : Finset V} {a b : List (CondTerm V)} {s : CondTerm V}
+    (hr : IsRoute T S (a ++ s :: b) Z) : IsRoute T (T ∪ s.given ∪ s.target) b Z := by
+  induction a generalizing S with
+  | nil => exact hr.2
+  | cons c rest ih => exact ih hr.2
+
+/-
+A route can be shortened until its source terms have different
+sets `X`: when a set `X` comes up again, skip what is in between.
+-/
+private theorem IsRoute.exists_short {T S Z : Finset V} {r : List (CondTerm V)}
+    (hr : IsRoute T S r Z) :
+    ∃ r' : List (CondTerm V), r'.Sublist r ∧ IsRoute T S r' Z ∧ (r'.map CondTerm.given).Nodup := by
+  induction r generalizing S with
+  | nil => exact ⟨[], List.Sublist.refl _, hr, List.nodup_nil⟩
+  | cons s rest ih =>
+    obtain ⟨r', hSub, hr', hNodup⟩ := ih hr.2
+    by_cases hMem : s.given ∈ r'.map CondTerm.given
+    · obtain ⟨s', hs', hEq⟩ := List.mem_map.mp hMem
+      obtain ⟨a, b, rfl⟩ := List.append_of_mem hs'
+      have hSuffix : (s' :: b).Sublist (a ++ s' :: b) := List.sublist_append_right _ _
+      exact ⟨s' :: b, (hSuffix.trans hSub).cons _, ⟨hEq ▸ hr.1, hr'.suffix⟩,
+        hNodup.sublist (hSuffix.map _)⟩
+    · exact ⟨s :: r', hSub.cons_cons _, ⟨hr.1, hr'⟩, List.nodup_cons.mpr ⟨hMem, hNodup⟩⟩
 
 ------------------------------------------------------------
 -- Distances
@@ -295,5 +329,122 @@ public theorem isRoutable_of_card_le_one [Fintype V] {w : Finset V → Finset V 
     refine (Finset.sum_congr rfl fun r _ => ?_).trans_le (le_add_of_nonneg_right
       (hc (.inr (X, Y)) (Finset.inr_mem_disjSum.mpr (Finset.mem_univ _))))
     exact congrArg (· * _) (dite_eq_left r.property)
+
+------------------------------------------------------------
+-- Few Short Routes
+------------------------------------------------------------
+
+/- Linearly independent vectors with coordinates in `κ`, and one more coordinate. -/
+private theorem card_le_of_linearIndepOn {ι κ : Type*} [Fintype κ] {v : ι → (κ → ℝ) × ℝ}
+    {J : Finset ι} (h : LinearIndepOn ℝ v (J : Set ι)) : J.card ≤ Fintype.card κ + 1 := by
+  have hCard := LinearIndependent.fintype_card_le_finrank (R := ℝ) (M := (κ → ℝ) × ℝ)
+    h.linearIndependent
+  rw [Module.finrank_prod, Module.finrank_fintype_fun_eq_card, Module.finrank_self] at hCard
+  exact (Fintype.card_coe J).symm.trans_le hCard
+
+/--
+If weight one can be routed from `T` to `Z`, then a small number of
+short routes is enough. The number of routes is at most one plus
+the number of source terms with nonzero weight. The length of each
+route is at most the number of sets `X` in these source terms.
+-/
+public theorem IsRoutable.exists_few_routes [Fintype V] {w : Finset V → Finset V → ℝ}
+    {T Z : Finset V} (h : IsRoutable w T Z) :
+    ∃ (R : Finset (List (CondTerm V))) (f : List (CondTerm V) → ℝ),
+      (∀ r ∈ R, IsRoute T T r Z ∧ 0 < f r ∧
+        r.length ≤ (Finset.univ.filter fun X => ∃ Y, w X Y ≠ 0).card) ∧
+      ∑ r ∈ R, f r = 1 ∧ (∀ X Y, ∑ r ∈ R, f r * r.count ⟨X, Y⟩ ≤ w X Y) ∧
+      R.card ≤ (Finset.univ.filter fun p : Finset V × Finset V => w p.1 p.2 ≠ 0).card + 1 := by
+  classical
+  obtain ⟨R₀, f₀, hR₀, hSum₀, hCap₀⟩ := h
+  -- Leave out the routes of weight zero.
+  let R₁ := R₀.filter fun r => 0 < f₀ r
+  have hR₁ : ∀ r ∈ R₁, IsRoute T T r Z ∧ 0 < f₀ r := fun r hr =>
+    ⟨(hR₀ r (Finset.mem_filter.mp hr).1).1, (Finset.mem_filter.mp hr).2⟩
+  have hSum₁ : ∀ c : List (CondTerm V) → ℝ, ∑ r ∈ R₁, f₀ r * c r = ∑ r ∈ R₀, f₀ r * c r :=
+    fun c => Finset.sum_subset (Finset.filter_subset _ _) fun r hr hr' => by
+      have hf : f₀ r = 0 := le_antisymm
+        (not_lt.mp fun hlt => hr' (Finset.mem_filter.mpr ⟨hr, hlt⟩)) (hR₀ r hr).2
+      rw [hf, zero_mul]
+  -- The other routes only use source terms with nonzero weight.
+  have hUse : ∀ r ∈ R₁, ∀ s ∈ r, w s.given s.target ≠ 0 := by
+    intro r hr s hs
+    have hTerm := (Finset.single_le_sum
+      (f := fun r => f₀ r * (r.count ⟨s.given, s.target⟩ : ℝ))
+      (fun r hr => mul_nonneg (hR₀ r hr).2 (Nat.cast_nonneg _))
+      (Finset.mem_filter.mp hr).1).trans (hCap₀ s.given s.target)
+    have hPos : 0 < f₀ r * (r.count ⟨s.given, s.target⟩ : ℝ) :=
+      mul_pos (hR₁ r hr).2 (Nat.cast_pos.mpr (List.count_pos_iff.mpr hs))
+    exact (hPos.trans_le hTerm).ne'
+  -- Shorten them.
+  choose! g hgSub hgRoute hgNodup using fun r hr => (hR₁ r hr).1.exists_short
+  -- Keep the total weight and the use of each source term, with few routes.
+  let K := {p : Finset V × Finset V // w p.1 p.2 ≠ 0}
+  let v : R₁ → (K → ℝ) × ℝ := fun r => (fun p => ((g r).count ⟨p.val.1, p.val.2⟩ : ℝ), 1)
+  obtain ⟨y, hy, hyEq, hyInd⟩ := exists_basic_solution v (x := fun r => f₀ r)
+    fun r => (hR₁ r r.property).2.le
+  let J : Finset R₁ := Finset.univ.filter fun r => y r ≠ 0
+  have hyJ : ∀ c : R₁ → ℝ, ∑ r ∈ J, y r * c r = ∑ r, y r * c r := fun c =>
+    Finset.sum_subset (Finset.subset_univ _) fun r _ hr => by
+      have hyr : y r = 0 := by
+        by_contra hne
+        exact hr (Finset.mem_filter.mpr ⟨Finset.mem_univ r, hne⟩)
+      rw [hyr, zero_mul]
+  have hySum : ∑ r, y r = ∑ r ∈ R₁, f₀ r := by
+    have h := congrArg Prod.snd hyEq
+    simp only [v, Prod.snd_sum, Prod.smul_snd, smul_eq_mul, mul_one] at h
+    exact h.trans (Finset.sum_coe_sort R₁ f₀)
+  have hyCount : ∀ X Y, w X Y ≠ 0 → ∑ r, y r * ((g r).count ⟨X, Y⟩ : ℝ) =
+      ∑ r ∈ R₁, f₀ r * ((g r).count ⟨X, Y⟩ : ℝ) := by
+    intro X Y hXY
+    have h := congrFun (congrArg Prod.fst hyEq) ⟨(X, Y), hXY⟩
+    simp only [v, Prod.fst_sum, Prod.smul_fst, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at h
+    exact h.trans (Finset.sum_coe_sort R₁ fun r => f₀ r * ((g r).count ⟨X, Y⟩ : ℝ))
+  -- Routes that became equal are merged.
+  let f : List (CondTerm V) → ℝ := fun l => ∑ r ∈ J with g (r : R₁) = l, y r
+  have hMerge : ∀ c : List (CondTerm V) → ℝ,
+      ∑ l ∈ J.image fun r : R₁ => g r, f l * c l = ∑ r, y r * c (g r) := by
+    intro c
+    rw [← hyJ, ← Finset.sum_fiberwise_of_maps_to (g := fun r : R₁ => g r)
+      (fun r hr => Finset.mem_image_of_mem (fun r : R₁ => g r) hr)]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    rw [Finset.sum_mul]
+    exact Finset.sum_congr rfl fun r hr => by rw [(Finset.mem_filter.mp hr).2]
+  refine ⟨J.image fun r : R₁ => g r, f, fun l hl => ?_, ?_, fun X Y => ?_, ?_⟩
+  · obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hl
+    refine ⟨hgRoute r r.property, ?_, ?_⟩
+    · have hyr : 0 < y r := (hy r).lt_of_ne' (Finset.mem_filter.mp hr).2
+      exact hyr.trans_le (Finset.single_le_sum (f := y) (fun r _ => hy r)
+        (Finset.mem_filter.mpr ⟨hr, rfl⟩))
+    · rw [← List.length_map (f := CondTerm.given),
+        ← List.toFinset_card_of_nodup (hgNodup r r.property)]
+      refine Finset.card_le_card fun X hX => ?_
+      obtain ⟨s, hs, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hX)
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, s.target,
+        hUse r r.property s ((hgSub r r.property).subset hs)⟩
+  · have h := hMerge fun _ => 1
+    simp only [mul_one] at h
+    have h₁ := hSum₁ fun _ => 1
+    simp only [mul_one] at h₁
+    rw [h, hySum, h₁, hSum₀]
+  · rw [hMerge fun l => (l.count ⟨X, Y⟩ : ℝ)]
+    by_cases hXY : w X Y = 0
+    · -- No route uses a source term of weight zero.
+      rw [hXY]
+      refine (Finset.sum_eq_zero fun r _ => ?_).le
+      rw [List.count_eq_zero.mpr fun hMem =>
+        hUse r r.property ⟨X, Y⟩ ((hgSub r r.property).subset hMem) hXY, Nat.cast_zero, mul_zero]
+    · rw [hyCount X Y hXY]
+      have hAll := hSum₁ fun r => (r.count ⟨X, Y⟩ : ℝ)
+      calc ∑ r ∈ R₁, f₀ r * ((g r).count ⟨X, Y⟩ : ℝ)
+          ≤ ∑ r ∈ R₁, f₀ r * (r.count ⟨X, Y⟩ : ℝ) := Finset.sum_le_sum fun r hr =>
+            mul_le_mul_of_nonneg_left (Nat.cast_le.mpr ((hgSub r hr).count_le _)) (hR₁ r hr).2.le
+        _ = ∑ r ∈ R₀, f₀ r * (r.count ⟨X, Y⟩ : ℝ) := hAll
+        _ ≤ w X Y := hCap₀ X Y
+  · refine Finset.card_image_le.trans ?_
+    have hInd : LinearIndepOn ℝ v (J : Set R₁) := by
+      simpa only [J, Finset.coe_filter, Finset.mem_univ, true_and] using hyInd
+    have hK : Fintype.card K = _ := Fintype.card_subtype _
+    exact (card_le_of_linearIndepOn hInd).trans_eq (congrArg (· + 1) hK)
 
 end Polymatroid

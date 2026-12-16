@@ -476,6 +476,28 @@ $$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
 holds for every polymatroid. Then weight one can be routed from any $T$ to every element of $B$
 (`isRoutable_of_card_le_one`).
 
+If weight one can be routed from $T$ to $Z$, then few short routes are enough
+(`IsRoutable.exists_few_routes`). Let $k$ be the number of source terms with nonzero weight, and let
+$p$ be the number of different sets $X$ in them. Then at most $k + 1$ routes are needed, and each of
+them uses at most $p$ source terms.
+
+### Following a route
+
+For a list $r$ of source terms and a set $S$, let $\mathcal{D}(r, S)$ be the bag that contains
+$h(S)$ and, for each source term $h(Y \mid X)$ in $r$, the term $h(Y \mid S \cup X)$. If $r$ is a
+route from $T$ to $Z$ that uses $m$ source terms, then there is a proof sequence with $5m$ steps
+from $\mathcal{D}(r, T)$ to $\mathcal{D}(r, T \cup Z)$ (`IsRoute.exists_pass`). It follows the route
+forward to reach $Z$, and then backward to restore the source terms. So they can be used again, now
+from the larger starting set $T \cup Z$.
+
+In this way we can move from the inequality
+
+$$h(B) \le h(T) + \sum_{X, Y} w_{Y \mid X} h(Y \mid T \cup X)$$
+
+to the same inequality with $T \cup Z$ in place of $T$. If the inequality with $T = \emptyset$ holds
+for every polymatroid, then so does the one for every other $T$ (`le_add_sum_cond_union`), since we
+can apply the first one to the contraction by $T$.
+
 ## Files
 
 - [Basic.lean](Basic.lean): the definition, conditional values and conic combinations.
@@ -491,7 +513,8 @@ holds for every polymatroid. Then weight one can be routed from any $T$ to every
 - [ProofSequenceExistence.lean](ProofSequenceExistence.lean): integral Shannon-flow inequalities
   are the ones with a proof sequence.
 - [WeightedProofSequence.lean](WeightedProofSequence.lean): proof sequences with weighted steps.
-- [Route.lean](Route.lean): routes through source terms.
+- [Route.lean](Route.lean): routes through source terms, and why few short routes exist.
+- [RoutePass.lean](RoutePass.lean): the proof sequence that follows a route.
 - [IntegralSolution.lean](IntegralSolution.lean): small integral solutions of linear systems.
 - [WitnessSize.lean](WitnessSize.lean): the size of a witness and the common denominator.
 - [Reset.lean](Reset.lean): the Reset Lemma.

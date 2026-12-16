@@ -107,8 +107,8 @@ private theorem Proves.exists_balanced {steps : List (ProofStep V)} {𝒟 : Mult
 -- From Witnesses to Proof Sequences
 ------------------------------------------------------------
 
-/- Terms that no step touches can be added to the bag. -/
-private theorem IsProofSequence.add_right {steps : List (ProofStep V)}
+/-- Terms that no step touches can be added to the bag. -/
+public theorem IsProofSequence.add_right {steps : List (ProofStep V)}
     {𝒟 𝒟' : Multiset (CondTerm V)} (hSeq : IsProofSequence steps 𝒟 𝒟')
     (C : Multiset (CondTerm V)) : IsProofSequence steps (𝒟 + C) (𝒟' + C) := by
   induction steps generalizing 𝒟 with
@@ -120,8 +120,8 @@ private theorem IsProofSequence.add_right {steps : List (ProofStep V)}
     rwa [show 𝒟 - s.consumes + s.produces + C = 𝒟 + C - s.consumes + s.produces by
       rw [add_right_comm, tsub_add_eq_add_tsub hMem]] at h
 
-/- Proof sequences can be joined. -/
-private theorem IsProofSequence.append {steps steps' : List (ProofStep V)}
+/-- Proof sequences can be joined. -/
+public theorem IsProofSequence.append {steps steps' : List (ProofStep V)}
     {𝒟 𝒟' 𝒟'' : Multiset (CondTerm V)} (hSeq : IsProofSequence steps 𝒟 𝒟')
     (hSeq' : IsProofSequence steps' 𝒟' 𝒟'') : IsProofSequence (steps ++ steps') 𝒟 𝒟'' := by
   induction steps generalizing 𝒟 with
@@ -130,8 +130,8 @@ private theorem IsProofSequence.append {steps steps' : List (ProofStep V)}
     exact hSeq'
   | cons s rest ih => exact ⟨hSeq.1, ih hSeq.2⟩
 
-/- A single step whose terms are in the bag. -/
-private theorem ProofStep.isProofSequence (s : ProofStep V) (C : Multiset (CondTerm V)) :
+/-- A single step whose terms are in the bag. -/
+public theorem ProofStep.isProofSequence (s : ProofStep V) (C : Multiset (CondTerm V)) :
     IsProofSequence [s] (C + s.consumes) (C + s.produces) := by
   refine ⟨Multiset.le_add_left _ _, ?_⟩
   rw [add_tsub_cancel_right]
