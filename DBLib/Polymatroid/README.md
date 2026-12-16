@@ -116,9 +116,9 @@ coefficients $a_X$ are rational, then the weights can be chosen rational
 
 A *Shannon-flow inequality* is a Shannon inequality of the form
 
-$$\sum_{B} \lambda_B h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
+$$\sum_{Z} \lambda_Z h(Z) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
 
-with weights $\lambda, w \ge 0$ and $\lVert \lambda \rVert_1 = \sum_B \lambda_B = 1$
+with weights $\lambda, w \ge 0$ and $\lVert \lambda \rVert_1 = \sum_Z \lambda_Z = 1$
 (`IsShannonFlowInequality`). View each term as moving weight between subsets of $V$:
 
 | Term | Weight | Takes from | Gives to |
@@ -162,18 +162,30 @@ $k \cdot h(V) \le \sum_i h(F_i)$ (`shearer_of_le_card`).
 
 In the integral form, all weights $\lambda, w, \mu, \sigma$ are natural numbers with
 $\mathrm{excess}(Z) = \lambda_Z$ for every nonempty $Z$, and there is at least one target
-(`IsIntegralShannonFlow`). The weight of a term says how often it occurs.
+(`IsIntegralShannonFlow`). The weight of a term says how often it occurs. The weights therefore
+describe four bags, in which a term can occur more than once:
 
-The weights $(\mu, \sigma)$ are called the *witness*, because they show that the inequality holds.
-One inequality can have several witnesses, so an integral inequality is always given together with
-a specific one. The size of the witness matters below, where it bounds the length of a proof
-sequence.
+| Bag | Members | Occurrences |
+| --- | --- | --- |
+| $\mathcal{Z}$ | targets $h(Z)$ | $\lambda_Z$ |
+| $\mathcal{D}$ | sources $h(Y \mid X)$ | $w_{Y \mid X}$ |
+| $\mathcal{M}$ | monotonicity terms | $\mu_{X,Y}$ |
+| $\mathcal{S}$ | submodularity terms | $\sigma_{X,Y}$ |
+
+We write $\lvert \mathcal{Z} \rvert$ for the number of members of $\mathcal{Z}$, counted with
+repetition, and similarly for the other bags.
+
+The weights $(\mu, \sigma)$, or equivalently the bags $(\mathcal{M}, \mathcal{S})$, are called the
+*witness*, because they show that the inequality holds. One inequality can have several witnesses,
+so an integral inequality is always given together with a specific one. The size of the witness
+matters below, where it bounds the length of a proof sequence.
 
 Let $\lambda$ and $w$ be rational with $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow
 inequality if and only if, for some integer $N \ge 1$, the weights $N\lambda$ and $Nw$ have an
 integral form (`isShannonFlowInequality_iff_exists_integral`). Here $N$ is a common denominator
-of $\lambda$, $w$ and a rational witness $(\mu, \sigma)$ together. It equals the number of
-targets, $\sum_B N\lambda_B$ (`sum_targets_eq`).
+of $\lambda$, $w$ and a rational witness $(\mu, \sigma)$ together. It equals
+$\sum_Z N\lambda_Z$, which is the size $\lvert \mathcal{Z} \rvert$ of the bag of targets in the
+integral form (`sum_targets_eq`).
 
 ### Proof sequences
 
@@ -190,21 +202,34 @@ steps (`ProofStep`). No step increases the total value.
 It proves an inequality when it turns the bag of sources into a bag that contains every target
 (`Proves`). The inequality then holds for every polymatroid (`Proves.sum_le`).
 
-Let $D$ be a bag of sources and $T$ a nonempty bag of nonempty targets. A proof sequence from $D$
-to $T$ exists if and only if $D$ and $T$ form an integral Shannon-flow inequality for some witness
-$(\mu, \sigma)$ (`exists_isIntegralShannonFlow_iff_exists_proves`). Given the witness, there is
-one with at most
+Let $\mathcal{D}$ be a bag of sources and $\mathcal{Z}$ a nonempty bag of nonempty targets. A proof
+sequence from $\mathcal{D}$ to $\mathcal{Z}$ exists if and only if $\mathcal{D}$ and $\mathcal{Z}$
+form an integral Shannon-flow inequality for some witness $(\mathcal{M}, \mathcal{S})$
+(`exists_isIntegralShannonFlow_iff_exists_proves`). Given the witness, there is one proof
+sequence with at most
 
-$$\lvert D \rvert + \sum_{X,Y} \mu_{X,Y} + 3 \sum_{X,Y} \sigma_{X,Y}$$
+$$\lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 3 \lvert \mathcal{S} \rvert$$
 
-steps (`IsIntegralShannonFlow.exists_proves`). The steps are found in rounds, and each
-round takes one or two steps. After each round, the current bag and $T$ form an integral
-Shannon-flow inequality again, and the quantity above has gone down by at least the number of
-steps taken (`IsIntegralShannonFlow.exists_round`).
+steps (`IsIntegralShannonFlow.exists_proves`).
 
-A round first sets aside the targets that are already in the bag. It then picks an unconditional
-source $h(W)$ with $W \ne \emptyset$. Some other term must cancel $h(W)$, and that term
-determines the steps:
+The steps are found in rounds. If $\mathcal{D}$ does not yet contain every target, then a round
+takes $k$ steps, where $1 \le k \le 2$, which turn $\mathcal{D}$ into a new bag $\mathcal{D}'$. The
+bags $\mathcal{D}'$ and $\mathcal{Z}$ again form an integral Shannon-flow inequality, with a new
+witness $(\mathcal{M}', \mathcal{S}')$ such that
+
+$$\lvert \mathcal{D}' \rvert + \lvert \mathcal{M}' \rvert + 3 \lvert \mathcal{S}' \rvert
+\le \lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 3 \lvert \mathcal{S} \rvert - k$$
+
+(`IsIntegralShannonFlow.exists_round`). The next round starts from $\mathcal{D}'$. Adding up all
+rounds gives the bound on the total number of steps.
+
+A round first sets aside the targets that are already in $\mathcal{D}$, together with their copies
+in $\mathcal{D}$. The remaining sources and targets still form an integral Shannon-flow
+inequality, and at least one target remains. Then there is an unconditional source $h(W)$ with
+$W \ne \emptyset$ (`Balanced.exists_unconditional`).
+
+The round picks such a source $h(W)$. It is not a target, since it would have been set aside. So
+some other term must cancel $h(W)$ (`Balanced.cancel`), and that term determines the steps:
 
 | Cancelling term | Steps |
 | --- | --- |
@@ -218,15 +243,16 @@ multiple of it has a proof sequence (`isShannonFlowInequality_iff_exists_proves`
 
 ### The Reset Lemma
 
-Take an integral Shannon-flow inequality with sources $D$, targets $T$ and witness
-$(\mu, \sigma)$, and drop an unconditional source $h(W)$. Then there are sources
-$D' \subseteq D - \lbrace W \rbrace$ and targets $T' \subseteq T$ with
-$\lvert T' \rvert \ge \lvert T \rvert - 1$ that again form an integral Shannon-flow inequality,
-unless no target is left. The quantity
+Take an integral Shannon-flow inequality with sources $\mathcal{D}$, targets $\mathcal{Z}$ and
+witness $(\mathcal{M}, \mathcal{S})$, and drop an unconditional source $h(W)$. Then there are
+sources $\mathcal{D}' \subseteq \mathcal{D} - \lbrace W \rbrace$ and targets
+$\mathcal{Z}' \subseteq \mathcal{Z}$ with
+$\lvert \mathcal{Z}' \rvert \ge \lvert \mathcal{Z} \rvert - 1$ that again form an integral
+Shannon-flow inequality, unless no target is left. The quantity
 
-$$\lvert D \rvert + \sum_{X,Y} \mu_{X,Y} + 2 \sum_{X,Y} \sigma_{X,Y}$$
+$$\lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 2 \lvert \mathcal{S} \rvert$$
 
-goes down by at least one, and $\sum_{X,Y} \sigma_{X,Y}$ does not grow
+goes down by at least one, and $\lvert \mathcal{S} \rvert$ does not grow
 (`IsIntegralShannonFlow.reset`). So the bound on the number of proof steps, which has the factor
 3 instead of 2, also goes down.
 

@@ -62,47 +62,47 @@ example : ∃ μ σ, IsIntegralShannonFlow
   exact ⟨μ, σ, hInt, hInt.exists_proves (by decide)⟩
 
 /- The first round shrinks the quantity that bounds the number of steps. -/
-example : ∃ (steps' : List (ProofStep (Fin 4))) (D' : Multiset (CondTerm (Fin 4)))
-    (μ σ μ' σ' : Finset (Fin 4) → Finset (Fin 4) → ℕ), IsProofSequence steps' sources D' ∧
+example : ∃ (steps' : List (ProofStep (Fin 4))) (𝒟' : Multiset (CondTerm (Fin 4)))
+    (μ σ μ' σ' : Finset (Fin 4) → Finset (Fin 4) → ℕ), IsProofSequence steps' sources 𝒟' ∧
       IsIntegralShannonFlow
         (fun B => ({{0, 1, 2}, {1, 2, 3}} : Multiset (Finset (Fin 4))).count B)
-        (fun X Y => D'.count ⟨X, Y⟩) μ' σ' ∧
-      D'.card + ∑ X, ∑ Y, μ' X Y + 3 * ∑ X, ∑ Y, σ' X Y <
+        (fun X Y => 𝒟'.count ⟨X, Y⟩) μ' σ' ∧
+      𝒟'.card + ∑ X, ∑ Y, μ' X Y + 3 * ∑ X, ∑ Y, σ' X Y <
         3 + ∑ X, ∑ Y, μ X Y + 3 * ∑ X, ∑ Y, σ X Y := by
   obtain ⟨μ, σ, hInt⟩ := proves_path.exists_isIntegralShannonFlow (by decide)
-  obtain ⟨steps', D', μ', σ', hNe, _, hSeq, hInt', hCard⟩ :=
+  obtain ⟨steps', 𝒟', μ', σ', hNe, _, hSeq, hInt', hCard⟩ :=
     hInt.exists_round (by decide) (by decide +kernel)
-  exact ⟨steps', D', μ, σ, μ', σ', hSeq, hInt',
+  exact ⟨steps', 𝒟', μ, σ, μ', σ', hSeq, hInt',
     lt_of_lt_of_le (Nat.lt_add_of_pos_right (List.length_pos_of_ne_nil hNe)) hCard⟩
 
 /- The Reset Lemma also lowers the bound with the factor three. -/
-example {D : Multiset (CondTerm (Fin 4))} {T : Multiset (Finset (Fin 4))}
-    {M S : Multiset (Finset (Fin 4) × Finset (Fin 4))} (hBal : Balanced T D M S)
-    {W : Finset (Fin 4)} (hW : ⟨∅, W⟩ ∈ D) :
-    ∃ (T' : Multiset (Finset (Fin 4))) (D' : Multiset (CondTerm (Fin 4)))
-      (M' S' : Multiset (Finset (Fin 4) × Finset (Fin 4))), Balanced T' D' M' S' ∧
-      D'.card + M'.card + 3 * S'.card < D.card + M.card + 3 * S.card := by
-  obtain ⟨T', D', M', S', h, _, _, _, hS, hCard⟩ := hBal.reset hW
-  exact ⟨T', D', M', S', h, by omega⟩
+example {𝒟 : Multiset (CondTerm (Fin 4))} {𝒵 : Multiset (Finset (Fin 4))}
+    {ℳ 𝒮 : Multiset (Finset (Fin 4) × Finset (Fin 4))} (hBal : Balanced 𝒵 𝒟 ℳ 𝒮)
+    {W : Finset (Fin 4)} (hW : ⟨∅, W⟩ ∈ 𝒟) :
+    ∃ (𝒵' : Multiset (Finset (Fin 4))) (𝒟' : Multiset (CondTerm (Fin 4)))
+      (ℳ' 𝒮' : Multiset (Finset (Fin 4) × Finset (Fin 4))), Balanced 𝒵' 𝒟' ℳ' 𝒮' ∧
+      𝒟'.card + ℳ'.card + 3 * 𝒮'.card < 𝒟.card + ℳ.card + 3 * 𝒮.card := by
+  obtain ⟨𝒵', 𝒟', ℳ', 𝒮', h, _, _, _, h𝒮, hCard⟩ := hBal.reset hW
+  exact ⟨𝒵', 𝒟', ℳ', 𝒮', h, by omega⟩
 
 /- Dropping the source `h(12)` leaves an integral inequality with at least one target. -/
-example : ∃ (D' : Multiset (CondTerm (Fin 4))) (T' : Multiset (Finset (Fin 4)))
+example : ∃ (𝒟' : Multiset (CondTerm (Fin 4))) (𝒵' : Multiset (Finset (Fin 4)))
     (μ' σ' : Finset (Fin 4) → Finset (Fin 4) → ℕ),
-    D' ≤ {⟨∅, {0, 1}⟩, ⟨∅, {2, 3}⟩} ∧ T' ≤ {{0, 1, 2}, {1, 2, 3}} ∧ 1 ≤ T'.card ∧
-      IsIntegralShannonFlow (fun B => T'.count B) (fun X Y => D'.count ⟨X, Y⟩) μ' σ' := by
+    𝒟' ≤ {⟨∅, {0, 1}⟩, ⟨∅, {2, 3}⟩} ∧ 𝒵' ≤ {{0, 1, 2}, {1, 2, 3}} ∧ 1 ≤ 𝒵'.card ∧
+      IsIntegralShannonFlow (fun B => 𝒵'.count B) (fun X Y => 𝒟'.count ⟨X, Y⟩) μ' σ' := by
   obtain ⟨μ, σ, hInt⟩ := proves_path.exists_isIntegralShannonFlow (by decide)
-  obtain ⟨D', T', μ', σ', hD, hT, hCard, hInt', _⟩ := hInt.reset (W := {1, 2}) (by decide)
-  have hPos : 1 ≤ T'.card := Nat.le_of_succ_le_succ hCard
-  refine ⟨D', T', μ', σ', ?_, hT, hPos, hInt' (Multiset.card_pos.mp hPos)⟩
-  rwa [show sources.erase ⟨∅, {1, 2}⟩ = {⟨∅, {0, 1}⟩, ⟨∅, {2, 3}⟩} by decide] at hD
+  obtain ⟨𝒟', 𝒵', μ', σ', h𝒟, h𝒵, hCard, hInt', _⟩ := hInt.reset (W := {1, 2}) (by decide)
+  have hPos : 1 ≤ 𝒵'.card := Nat.le_of_succ_le_succ hCard
+  refine ⟨𝒟', 𝒵', μ', σ', ?_, h𝒵, hPos, hInt' (Multiset.card_pos.mp hPos)⟩
+  rwa [show sources.erase ⟨∅, {1, 2}⟩ = {⟨∅, {0, 1}⟩, ⟨∅, {2, 3}⟩} by decide] at h𝒟
 
 /- Without sources no step can run, so `h(∅)` has no proof sequence. -/
 example (steps' : List (ProofStep (Fin 1))) : ¬ Proves steps' 0 {∅} := by
-  rintro ⟨D', hSeq, hT⟩
+  rintro ⟨𝒟', hSeq, h𝒵⟩
   cases steps' with
   | nil =>
-    obtain rfl : 0 = D' := hSeq
-    exact absurd hT (by decide)
+    obtain rfl : 0 = 𝒟' := hSeq
+    exact absurd h𝒵 (by decide)
   | cons s rest =>
     have hMem := Multiset.card_le_card hSeq.1
     cases s <;> exact absurd hMem (Nat.not_succ_le_zero _)

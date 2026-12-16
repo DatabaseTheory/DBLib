@@ -47,9 +47,9 @@ variable {V : Type*} [DecidableEq V]
 
 /- What a step loses is a sum of basic inequalities. -/
 private theorem ProofStep.exists_loss (s : ProofStep V) :
-    ∃ M S : Multiset (Finset V × Finset V), ∀ g : Finset V → ℝ, g ∅ = 0 →
+    ∃ ℳ 𝒮 : Multiset (Finset V × Finset V), ∀ g : Finset V → ℝ, g ∅ = 0 →
       (s.consumes.map (condVal g)).sum = (s.produces.map (condVal g)).sum +
-        (M.map (monoVal g)).sum + (S.map (subVal g)).sum := by
+        (ℳ.map (monoVal g)).sum + (𝒮.map (subVal g)).sum := by
   cases s with
   | decomposition X Y =>
     refine ⟨0, 0, fun g hg => ?_⟩
@@ -78,15 +78,15 @@ private theorem ProofStep.exists_loss (s : ProofStep V) :
     ring
 
 /- Collect the losses of all steps, and the terms that are left over. -/
-private theorem Proves.exists_balanced {steps : List (ProofStep V)} {D : Multiset (CondTerm V)}
-    {T : Multiset (Finset V)} (hProves : Proves steps D T) : ∃ M S, Balanced T D M S := by
-  obtain ⟨D', hSeq, hT⟩ := hProves
-  induction steps generalizing D with
+private theorem Proves.exists_balanced {steps : List (ProofStep V)} {𝒟 : Multiset (CondTerm V)}
+    {𝒵 : Multiset (Finset V)} (hProves : Proves steps 𝒟 𝒵) : ∃ ℳ 𝒮, Balanced 𝒵 𝒟 ℳ 𝒮 := by
+  obtain ⟨𝒟', hSeq, h𝒵⟩ := hProves
+  induction steps generalizing 𝒟 with
   | nil =>
-    obtain rfl : D = D' := hSeq
-    refine ⟨(D - T.map fun B => (⟨∅, B⟩ : CondTerm V)).map fun t : CondTerm V =>
+    obtain rfl : 𝒟 = 𝒟' := hSeq
+    refine ⟨(𝒟 - 𝒵.map fun B => (⟨∅, B⟩ : CondTerm V)).map fun t : CondTerm V =>
       (t.given, t.target), 0, fun g hg => ?_⟩
-    have hSplit := congrArg (fun E => (E.map (condVal g)).sum) (tsub_add_cancel_of_le hT)
+    have hSplit := congrArg (fun E => (E.map (condVal g)).sum) (tsub_add_cancel_of_le h𝒵)
     simp only [Multiset.map_add, Multiset.sum_add, Multiset.map_map, Function.comp_def, condVal,
       Finset.empty_union, hg, sub_zero] at hSplit
     simp only [Multiset.map_map, Function.comp_def, monoVal, condVal, Multiset.map_zero,
@@ -94,9 +94,9 @@ private theorem Proves.exists_balanced {steps : List (ProofStep V)} {D : Multise
     linarith
   | cons s rest ih =>
     obtain ⟨hMem, hRest⟩ := hSeq
-    obtain ⟨M, S, hBal⟩ := ih hRest
-    obtain ⟨M', S', hLoss⟩ := s.exists_loss
-    refine ⟨M + M', S + S', fun g hg => ?_⟩
+    obtain ⟨ℳ, 𝒮, hBal⟩ := ih hRest
+    obtain ⟨ℳ', 𝒮', hLoss⟩ := s.exists_loss
+    refine ⟨ℳ + ℳ', 𝒮 + 𝒮', fun g hg => ?_⟩
     have h₁ := hBal g hg
     have h₂ := hLoss g hg
     have hSplit := congrArg (fun E => (E.map (condVal g)).sum) (tsub_add_cancel_of_le hMem)
@@ -109,24 +109,24 @@ private theorem Proves.exists_balanced {steps : List (ProofStep V)} {D : Multise
 
 /- Terms that no step touches can be added to the bag. -/
 private theorem IsProofSequence.add_right {steps : List (ProofStep V)}
-    {D D' : Multiset (CondTerm V)} (hSeq : IsProofSequence steps D D')
-    (C : Multiset (CondTerm V)) : IsProofSequence steps (D + C) (D' + C) := by
-  induction steps generalizing D with
+    {𝒟 𝒟' : Multiset (CondTerm V)} (hSeq : IsProofSequence steps 𝒟 𝒟')
+    (C : Multiset (CondTerm V)) : IsProofSequence steps (𝒟 + C) (𝒟' + C) := by
+  induction steps generalizing 𝒟 with
   | nil => exact congrArg (· + C) hSeq
   | cons s rest ih =>
     obtain ⟨hMem, hRest⟩ := hSeq
-    refine ⟨hMem.trans (Multiset.le_add_right D C), ?_⟩
+    refine ⟨hMem.trans (Multiset.le_add_right 𝒟 C), ?_⟩
     have h := ih hRest
-    rwa [show D - s.consumes + s.produces + C = D + C - s.consumes + s.produces by
+    rwa [show 𝒟 - s.consumes + s.produces + C = 𝒟 + C - s.consumes + s.produces by
       rw [add_right_comm, tsub_add_eq_add_tsub hMem]] at h
 
 /- Proof sequences can be joined. -/
 private theorem IsProofSequence.append {steps steps' : List (ProofStep V)}
-    {D D' D'' : Multiset (CondTerm V)} (hSeq : IsProofSequence steps D D')
-    (hSeq' : IsProofSequence steps' D' D'') : IsProofSequence (steps ++ steps') D D'' := by
-  induction steps generalizing D with
+    {𝒟 𝒟' 𝒟'' : Multiset (CondTerm V)} (hSeq : IsProofSequence steps 𝒟 𝒟')
+    (hSeq' : IsProofSequence steps' 𝒟' 𝒟'') : IsProofSequence (steps ++ steps') 𝒟 𝒟'' := by
+  induction steps generalizing 𝒟 with
   | nil =>
-    obtain rfl : D = D' := hSeq
+    obtain rfl : 𝒟 = 𝒟' := hSeq
     exact hSeq'
   | cons s rest ih => exact ⟨hSeq.1, ih hSeq.2⟩
 
@@ -147,17 +147,17 @@ tells which step to take:
 * a submodularity term of `W` and `J`: decompose `h(W)` into
   `h(W ∩ J) + h(W | W ∩ J)` and then condition on `J`.
 -/
-private theorem Balanced.exists_round_aux {T : Multiset (Finset V)} {D : Multiset (CondTerm V)}
-    {M S : Multiset (Finset V × Finset V)} {W : Finset V}
-    (hBal : Balanced T (⟨∅, W⟩ ::ₘ D) M S) (hW : W ≠ ∅) (hWT : W ∉ T) :
-    ∃ steps D' M' S', steps ≠ [] ∧ steps.length ≤ 2 ∧
-      IsProofSequence steps (⟨∅, W⟩ ::ₘ D) D' ∧ Balanced T D' M' S' ∧
-      D'.card + M'.card + 3 * S'.card + steps.length ≤ D.card + 1 + M.card + 3 * S.card := by
-  rcases hBal.cancel hW hWT with ⟨X, Y, M₁, rfl, hUnion⟩ | ⟨J, S₁, hSCard, hSVal⟩ | ⟨Y, D₁, rfl⟩
+private theorem Balanced.exists_round_aux {𝒵 : Multiset (Finset V)} {𝒟 : Multiset (CondTerm V)}
+    {ℳ 𝒮 : Multiset (Finset V × Finset V)} {W : Finset V}
+    (hBal : Balanced 𝒵 (⟨∅, W⟩ ::ₘ 𝒟) ℳ 𝒮) (hW : W ≠ ∅) (hW𝒵 : W ∉ 𝒵) :
+    ∃ steps 𝒟' ℳ' 𝒮', steps ≠ [] ∧ steps.length ≤ 2 ∧
+      IsProofSequence steps (⟨∅, W⟩ ::ₘ 𝒟) 𝒟' ∧ Balanced 𝒵 𝒟' ℳ' 𝒮' ∧
+      𝒟'.card + ℳ'.card + 3 * 𝒮'.card + steps.length ≤ 𝒟.card + 1 + ℳ.card + 3 * 𝒮.card := by
+  rcases hBal.cancel hW hW𝒵 with ⟨X, Y, ℳ₁, rfl, hUnion⟩ | ⟨J, 𝒮₁, h𝒮Card, h𝒮Val⟩ | ⟨Y, 𝒟₁, rfl⟩
   · -- A monotonicity term cancels `h(W)`.
-    refine ⟨[.monotonicity X Y], D + (ProofStep.monotonicity X Y).produces, M₁, S,
+    refine ⟨[.monotonicity X Y], 𝒟 + (ProofStep.monotonicity X Y).produces, ℳ₁, 𝒮,
       List.cons_ne_nil _ _, Nat.le_succ 1, ?_, fun g hg => ?_, ?_⟩
-    · have h := (ProofStep.monotonicity X Y).isProofSequence D
+    · have h := (ProofStep.monotonicity X Y).isProofSequence 𝒟
       rwa [ProofStep.consumes, hUnion, add_comm, Multiset.singleton_add] at h
     · have h := hBal g hg
       simp only [ProofStep.produces, Multiset.map_add, Multiset.sum_add, Multiset.map_singleton,
@@ -170,28 +170,28 @@ private theorem Balanced.exists_round_aux {T : Multiset (Finset V)} {D : Multise
   · -- A submodularity term of `W` and some `J` cancels `h(W)`.
     have hJ : W ∩ J ∪ J = J := Finset.union_eq_right.mpr Finset.inter_subset_right
     have hWJ : W ∩ J ∪ W = W := Finset.union_eq_right.mpr Finset.inter_subset_left
-    let D₁ : Multiset (CondTerm V) := D + {⟨∅, W ∩ J⟩}
+    let 𝒟₁ : Multiset (CondTerm V) := 𝒟 + {⟨∅, W ∩ J⟩}
     refine ⟨[.decomposition (W ∩ J) W, .submodularity (W ∩ J) W J],
-      D₁ + (ProofStep.submodularity (W ∩ J) W J).produces, M, S₁,
+      𝒟₁ + (ProofStep.submodularity (W ∩ J) W J).produces, ℳ, 𝒮₁,
       List.cons_ne_nil _ _, le_rfl, ?_, fun g hg => ?_, ?_⟩
-    · have h₁ := (ProofStep.decomposition (W ∩ J) W).isProofSequence D
+    · have h₁ := (ProofStep.decomposition (W ∩ J) W).isProofSequence 𝒟
       rw [ProofStep.consumes, hWJ, add_comm, Multiset.singleton_add] at h₁
       refine h₁.append (steps' := [.submodularity (W ∩ J) W J]) ?_
-      have h₂ := (ProofStep.submodularity (W ∩ J) W J).isProofSequence D₁
+      have h₂ := (ProofStep.submodularity (W ∩ J) W J).isProofSequence 𝒟₁
       rwa [ProofStep.consumes, add_assoc] at h₂
     · have h := hBal g hg
-      rw [hSVal] at h
-      simp only [D₁, ProofStep.produces, Multiset.map_add, Multiset.sum_add,
+      rw [h𝒮Val] at h
+      simp only [𝒟₁, ProofStep.produces, Multiset.map_add, Multiset.sum_add,
         Multiset.map_singleton, Multiset.sum_singleton, Multiset.map_cons, Multiset.sum_cons,
         condVal, subVal, Finset.empty_union, hg, hJ, Finset.union_comm J W] at h ⊢
       linarith
-    · simp only [D₁, ProofStep.produces, Multiset.card_add, Multiset.card_singleton,
+    · simp only [𝒟₁, ProofStep.produces, Multiset.card_add, Multiset.card_singleton,
         List.length_cons, List.length_nil]
       omega
   · -- A conditional source `h(Y | W)` cancels `h(W)`.
-    refine ⟨[.composition W Y], D₁ + (ProofStep.composition W Y).produces, M, S,
+    refine ⟨[.composition W Y], 𝒟₁ + (ProofStep.composition W Y).produces, ℳ, 𝒮,
       List.cons_ne_nil _ _, Nat.le_succ 1, ?_, fun g hg => ?_, ?_⟩
-    · have h := (ProofStep.composition W Y).isProofSequence D₁
+    · have h := (ProofStep.composition W Y).isProofSequence 𝒟₁
       rwa [ProofStep.consumes, Multiset.insert_eq_cons, add_comm, Multiset.cons_add,
         Multiset.singleton_add] at h
     · have h := hBal g hg
@@ -206,64 +206,65 @@ private theorem Balanced.exists_round_aux {T : Multiset (Finset V)} {D : Multise
 /--
 One round of the proof sequence construction, in identity form.
 While some target is missing from the sources, there are one or
-two next steps. They lead to new sources `D'` that balance the
-same targets, and `|D| + |M| + 3 |S|` goes down by at least the
-number of steps.
+two next steps. They lead to new sources `𝒟'` that balance the
+same targets. The quantity `|𝒟| + |ℳ| + 3 |𝒮|` goes down by at
+least one if there is one step, and by at least two if there are
+two.
 -/
-public theorem Balanced.exists_round {T : Multiset (Finset V)} {D : Multiset (CondTerm V)}
-    {M S : Multiset (Finset V × Finset V)} (hBal : Balanced T D M S) (hT : ∅ ∉ T)
-    (hMissing : ¬ T.map (fun B => ⟨∅, B⟩) ≤ D) :
-    ∃ steps D' M' S', steps ≠ [] ∧ steps.length ≤ 2 ∧ IsProofSequence steps D D' ∧
-      Balanced T D' M' S' ∧
-      D'.card + M'.card + 3 * S'.card + steps.length ≤ D.card + M.card + 3 * S.card := by
+public theorem Balanced.exists_round {𝒵 : Multiset (Finset V)} {𝒟 : Multiset (CondTerm V)}
+    {ℳ 𝒮 : Multiset (Finset V × Finset V)} (hBal : Balanced 𝒵 𝒟 ℳ 𝒮) (h𝒵 : ∅ ∉ 𝒵)
+    (hMissing : ¬ 𝒵.map (fun B => ⟨∅, B⟩) ≤ 𝒟) :
+    ∃ steps 𝒟' ℳ' 𝒮', steps ≠ [] ∧ steps.length ≤ 2 ∧ IsProofSequence steps 𝒟 𝒟' ∧
+      Balanced 𝒵 𝒟' ℳ' 𝒮' ∧
+      𝒟'.card + ℳ'.card + 3 * 𝒮'.card + steps.length ≤ 𝒟.card + ℳ.card + 3 * 𝒮.card := by
   -- Set aside the targets that are already among the sources.
-  induction hn : T.card generalizing T D with
+  induction hn : 𝒵.card generalizing 𝒵 𝒟 with
   | zero =>
     rw [Multiset.card_eq_zero.mp hn, Multiset.map_zero] at hMissing
-    exact absurd (Multiset.zero_le D) hMissing
+    exact absurd (Multiset.zero_le 𝒟) hMissing
   | succ n ih =>
-  by_cases hCommon : ∃ W ∈ T, (⟨∅, W⟩ : CondTerm V) ∈ D
-  · obtain ⟨W, hWT, hWD⟩ := hCommon
-    obtain ⟨T₁, rfl⟩ := Multiset.exists_cons_of_mem hWT
-    obtain ⟨D₁, rfl⟩ := Multiset.exists_cons_of_mem hWD
-    have hBal₁ : Balanced T₁ D₁ M S := fun g hg => by
+  by_cases hCommon : ∃ W ∈ 𝒵, (⟨∅, W⟩ : CondTerm V) ∈ 𝒟
+  · obtain ⟨W, hW𝒵, hW𝒟⟩ := hCommon
+    obtain ⟨𝒵₁, rfl⟩ := Multiset.exists_cons_of_mem hW𝒵
+    obtain ⟨𝒟₁, rfl⟩ := Multiset.exists_cons_of_mem hW𝒟
+    have hBal₁ : Balanced 𝒵₁ 𝒟₁ ℳ 𝒮 := fun g hg => by
       have h := hBal g hg
       simp only [Multiset.map_cons, Multiset.sum_cons, condVal, Finset.empty_union, hg] at h ⊢
       linarith
     rw [Multiset.map_cons, Multiset.cons_le_cons_iff] at hMissing
     rw [Multiset.card_cons] at hn
-    obtain ⟨steps, D', M', S', hNe, hLen, hSeq, hBal', hCard⟩ := ih hBal₁
-      (fun h => hT (Multiset.mem_cons_of_mem h)) hMissing (Nat.succ_injective hn)
-    refine ⟨steps, ⟨∅, W⟩ ::ₘ D', M', S', hNe, hLen, ?_, fun g hg => ?_, ?_⟩
+    obtain ⟨steps, 𝒟', ℳ', 𝒮', hNe, hLen, hSeq, hBal', hCard⟩ := ih hBal₁
+      (fun h => h𝒵 (Multiset.mem_cons_of_mem h)) hMissing (Nat.succ_injective hn)
+    refine ⟨steps, ⟨∅, W⟩ ::ₘ 𝒟', ℳ', 𝒮', hNe, hLen, ?_, fun g hg => ?_, ?_⟩
     · have h := hSeq.add_right {⟨∅, W⟩}
-      rwa [add_comm D₁, add_comm D', Multiset.singleton_add, Multiset.singleton_add] at h
+      rwa [add_comm 𝒟₁, add_comm 𝒟', Multiset.singleton_add, Multiset.singleton_add] at h
     · have h := hBal' g hg
       simp only [Multiset.map_cons, Multiset.sum_cons, condVal, Finset.empty_union, hg] at h ⊢
       linarith
     · rw [Multiset.card_cons, Multiset.card_cons]
       omega
-  · have hT₀ : T ≠ 0 := fun h => by
+  · have h𝒵₀ : 𝒵 ≠ 0 := fun h => by
       rw [h, Multiset.card_zero] at hn
       exact Nat.succ_ne_zero n hn.symm
-    obtain ⟨W, hW, hWD⟩ := hBal.exists_unconditional hT hT₀
-    obtain ⟨D₁, rfl⟩ := Multiset.exists_cons_of_mem hWD
+    obtain ⟨W, hW, hW𝒟⟩ := hBal.exists_unconditional h𝒵 h𝒵₀
+    obtain ⟨𝒟₁, rfl⟩ := Multiset.exists_cons_of_mem hW𝒟
     rw [Multiset.card_cons]
-    exact hBal.exists_round_aux hW fun h => hCommon ⟨W, h, hWD⟩
+    exact hBal.exists_round_aux hW fun h => hCommon ⟨W, h, hW𝒟⟩
 
 /- Repeat the rounds until every target is among the sources. -/
-private theorem Balanced.exists_proves (n : ℕ) : ∀ {T : Multiset (Finset V)}
-    {D : Multiset (CondTerm V)} {M S : Multiset (Finset V × Finset V)}, Balanced T D M S →
-    ∅ ∉ T → D.card + M.card + 3 * S.card ≤ n →
-    ∃ steps, Proves steps D T ∧ steps.length ≤ D.card + M.card + 3 * S.card := by
+private theorem Balanced.exists_proves (n : ℕ) : ∀ {𝒵 : Multiset (Finset V)}
+    {𝒟 : Multiset (CondTerm V)} {ℳ 𝒮 : Multiset (Finset V × Finset V)}, Balanced 𝒵 𝒟 ℳ 𝒮 →
+    ∅ ∉ 𝒵 → 𝒟.card + ℳ.card + 3 * 𝒮.card ≤ n →
+    ∃ steps, Proves steps 𝒟 𝒵 ∧ steps.length ≤ 𝒟.card + ℳ.card + 3 * 𝒮.card := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
-  intro T D M S hBal hT hn
-  by_cases hDone : T.map (fun B => (⟨∅, B⟩ : CondTerm V)) ≤ D
-  · exact ⟨[], ⟨D, rfl, hDone⟩, Nat.zero_le _⟩
-  obtain ⟨steps, D', M', S', hNe, _, hSeq, hBal', hCard⟩ := hBal.exists_round hT hDone
+  intro 𝒵 𝒟 ℳ 𝒮 hBal h𝒵 hn
+  by_cases hDone : 𝒵.map (fun B => (⟨∅, B⟩ : CondTerm V)) ≤ 𝒟
+  · exact ⟨[], ⟨𝒟, rfl, hDone⟩, Nat.zero_le _⟩
+  obtain ⟨steps, 𝒟', ℳ', 𝒮', hNe, _, hSeq, hBal', hCard⟩ := hBal.exists_round h𝒵 hDone
   have hPos := List.length_pos_of_ne_nil hNe
-  obtain ⟨rest, ⟨D'', hRest, hLe⟩, hLen⟩ := ih _ (by omega) hBal' hT le_rfl
-  refine ⟨steps ++ rest, ⟨D'', hSeq.append hRest, hLe⟩, ?_⟩
+  obtain ⟨rest, ⟨𝒟'', hRest, hLe⟩, hLen⟩ := ih _ (by omega) hBal' h𝒵 le_rfl
+  refine ⟨steps ++ rest, ⟨𝒟'', hSeq.append hRest, hLe⟩, ?_⟩
   rw [List.length_append]
   omega
 
@@ -279,49 +280,50 @@ variable {V : Type*} [DecidableEq V] [Fintype V]
 
 /--
 One round of the proof sequence construction. Suppose that some
-target is missing from the sources `D` of an integral
+target is missing from the sources `𝒟` of an integral
 Shannon-flow inequality. Then there are one or two next steps,
-and they lead to sources `D'` that form an integral Shannon-flow
+and they lead to sources `𝒟'` that form an integral Shannon-flow
 inequality with the same targets. The number of sources and
 monotonicity terms, plus three times the number of
-submodularity terms, goes down by at least the number of steps.
+submodularity terms, goes down by at least one if there is one
+step, and by at least two if there are two.
 -/
-public theorem IsIntegralShannonFlow.exists_round {D : Multiset (CondTerm V)}
-    {T : Multiset (Finset V)} {μ σ : Finset V → Finset V → ℕ} (hT : ∅ ∉ T)
-    (hInt : IsIntegralShannonFlow (fun B => T.count B) (fun X Y => D.count ⟨X, Y⟩) μ σ)
-    (hMissing : ¬ T.map (fun B => ⟨∅, B⟩) ≤ D) :
-    ∃ (steps : List (ProofStep V)) (D' : Multiset (CondTerm V))
+public theorem IsIntegralShannonFlow.exists_round {𝒟 : Multiset (CondTerm V)}
+    {𝒵 : Multiset (Finset V)} {μ σ : Finset V → Finset V → ℕ} (h𝒵 : ∅ ∉ 𝒵)
+    (hInt : IsIntegralShannonFlow (fun B => 𝒵.count B) (fun X Y => 𝒟.count ⟨X, Y⟩) μ σ)
+    (hMissing : ¬ 𝒵.map (fun B => ⟨∅, B⟩) ≤ 𝒟) :
+    ∃ (steps : List (ProofStep V)) (𝒟' : Multiset (CondTerm V))
       (μ' σ' : Finset V → Finset V → ℕ),
-      steps ≠ [] ∧ steps.length ≤ 2 ∧ IsProofSequence steps D D' ∧
-      IsIntegralShannonFlow (fun B => T.count B) (fun X Y => D'.count ⟨X, Y⟩) μ' σ' ∧
-      D'.card + ∑ X, ∑ Y, μ' X Y + 3 * ∑ X, ∑ Y, σ' X Y + steps.length ≤
-        D.card + ∑ X, ∑ Y, μ X Y + 3 * ∑ X, ∑ Y, σ X Y := by
-  obtain ⟨M, S, hBal, hM, hS⟩ := hInt.exists_balanced
-  obtain ⟨steps, D', M', S', hNe, hLen, hSeq, hBal', hCard⟩ := hBal.exists_round hT hMissing
-  have hT₀ : T ≠ 0 := by
+      steps ≠ [] ∧ steps.length ≤ 2 ∧ IsProofSequence steps 𝒟 𝒟' ∧
+      IsIntegralShannonFlow (fun B => 𝒵.count B) (fun X Y => 𝒟'.count ⟨X, Y⟩) μ' σ' ∧
+      𝒟'.card + ∑ X, ∑ Y, μ' X Y + 3 * ∑ X, ∑ Y, σ' X Y + steps.length ≤
+        𝒟.card + ∑ X, ∑ Y, μ X Y + 3 * ∑ X, ∑ Y, σ X Y := by
+  obtain ⟨ℳ, 𝒮, hBal, hℳ, h𝒮⟩ := hInt.exists_balanced
+  obtain ⟨steps, 𝒟', ℳ', 𝒮', hNe, hLen, hSeq, hBal', hCard⟩ := hBal.exists_round h𝒵 hMissing
+  have h𝒵₀ : 𝒵 ≠ 0 := by
     rintro rfl
     rw [Multiset.map_zero] at hMissing
-    exact hMissing (Multiset.zero_le D)
-  refine ⟨steps, D', fun X Y => M'.count (X, Y), fun X Y => S'.count (X, Y), hNe, hLen, hSeq,
-    hBal'.isIntegralShannonFlow hT₀, ?_⟩
-  rw [sum_count_pair, sum_count_pair, ← hM, ← hS]
+    exact hMissing (Multiset.zero_le 𝒟)
+  refine ⟨steps, 𝒟', fun X Y => ℳ'.count (X, Y), fun X Y => 𝒮'.count (X, Y), hNe, hLen, hSeq,
+    hBal'.isIntegralShannonFlow h𝒵₀, ?_⟩
+  rw [sum_count_pair, sum_count_pair, ← hℳ, ← h𝒮]
   exact hCard
 
 /--
 Every integral Shannon-flow inequality has a proof sequence. The
-bags `D` and `T` list the sources and the targets, and the empty
+bags `𝒟` and `𝒵` list the sources and the targets, and the empty
 set is not a target. The number of steps is at most the number
 of sources and monotonicity terms, plus three times the number
 of submodularity terms.
 -/
-public theorem IsIntegralShannonFlow.exists_proves {D : Multiset (CondTerm V)}
-    {T : Multiset (Finset V)} {μ σ : Finset V → Finset V → ℕ} (hT : ∅ ∉ T)
-    (hInt : IsIntegralShannonFlow (fun B => T.count B) (fun X Y => D.count ⟨X, Y⟩) μ σ) :
-    ∃ steps, Proves steps D T ∧
-      steps.length ≤ D.card + ∑ X, ∑ Y, μ X Y + 3 * ∑ X, ∑ Y, σ X Y := by
-  obtain ⟨M, S, hBal, hM, hS⟩ := hInt.exists_balanced
-  have h := Balanced.exists_proves _ hBal hT le_rfl
-  rwa [hM, hS] at h
+public theorem IsIntegralShannonFlow.exists_proves {𝒟 : Multiset (CondTerm V)}
+    {𝒵 : Multiset (Finset V)} {μ σ : Finset V → Finset V → ℕ} (h𝒵 : ∅ ∉ 𝒵)
+    (hInt : IsIntegralShannonFlow (fun B => 𝒵.count B) (fun X Y => 𝒟.count ⟨X, Y⟩) μ σ) :
+    ∃ steps, Proves steps 𝒟 𝒵 ∧
+      steps.length ≤ 𝒟.card + ∑ X, ∑ Y, μ X Y + 3 * ∑ X, ∑ Y, σ X Y := by
+  obtain ⟨ℳ, 𝒮, hBal, hℳ, h𝒮⟩ := hInt.exists_balanced
+  have h := Balanced.exists_proves _ hBal h𝒵 le_rfl
+  rwa [hℳ, h𝒮] at h
 
 /--
 Every proof sequence comes from an integral Shannon-flow
@@ -329,62 +331,62 @@ inequality: the steps determine natural-number weights `μ` and
 `σ` that balance the flow. There must be at least one target.
 -/
 public theorem Proves.exists_isIntegralShannonFlow {steps : List (ProofStep V)}
-    {D : Multiset (CondTerm V)} {T : Multiset (Finset V)} (hT : T ≠ 0)
-    (hProves : Proves steps D T) :
-    ∃ μ σ, IsIntegralShannonFlow (fun B => T.count B) (fun X Y => D.count ⟨X, Y⟩) μ σ := by
-  obtain ⟨M, S, hBal⟩ := hProves.exists_balanced
-  exact ⟨_, _, hBal.isIntegralShannonFlow hT⟩
+    {𝒟 : Multiset (CondTerm V)} {𝒵 : Multiset (Finset V)} (h𝒵 : 𝒵 ≠ 0)
+    (hProves : Proves steps 𝒟 𝒵) :
+    ∃ μ σ, IsIntegralShannonFlow (fun B => 𝒵.count B) (fun X Y => 𝒟.count ⟨X, Y⟩) μ σ := by
+  obtain ⟨ℳ, 𝒮, hBal⟩ := hProves.exists_balanced
+  exact ⟨_, _, hBal.isIntegralShannonFlow h𝒵⟩
 
 /--
-For sources `D` and nonempty targets `T`, integral witnesses and
+For sources `𝒟` and nonempty targets `𝒵`, integral witnesses and
 proof sequences exist together.
 -/
-public theorem exists_isIntegralShannonFlow_iff_exists_proves {D : Multiset (CondTerm V)}
-    {T : Multiset (Finset V)} (hT₀ : T ≠ 0) (hT : ∅ ∉ T) :
-    (∃ μ σ, IsIntegralShannonFlow (fun B => T.count B) (fun X Y => D.count ⟨X, Y⟩) μ σ) ↔
-      ∃ steps, Proves steps D T := by
+public theorem exists_isIntegralShannonFlow_iff_exists_proves {𝒟 : Multiset (CondTerm V)}
+    {𝒵 : Multiset (Finset V)} (h𝒵₀ : 𝒵 ≠ 0) (h𝒵 : ∅ ∉ 𝒵) :
+    (∃ μ σ, IsIntegralShannonFlow (fun B => 𝒵.count B) (fun X Y => 𝒟.count ⟨X, Y⟩) μ σ) ↔
+      ∃ steps, Proves steps 𝒟 𝒵 := by
   constructor
   · rintro ⟨μ, σ, hInt⟩
-    obtain ⟨steps, hSteps, _⟩ := hInt.exists_proves hT
+    obtain ⟨steps, hSteps, _⟩ := hInt.exists_proves h𝒵
     exact ⟨steps, hSteps⟩
   · rintro ⟨steps, hSteps⟩
-    exact hSteps.exists_isIntegralShannonFlow hT₀
+    exact hSteps.exists_isIntegralShannonFlow h𝒵₀
 
 /--
 Rational weights `lam` and `w`, with `lam` adding up to one and
 `lam ∅ = 0`, give a Shannon-flow inequality exactly when some
-positive multiple `N` of it has a proof sequence. The bags `D`
-and `T` contain each source and each target as often as the
+positive multiple `N` of it has a proof sequence. The bags `𝒟`
+and `𝒵` contain each source and each target as often as the
 multiplied weights say.
 -/
 public theorem isShannonFlowInequality_iff_exists_proves {lam : Finset V → ℚ}
     {w : Finset V → Finset V → ℚ} (hlam : ∀ B, 0 ≤ lam B) (hsum : ∑ B, lam B = 1)
     (hw : ∀ X Y, 0 ≤ w X Y) (hEmpty : lam ∅ = 0) :
     IsShannonFlowInequality (fun B => (lam B : ℝ)) (fun X Y => (w X Y : ℝ)) ↔
-      ∃ (N : ℕ) (D : Multiset (CondTerm V)) (T : Multiset (Finset V)), 0 < N ∧
-        (∀ B, (T.count B : ℚ) = N * lam B) ∧ (∀ X Y, (D.count ⟨X, Y⟩ : ℚ) = N * w X Y) ∧
-        ∃ steps, Proves steps D T := by
+      ∃ (N : ℕ) (𝒟 : Multiset (CondTerm V)) (𝒵 : Multiset (Finset V)), 0 < N ∧
+        (∀ B, (𝒵.count B : ℚ) = N * lam B) ∧ (∀ X Y, (𝒟.count ⟨X, Y⟩ : ℚ) = N * w X Y) ∧
+        ∃ steps, Proves steps 𝒟 𝒵 := by
   rw [isShannonFlowInequality_iff_exists_integral hlam hsum hw]
   constructor
   · rintro ⟨N, lam', w', μ', σ', hN, hlam', hw', hInt⟩
-    obtain ⟨D, hD⟩ := exists_count_term_eq w'
-    obtain ⟨T, hT, _⟩ := exists_count_eq lam'
-    have hEmpty' : ∅ ∉ T := by
-      rw [← Multiset.count_eq_zero, hT]
+    obtain ⟨𝒟, h𝒟⟩ := exists_count_term_eq w'
+    obtain ⟨𝒵, h𝒵, _⟩ := exists_count_eq lam'
+    have hEmpty' : ∅ ∉ 𝒵 := by
+      rw [← Multiset.count_eq_zero, h𝒵]
       have h := hlam' ∅
       rw [hEmpty, mul_zero] at h
       exact_mod_cast h
-    obtain ⟨steps, hSteps, _⟩ := IsIntegralShannonFlow.exists_proves (D := D) (T := T)
-      (μ := μ') (σ := σ') hEmpty' (by simpa only [hT, hD] using hInt)
-    exact ⟨N, D, T, hN, fun B => by rw [hT, hlam'], fun X Y => by rw [hD, hw'], steps, hSteps⟩
-  · rintro ⟨N, D, T, hN, hT, hD, steps, hSteps⟩
-    have hT₀ : T ≠ 0 := by
+    obtain ⟨steps, hSteps, _⟩ := IsIntegralShannonFlow.exists_proves (𝒟 := 𝒟) (𝒵 := 𝒵)
+      (μ := μ') (σ := σ') hEmpty' (by simpa only [h𝒵, h𝒟] using hInt)
+    exact ⟨N, 𝒟, 𝒵, hN, fun B => by rw [h𝒵, hlam'], fun X Y => by rw [h𝒟, hw'], steps, hSteps⟩
+  · rintro ⟨N, 𝒟, 𝒵, hN, h𝒵, h𝒟, steps, hSteps⟩
+    have h𝒵₀ : 𝒵 ≠ 0 := by
       rintro rfl
-      have h := sum_targets_eq hsum hT
+      have h := sum_targets_eq hsum h𝒵
       simp only [Multiset.count_zero, Finset.sum_const_zero] at h
       exact hN.ne h
-    obtain ⟨μ, σ, hInt⟩ := hSteps.exists_isIntegralShannonFlow hT₀
-    exact ⟨N, fun B => T.count B, fun X Y => D.count ⟨X, Y⟩, μ, σ, hN, hT, hD, hInt⟩
+    obtain ⟨μ, σ, hInt⟩ := hSteps.exists_isIntegralShannonFlow h𝒵₀
+    exact ⟨N, fun B => 𝒵.count B, fun X Y => 𝒟.count ⟨X, Y⟩, μ, σ, hN, h𝒵, h𝒟, hInt⟩
 
 end
 

@@ -111,7 +111,8 @@ private theorem exists_common_denominator {ι : Type*} (s : Finset ι) {q : ι �
 omit [DecidableEq V] in
 /--
 If the target weights `lam` add up to one, then the multiplier
-`N` that makes them integral is the number of targets.
+`N` that makes them integral is the size of the bag of targets,
+that is, the number of targets counted with repetition.
 -/
 public theorem sum_targets_eq {lam : Finset V → ℚ} (hsum : ∑ B, lam B = 1) {N : ℕ}
     {lam' : Finset V → ℕ} (hlam' : ∀ B, (lam' B : ℚ) = N * lam B) : ∑ B, lam' B = N := by

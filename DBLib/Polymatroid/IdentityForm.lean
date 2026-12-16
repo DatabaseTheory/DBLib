@@ -13,10 +13,10 @@ import Mathlib.Tactic.Ring
 
 /-!
 The identity form of an integral Shannon-flow inequality. The
-targets `T`, the sources `D`, the monotonicity terms `M` and the
-submodularity terms `S` are bags, and
+targets `𝒵`, the sources `𝒟`, the monotonicity terms `ℳ` and the
+submodularity terms `𝒮` are bags, and
 
-`∑ D = ∑ T + ∑ M + ∑ S`
+`∑ 𝒟 = ∑ 𝒵 + ∑ ℳ + ∑ 𝒮`
 
 holds as an identity between set functions `g` with `g ∅ = 0`.
 Counting the members of the bags gives the natural-number
@@ -64,14 +64,14 @@ submodularity inequality of a pair `(X, Y)`.
   g p.1 + g p.2 - g (p.1 ∪ p.2) - g (p.1 ∩ p.2)
 
 /--
-The sources `D` are the targets `T` plus the monotonicity terms
-`M` and the submodularity terms `S`, as an identity between set
+The sources `𝒟` are the targets `𝒵` plus the monotonicity terms
+`ℳ` and the submodularity terms `𝒮`, as an identity between set
 functions that vanish on the empty set.
 -/
-@[expose] public def Balanced (T : Multiset (Finset V)) (D : Multiset (CondTerm V))
-    (M S : Multiset (Finset V × Finset V)) : Prop :=
+@[expose] public def Balanced (𝒵 : Multiset (Finset V)) (𝒟 : Multiset (CondTerm V))
+    (ℳ 𝒮 : Multiset (Finset V × Finset V)) : Prop :=
   ∀ g : Finset V → ℝ, g ∅ = 0 →
-    (D.map (condVal g)).sum = (T.map g).sum + (M.map (monoVal g)).sum + (S.map (subVal g)).sum
+    (𝒟.map (condVal g)).sum = (𝒵.map g).sum + (ℳ.map (monoVal g)).sum + (𝒮.map (subVal g)).sum
 
 ------------------------------------------------------------
 -- Finding the Next Term
@@ -89,18 +89,18 @@ private theorem exists_pos_of_sum_pos {α : Type*} {s : Multiset α} {f : α →
   exact absurd h (not_lt.mpr hLe)
 
 /-- While a target remains, some source `h(W)` is unconditional. -/
-public theorem Balanced.exists_unconditional {T : Multiset (Finset V)}
-    {D : Multiset (CondTerm V)} {M S : Multiset (Finset V × Finset V)}
-    (hBal : Balanced T D M S) (hT : ∅ ∉ T) (hT₀ : T ≠ 0) :
-    ∃ W, W ≠ ∅ ∧ (⟨∅, W⟩ : CondTerm V) ∈ D := by
+public theorem Balanced.exists_unconditional {𝒵 : Multiset (Finset V)}
+    {𝒟 : Multiset (CondTerm V)} {ℳ 𝒮 : Multiset (Finset V × Finset V)}
+    (hBal : Balanced 𝒵 𝒟 ℳ 𝒮) (h𝒵 : ∅ ∉ 𝒵) (h𝒵₀ : 𝒵 ≠ 0) :
+    ∃ W, W ≠ ∅ ∧ (⟨∅, W⟩ : CondTerm V) ∈ 𝒟 := by
   -- Evaluate the identity at the function that is one on every nonempty set.
   let g : Finset V → ℝ := fun X => if X = ∅ then 0 else 1
   have hg := hBal g (if_pos rfl)
-  have hTarget : (T.map g).sum = T.card := by
-    rw [Multiset.map_congr rfl fun B hB => if_neg fun h : B = ∅ => hT (h ▸ hB), Multiset.map_const',
+  have hTarget : (𝒵.map g).sum = 𝒵.card := by
+    rw [Multiset.map_congr rfl fun B hB => if_neg fun h : B = ∅ => h𝒵 (h ▸ hB), Multiset.map_const',
       Multiset.sum_replicate, nsmul_eq_mul, mul_one]
-  have hCard : (0 : ℝ) < T.card := Nat.cast_pos.mpr (Multiset.card_pos.mpr hT₀)
-  have hMono : 0 ≤ (M.map (monoVal g)).sum := by
+  have hCard : (0 : ℝ) < 𝒵.card := Nat.cast_pos.mpr (Multiset.card_pos.mpr h𝒵₀)
+  have hMono : 0 ≤ (ℳ.map (monoVal g)).sum := by
     refine Multiset.sum_nonneg fun r hr => ?_
     obtain ⟨⟨X, Y⟩, _, rfl⟩ := Multiset.mem_map.mp hr
     simp only [monoVal, g, Finset.union_eq_empty]
@@ -109,7 +109,7 @@ public theorem Balanced.exists_unconditional {T : Multiset (Finset V)}
     · exact absurd h₁.1 h₂
     · linarith
     · exact (sub_self _).ge
-  have hSub : 0 ≤ (S.map (subVal g)).sum := by
+  have hSub : 0 ≤ (𝒮.map (subVal g)).sum := by
     refine Multiset.sum_nonneg fun r hr => ?_
     obtain ⟨⟨X, Y⟩, _, rfl⟩ := Multiset.mem_map.mp hr
     simp only [subVal, g, Finset.union_eq_empty]
@@ -124,7 +124,7 @@ public theorem Balanced.exists_unconditional {T : Multiset (Finset V)}
         linarith
       · simp only [hX, hY, and_false, if_false]
         split_ifs <;> linarith
-  obtain ⟨⟨X, Y⟩, hMem, hPos⟩ := exists_pos_of_sum_pos (s := D) (f := condVal g) (by linarith)
+  obtain ⟨⟨X, Y⟩, hMem, hPos⟩ := exists_pos_of_sum_pos (s := 𝒟) (f := condVal g) (by linarith)
   simp only [condVal, g, Finset.union_eq_empty] at hPos
   by_cases hX : X = ∅
   · subst hX
@@ -141,13 +141,13 @@ What cancels an unconditional source `h(W)` that is not a target:
 
 In each case the term is split off from its bag.
 -/
-public theorem Balanced.cancel {T : Multiset (Finset V)} {D : Multiset (CondTerm V)}
-    {M S : Multiset (Finset V × Finset V)} {W : Finset V}
-    (hBal : Balanced T (⟨∅, W⟩ ::ₘ D) M S) (hW : W ≠ ∅) (hWT : W ∉ T) :
-    (∃ X Y M₁, M = (X, Y) ::ₘ M₁ ∧ X ∪ Y = W) ∨
-    (∃ (J : Finset V) (S₁ : Multiset (Finset V × Finset V)), S.card = S₁.card + 1 ∧
-      ∀ g : Finset V → ℝ, (S.map (subVal g)).sum = subVal g (W, J) + (S₁.map (subVal g)).sum) ∨
-    (∃ Y D₁, D = ⟨W, Y⟩ ::ₘ D₁) := by
+public theorem Balanced.cancel {𝒵 : Multiset (Finset V)} {𝒟 : Multiset (CondTerm V)}
+    {ℳ 𝒮 : Multiset (Finset V × Finset V)} {W : Finset V}
+    (hBal : Balanced 𝒵 (⟨∅, W⟩ ::ₘ 𝒟) ℳ 𝒮) (hW : W ≠ ∅) (hW𝒵 : W ∉ 𝒵) :
+    (∃ X Y ℳ₁, ℳ = (X, Y) ::ₘ ℳ₁ ∧ X ∪ Y = W) ∨
+    (∃ (J : Finset V) (𝒮₁ : Multiset (Finset V × Finset V)), 𝒮.card = 𝒮₁.card + 1 ∧
+      ∀ g : Finset V → ℝ, (𝒮.map (subVal g)).sum = subVal g (W, J) + (𝒮₁.map (subVal g)).sum) ∨
+    (∃ Y 𝒟₁, 𝒟 = ⟨W, Y⟩ ::ₘ 𝒟₁) := by
   -- Compare the coefficients of `h(W)`.
   let g : Finset V → ℝ := Pi.single W 1
   have hgW : g W = 1 := Pi.single_eq_same W 1
@@ -158,43 +158,43 @@ public theorem Balanced.cancel {T : Multiset (Finset V)} {D : Multiset (CondTerm
     · rw [hgne h]
   have hg₀ : g ∅ = 0 := hgne hW.symm
   have hCoeff := hBal g hg₀
-  have hTarget : (T.map g).sum = 0 :=
+  have hTarget : (𝒵.map g).sum = 0 :=
     Multiset.sum_eq_zero fun r hr => by
       obtain ⟨B, hB, rfl⟩ := Multiset.mem_map.mp hr
-      exact hgne fun h => hWT (h ▸ hB)
+      exact hgne fun h => hW𝒵 (h ▸ hB)
   rw [hTarget, Multiset.map_cons, Multiset.sum_cons, condVal, Finset.empty_union, hgW, hg₀]
     at hCoeff
-  by_cases hM : 0 < (M.map (monoVal g)).sum
-  · obtain ⟨⟨X, Y⟩, hXY, hPos⟩ := exists_pos_of_sum_pos hM
-    obtain ⟨M₁, rfl⟩ := Multiset.exists_cons_of_mem hXY
-    refine .inl ⟨X, Y, M₁, rfl, ?_⟩
+  by_cases hℳ : 0 < (ℳ.map (monoVal g)).sum
+  · obtain ⟨⟨X, Y⟩, hXY, hPos⟩ := exists_pos_of_sum_pos hℳ
+    obtain ⟨ℳ₁, rfl⟩ := Multiset.exists_cons_of_mem hXY
+    refine .inl ⟨X, Y, ℳ₁, rfl, ?_⟩
     by_contra h
     rw [monoVal, hgne h] at hPos
     linarith [hgnn X]
-  by_cases hS : 0 < (S.map (subVal g)).sum
-  · obtain ⟨⟨X, Y⟩, hXY, hPos⟩ := exists_pos_of_sum_pos hS
-    obtain ⟨S₁, rfl⟩ := Multiset.exists_cons_of_mem hXY
+  by_cases h𝒮 : 0 < (𝒮.map (subVal g)).sum
+  · obtain ⟨⟨X, Y⟩, hXY, hPos⟩ := exists_pos_of_sum_pos h𝒮
+    obtain ⟨𝒮₁, rfl⟩ := Multiset.exists_cons_of_mem hXY
     refine .inr (.inl ?_)
     by_cases hX : X = W
-    · exact ⟨Y, S₁, Multiset.card_cons _ _, fun g' => by
+    · exact ⟨Y, 𝒮₁, Multiset.card_cons _ _, fun g' => by
         rw [Multiset.map_cons, Multiset.sum_cons, hX]⟩
     by_cases hY : Y = W
-    · refine ⟨X, S₁, Multiset.card_cons _ _, fun g' => ?_⟩
+    · refine ⟨X, 𝒮₁, Multiset.card_cons _ _, fun g' => ?_⟩
       rw [Multiset.map_cons, Multiset.sum_cons, hY]
       simp only [subVal, Finset.union_comm X W, Finset.inter_comm X W]
       ring
     · rw [subVal, hgne hX, hgne hY] at hPos
       linarith [hgnn (X ∪ Y), hgnn (X ∩ Y)]
-  · have hNeg : 0 < (D.map fun t => -condVal g t).sum := by
+  · have hNeg : 0 < (𝒟.map fun t => -condVal g t).sum := by
       rw [Multiset.sum_map_neg]
       linarith
     obtain ⟨⟨X, Y⟩, hXY, hPos⟩ := exists_pos_of_sum_pos hNeg
-    obtain ⟨D₁, rfl⟩ := Multiset.exists_cons_of_mem hXY
+    obtain ⟨𝒟₁, rfl⟩ := Multiset.exists_cons_of_mem hXY
     obtain rfl : X = W := by
       by_contra h
       rw [condVal, hgne h] at hPos
       linarith [hgnn (X ∪ Y)]
-    exact .inr (.inr ⟨Y, D₁, rfl⟩)
+    exact .inr (.inr ⟨Y, 𝒟₁, rfl⟩)
 
 end
 
@@ -228,9 +228,9 @@ section
 variable {V : Type*} [DecidableEq V]
 
 /- A term as a pair of sets. -/
-private theorem count_map_pair (D : Multiset (CondTerm V)) (X Y : Finset V) :
-    (D.map fun t => (t.given, t.target)).count (X, Y) = D.count ⟨X, Y⟩ := by
-  refine Multiset.count_map_eq_count' (fun t : CondTerm V => (t.given, t.target)) D ?_ ⟨X, Y⟩
+private theorem count_map_pair (𝒟 : Multiset (CondTerm V)) (X Y : Finset V) :
+    (𝒟.map fun t => (t.given, t.target)).count (X, Y) = 𝒟.count ⟨X, Y⟩ := by
+  refine Multiset.count_map_eq_count' (fun t : CondTerm V => (t.given, t.target)) 𝒟 ?_ ⟨X, Y⟩
   intro s t h
   cases s
   cases t
@@ -239,7 +239,7 @@ private theorem count_map_pair (D : Multiset (CondTerm V)) (X Y : Finset V) :
 
 /-- There is a bag of terms in which each `h(Y | X)` occurs `w X Y` times. -/
 public theorem exists_count_term_eq [Finite V] (w : Finset V → Finset V → ℕ) :
-    ∃ D : Multiset (CondTerm V), ∀ X Y, D.count ⟨X, Y⟩ = w X Y := by
+    ∃ 𝒟 : Multiset (CondTerm V), ∀ X Y, 𝒟.count ⟨X, Y⟩ = w X Y := by
   cases nonempty_fintype V
   obtain ⟨s, hs, _⟩ := exists_count_eq fun p : Finset V × Finset V => w p.1 p.2
   refine ⟨s.map fun p => ⟨p.1, p.2⟩, fun X Y => ?_⟩
@@ -248,55 +248,55 @@ public theorem exists_count_term_eq [Finite V] (w : Finset V → Finset V → �
 
 variable [Fintype V]
 
-private theorem sum_count_pair_mul (M : Multiset (Finset V × Finset V))
+private theorem sum_count_pair_mul (ℳ : Multiset (Finset V × Finset V))
     (f : Finset V → Finset V → ℝ) :
-    ∑ X, ∑ Y, (M.count (X, Y) : ℝ) * f X Y = (M.map fun p => f p.1 p.2).sum := by
+    ∑ X, ∑ Y, (ℳ.count (X, Y) : ℝ) * f X Y = (ℳ.map fun p => f p.1 p.2).sum := by
   rw [← sum_count_mul, Fintype.sum_prod_type]
 
-private theorem sum_count_term_mul (D : Multiset (CondTerm V)) (f : Finset V → Finset V → ℝ) :
-    ∑ X, ∑ Y, (D.count ⟨X, Y⟩ : ℝ) * f X Y = (D.map fun t => f t.given t.target).sum := by
+private theorem sum_count_term_mul (𝒟 : Multiset (CondTerm V)) (f : Finset V → Finset V → ℝ) :
+    ∑ X, ∑ Y, (𝒟.count ⟨X, Y⟩ : ℝ) * f X Y = (𝒟.map fun t => f t.given t.target).sum := by
   simp only [← count_map_pair, sum_count_pair_mul, Multiset.map_map, Function.comp_def]
 
 /- The identity between bags is the flow balance of their counts. -/
-private theorem balanced_iff {T : Multiset (Finset V)} {D : Multiset (CondTerm V)}
-    {M S : Multiset (Finset V × Finset V)} :
-    Balanced T D M S ↔ ∀ Z, Z ≠ ∅ → excess (fun X Y => (D.count ⟨X, Y⟩ : ℝ))
-      (fun X Y => (M.count (X, Y) : ℝ)) (fun X Y => (S.count (X, Y) : ℝ)) Z = T.count Z := by
-  rw [excess_eq_iff (lam := fun Z => (T.count Z : ℝ))]
+private theorem balanced_iff {𝒵 : Multiset (Finset V)} {𝒟 : Multiset (CondTerm V)}
+    {ℳ 𝒮 : Multiset (Finset V × Finset V)} :
+    Balanced 𝒵 𝒟 ℳ 𝒮 ↔ ∀ Z, Z ≠ ∅ → excess (fun X Y => (𝒟.count ⟨X, Y⟩ : ℝ))
+      (fun X Y => (ℳ.count (X, Y) : ℝ)) (fun X Y => (𝒮.count (X, Y) : ℝ)) Z = 𝒵.count Z := by
+  rw [excess_eq_iff (lam := fun Z => (𝒵.count Z : ℝ))]
   simp only [sum_count_mul, sum_count_pair_mul, sum_count_term_mul]
   refine forall₂_congr fun g _ => ?_
-  change (D.map (condVal g)).sum = _ ↔
-    _ = (D.map (condVal g)).sum - (M.map (monoVal g)).sum - (S.map (subVal g)).sum
+  change (𝒟.map (condVal g)).sum = _ ↔
+    _ = (𝒟.map (condVal g)).sum - (ℳ.map (monoVal g)).sum - (𝒮.map (subVal g)).sum
   constructor <;> intro h <;> linarith
 
 /-- The number of members of a bag of pairs. -/
-public theorem sum_count_pair (M : Multiset (Finset V × Finset V)) :
-    ∑ X, ∑ Y, M.count (X, Y) = M.card := by
-  rw [← Fintype.sum_prod_type fun p => M.count p]
+public theorem sum_count_pair (ℳ : Multiset (Finset V × Finset V)) :
+    ∑ X, ∑ Y, ℳ.count (X, Y) = ℳ.card := by
+  rw [← Fintype.sum_prod_type fun p => ℳ.count p]
   exact Multiset.sum_count_eq_card fun p _ => Finset.mem_univ p
 
 /-- Counting turns a balanced identity into an integral Shannon-flow inequality. -/
-public theorem Balanced.isIntegralShannonFlow {T : Multiset (Finset V)}
-    {D : Multiset (CondTerm V)} {M S : Multiset (Finset V × Finset V)}
-    (hBal : Balanced T D M S) (hT : T ≠ 0) :
-    IsIntegralShannonFlow (fun B => T.count B) (fun X Y => D.count ⟨X, Y⟩)
-      (fun X Y => M.count (X, Y)) (fun X Y => S.count (X, Y)) := by
+public theorem Balanced.isIntegralShannonFlow {𝒵 : Multiset (Finset V)}
+    {𝒟 : Multiset (CondTerm V)} {ℳ 𝒮 : Multiset (Finset V × Finset V)}
+    (hBal : Balanced 𝒵 𝒟 ℳ 𝒮) (h𝒵 : 𝒵 ≠ 0) :
+    IsIntegralShannonFlow (fun B => 𝒵.count B) (fun X Y => 𝒟.count ⟨X, Y⟩)
+      (fun X Y => ℳ.count (X, Y)) (fun X Y => 𝒮.count (X, Y)) := by
   refine ⟨?_, balanced_iff.mp hBal⟩
-  obtain ⟨B, hB⟩ := Multiset.exists_mem_of_ne_zero hT
+  obtain ⟨B, hB⟩ := Multiset.exists_mem_of_ne_zero h𝒵
   exact (Multiset.count_pos.mpr hB).trans_le
-    (Finset.single_le_sum (f := fun B => T.count B) (fun _ _ => Nat.zero_le _) (Finset.mem_univ B))
+    (Finset.single_le_sum (f := fun B => 𝒵.count B) (fun _ _ => Nat.zero_le _) (Finset.mem_univ B))
 
 /-- The weights `μ` and `σ` of an integral Shannon-flow inequality as bags. -/
-public theorem IsIntegralShannonFlow.exists_balanced {D : Multiset (CondTerm V)}
-    {T : Multiset (Finset V)} {μ σ : Finset V → Finset V → ℕ}
-    (hInt : IsIntegralShannonFlow (fun B => T.count B) (fun X Y => D.count ⟨X, Y⟩) μ σ) :
-    ∃ M S, Balanced T D M S ∧ M.card = ∑ X, ∑ Y, μ X Y ∧ S.card = ∑ X, ∑ Y, σ X Y := by
-  obtain ⟨M, hM, hMCard⟩ := exists_count_eq fun p : Finset V × Finset V => μ p.1 p.2
-  obtain ⟨S, hS, hSCard⟩ := exists_count_eq fun p : Finset V × Finset V => σ p.1 p.2
-  refine ⟨M, S, balanced_iff.mpr ?_, ?_, ?_⟩
-  · simpa only [hM, hS] using hInt.excess_eq
-  · rw [hMCard, Fintype.sum_prod_type]
-  · rw [hSCard, Fintype.sum_prod_type]
+public theorem IsIntegralShannonFlow.exists_balanced {𝒟 : Multiset (CondTerm V)}
+    {𝒵 : Multiset (Finset V)} {μ σ : Finset V → Finset V → ℕ}
+    (hInt : IsIntegralShannonFlow (fun B => 𝒵.count B) (fun X Y => 𝒟.count ⟨X, Y⟩) μ σ) :
+    ∃ ℳ 𝒮, Balanced 𝒵 𝒟 ℳ 𝒮 ∧ ℳ.card = ∑ X, ∑ Y, μ X Y ∧ 𝒮.card = ∑ X, ∑ Y, σ X Y := by
+  obtain ⟨ℳ, hℳ, hℳCard⟩ := exists_count_eq fun p : Finset V × Finset V => μ p.1 p.2
+  obtain ⟨𝒮, h𝒮, h𝒮Card⟩ := exists_count_eq fun p : Finset V × Finset V => σ p.1 p.2
+  refine ⟨ℳ, 𝒮, balanced_iff.mpr ?_, ?_, ?_⟩
+  · simpa only [hℳ, h𝒮] using hInt.excess_eq
+  · rw [hℳCard, Fintype.sum_prod_type]
+  · rw [h𝒮Card, Fintype.sum_prod_type]
 
 end
 

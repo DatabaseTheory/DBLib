@@ -109,30 +109,30 @@ public theorem ProofStep.sum_produces_le (s : ProofStep V) (h : Polymatroid V) :
 ------------------------------------------------------------
 
 /--
-The list of steps turns the bag `D` into the bag `D'`. Each step
+The list of steps turns the bag `𝒟` into the bag `𝒟'`. Each step
 finds the terms that it consumes in the current bag and replaces
 them by the terms that it produces.
 -/
 @[expose] public def IsProofSequence :
     List (ProofStep V) → Multiset (CondTerm V) → Multiset (CondTerm V) → Prop
-  | [], D, D' => D = D'
-  | s :: rest, D, D' =>
-      s.consumes ≤ D ∧ IsProofSequence rest (D - s.consumes + s.produces) D'
+  | [], 𝒟, 𝒟' => 𝒟 = 𝒟'
+  | s :: rest, 𝒟, 𝒟' =>
+      s.consumes ≤ 𝒟 ∧ IsProofSequence rest (𝒟 - s.consumes + s.produces) 𝒟'
 
 /--
-The steps prove the inequality with sources `D` and targets `T`:
-they turn `D` into a bag that contains every target, as often as
-it occurs in `T`.
+The steps prove the inequality with sources `𝒟` and targets `𝒵`:
+they turn `𝒟` into a bag that contains every target, as often as
+it occurs in `𝒵`.
 -/
-@[expose] public def Proves (steps : List (ProofStep V)) (D : Multiset (CondTerm V))
-    (T : Multiset (Finset V)) : Prop :=
-  ∃ D', IsProofSequence steps D D' ∧ T.map (fun B => ⟨∅, B⟩) ≤ D'
+@[expose] public def Proves (steps : List (ProofStep V)) (𝒟 : Multiset (CondTerm V))
+    (𝒵 : Multiset (Finset V)) : Prop :=
+  ∃ 𝒟', IsProofSequence steps 𝒟 𝒟' ∧ 𝒵.map (fun B => ⟨∅, B⟩) ≤ 𝒟'
 
 /-- A proof sequence does not increase the total value. -/
-public theorem IsProofSequence.sum_le {steps : List (ProofStep V)} {D D' : Multiset (CondTerm V)}
-    (hSeq : IsProofSequence steps D D') (h : Polymatroid V) :
-    (D'.map (CondTerm.value h)).sum ≤ (D.map (CondTerm.value h)).sum := by
-  induction steps generalizing D with
+public theorem IsProofSequence.sum_le {steps : List (ProofStep V)} {𝒟 𝒟' : Multiset (CondTerm V)}
+    (hSeq : IsProofSequence steps 𝒟 𝒟') (h : Polymatroid V) :
+    (𝒟'.map (CondTerm.value h)).sum ≤ (𝒟.map (CondTerm.value h)).sum := by
+  induction steps generalizing 𝒟 with
   | nil => exact (congrArg (fun E => (E.map (CondTerm.value h)).sum) hSeq).ge
   | cons s rest ih =>
     obtain ⟨hMem, hRest⟩ := hSeq
@@ -146,16 +146,16 @@ Soundness. If a proof sequence exists, then every polymatroid
 satisfies the inequality: the targets have at most the total
 value of the sources.
 -/
-public theorem Proves.sum_le {steps : List (ProofStep V)} {D : Multiset (CondTerm V)}
-    {T : Multiset (Finset V)} (hProves : Proves steps D T) (h : Polymatroid V) :
-    (T.map fun B => h B).sum ≤ (D.map (CondTerm.value h)).sum := by
-  obtain ⟨D', hSeq, hT⟩ := hProves
+public theorem Proves.sum_le {steps : List (ProofStep V)} {𝒟 : Multiset (CondTerm V)}
+    {𝒵 : Multiset (Finset V)} (hProves : Proves steps 𝒟 𝒵) (h : Polymatroid V) :
+    (𝒵.map fun B => h B).sum ≤ (𝒟.map (CondTerm.value h)).sum := by
+  obtain ⟨𝒟', hSeq, h𝒵⟩ := hProves
   refine le_trans ?_ (hSeq.sum_le h)
-  have hSplit := congrArg (fun E => (E.map (CondTerm.value h)).sum) (tsub_add_cancel_of_le hT)
+  have hSplit := congrArg (fun E => (E.map (CondTerm.value h)).sum) (tsub_add_cancel_of_le h𝒵)
   simp only [Multiset.map_add, Multiset.sum_add, Multiset.map_map, Function.comp_def,
     CondTerm.value, h.cond_empty] at hSplit
   -- The terms that are left over have nonnegative values.
-  have hRest : 0 ≤ ((D' - T.map fun B => (⟨∅, B⟩ : CondTerm V)).map (CondTerm.value h)).sum := by
+  have hRest : 0 ≤ ((𝒟' - 𝒵.map fun B => (⟨∅, B⟩ : CondTerm V)).map (CondTerm.value h)).sum := by
     refine Multiset.sum_nonneg fun r hr => ?_
     obtain ⟨t, _, rfl⟩ := Multiset.mem_map.mp hr
     exact h.cond_nonneg t.target t.given
