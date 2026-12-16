@@ -1,0 +1,205 @@
+/-
+Copyright (c) 2026 Hung Q. Ngo. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Hung Q. Ngo
+-/
+module
+
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Data.Rat.Cast.Order
+import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+
+/-!
+Small integral solutions of linear systems. Suppose that a system
+`A x = b` with integer data has a nonnegative rational solution,
+and that every entry of `A` is `-1`, `0` or `1`. If `A` has `m`
+rows, then some positive multiple `d b` with `d ≤ m!` has a
+solution in natural numbers, with at most `m` nonzero entries.
+
+The proof first makes the solution basic: while the columns used
+by the solution are linearly dependent, moving along a dependence
+removes one of them. Independent columns are completed to a
+square matrix by unit vectors. Cramer's rule then writes the
+solution as integers divided by the determinant, which is at
+most `m!`.
+
+Key declarations:
+
+* `Polymatroid.exists_nat_solution`
+-/
+
+namespace Polymatroid
+
+open scoped Matrix Nat
+
+/-
+A nonnegative combination of finitely many vectors can be
+rewritten so that the vectors with nonzero weight are linearly
+independent. The weights stay nonnegative. This is
+Carathéodory's theorem for cones.
+-/
+private theorem exists_basic_solution {K E ι : Type*} [Field K] [LinearOrder K]
+    [IsStrictOrderedRing K] [AddCommGroup E] [Module K E] [Fintype ι] (v : ι → E) {x : ι → K}
+    (hx : ∀ j, 0 ≤ x j) :
+    ∃ y : ι → K, (∀ j, 0 ≤ y j) ∧ ∑ j, y j • v j = ∑ j, x j • v j ∧
+      LinearIndepOn K v {j | y j ≠ 0} := by
+  classical
+  induction hn : (Finset.univ.filter fun j => x j ≠ 0).card using Nat.strong_induction_on
+    generalizing x with
+  | _ n ih =>
+  by_cases hInd : LinearIndepOn K v {j | x j ≠ 0}
+  · exact ⟨x, hx, rfl, hInd⟩
+  -- Find a dependence `f` among the columns in use, with a positive entry.
+  obtain ⟨f, hf, hfx, i, hi⟩ : ∃ f : ι → K, ∑ j, f j • v j = 0 ∧ (∀ j, x j = 0 → f j = 0) ∧
+      ∃ i, 0 < f i := by
+    rw [show {j | x j ≠ 0} = ((Finset.univ.filter fun j => x j ≠ 0 : Finset ι) : Set ι) by
+      rw [Finset.coe_filter]; simp only [Finset.mem_univ, true_and],
+      not_linearIndepOn_finset_iff] at hInd
+    obtain ⟨f, hf, i, hiMem, hi⟩ := hInd
+    have hSum : ∀ c : K, ∑ j, (if x j = 0 then 0 else c * f j) • v j = 0 := fun c => by
+      have h := congrArg (c • ·) hf
+      simp only [Finset.smul_sum, smul_zero, Finset.sum_filter] at h
+      rw [← h]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      by_cases hj : x j = 0
+      · rw [if_pos hj, if_neg (not_not.mpr hj), zero_smul, smul_zero]
+      · rw [if_neg hj, if_pos hj, mul_smul]
+    have hxi := (Finset.mem_filter.mp hiMem).2
+    rcases lt_or_gt_of_ne hi with hNeg | hPos
+    · exact ⟨_, hSum (-1), fun j hj => if_pos hj, i, by rw [if_neg hxi]; linarith⟩
+    · exact ⟨_, hSum 1, fun j hj => if_pos hj, i, by rwa [if_neg hxi, one_mul]⟩
+  -- Move against `f` until the first weight reaches zero.
+  obtain ⟨k, hk, hMin⟩ := (Finset.univ.filter fun j => 0 < f j).exists_min_image
+    (fun j => x j / f j) ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩⟩
+  have hfk : 0 < f k := (Finset.mem_filter.mp hk).2
+  let y : ι → K := fun j => x j - x k / f k * f j
+  have hy : ∀ j, 0 ≤ y j := fun j => by
+    by_cases hj : 0 < f j
+    · have h := (le_div_iff₀ hj).mp (hMin j (Finset.mem_filter.mpr ⟨Finset.mem_univ j, hj⟩))
+      exact sub_nonneg.mpr h
+    · have h := mul_nonpos_of_nonneg_of_nonpos (div_nonneg (hx k) hfk.le) (not_lt.mp hj)
+      exact sub_nonneg.mpr (h.trans (hx j))
+  have hyk : y k = 0 := by
+    simp only [y, div_mul_cancel₀ _ hfk.ne', sub_self]
+  have hCard : (Finset.univ.filter fun j => y j ≠ 0).card < n := by
+    rw [← hn]
+    refine Finset.card_lt_card ⟨fun j hj => ?_, fun hSub => ?_⟩
+    · refine Finset.mem_filter.mpr ⟨Finset.mem_univ j, fun hj₀ => (Finset.mem_filter.mp hj).2 ?_⟩
+      simp only [y, hj₀, hfx j hj₀, mul_zero, sub_self]
+    · have hxk : x k ≠ 0 := fun h => hfk.ne' (hfx k h)
+      exact (Finset.mem_filter.mp (hSub (Finset.mem_filter.mpr ⟨Finset.mem_univ k, hxk⟩))).2 hyk
+  obtain ⟨z, hz, hzSum, hzInd⟩ := ih _ hCard hy rfl
+  refine ⟨z, hz, hzSum.trans ?_, hzInd⟩
+  simp only [y, sub_smul, mul_smul, Finset.sum_sub_distrib, ← Finset.smul_sum, hf, smul_zero,
+    sub_zero]
+
+/--
+Small integral solutions. Let `A x = b` be a system with integer
+data and `m` rows, and let every entry of `A` be `-1`, `0` or
+`1`. If it has a nonnegative rational solution, then for some
+positive `d ≤ m!` the system `A y = d b` has a solution in natural
+numbers with at most `m` nonzero entries.
+-/
+public theorem exists_nat_solution {m ι : Type*} [Fintype m] [Fintype ι] {A : Matrix m ι ℤ}
+    (hA : ∀ i j, |A i j| ≤ 1) {b : m → ℤ} {x : ι → ℚ} (hx : ∀ j, 0 ≤ x j)
+    (hAx : ∀ i, ∑ j, (A i j : ℚ) * x j = b i) :
+    ∃ (d : ℕ) (y : ι → ℕ), 0 < d ∧ d ≤ (Fintype.card m)! ∧
+      (∀ i, ∑ j, A i j * (y j : ℤ) = d * b i) ∧
+      (Finset.univ.filter fun j => y j ≠ 0).card ≤ Fintype.card m := by
+  classical
+  obtain ⟨z, hz, hzSum, hzInd⟩ := exists_basic_solution (fun j i => (A i j : ℚ)) hx
+  have hAz : ∀ i, ∑ j, (A i j : ℚ) * z j = b i := fun i => by
+    have h := congrFun hzSum i
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at h
+    rw [← hAx i, Finset.sum_congr rfl fun j _ => mul_comm (A i j : ℚ) (z j), h]
+    exact Finset.sum_congr rfl fun j _ => mul_comm _ _
+  -- Complete the columns in use to a basis by unit vectors.
+  let C : m → ι ⊕ m → ℤ := fun i => Sum.elim (A i) fun k => if i = k then 1 else 0
+  let u : ι ⊕ m → m → ℚ := fun p i => C i p
+  obtain ⟨s, -, hsub, hspan, hs⟩ := exists_linearIndepOn_extension
+    (LinearIndepOn.image_of_comp Sum.inl u hzInd) (Set.subset_univ _)
+  have hTop : ⊤ ≤ Submodule.span ℚ (Set.range fun p : s => u p) := by
+    rw [← (Pi.basisFun ℚ m).span_eq, Submodule.span_le]
+    rintro _ ⟨k, rfl⟩
+    have h := hspan ⟨Sum.inr k, Set.mem_univ _, rfl⟩
+    rw [Set.image_eq_range] at h
+    convert h using 1
+    ext i
+    simp only [Pi.basisFun_apply, Pi.single_apply, u, C, Sum.elim_inr,
+      apply_ite (Int.cast : ℤ → ℚ), Int.cast_one, Int.cast_zero]
+  have hCard : Fintype.card m = Fintype.card s := by
+    rw [← Module.finrank_eq_card_basis (Module.Basis.mk hs.linearIndependent hTop),
+      Module.finrank_fintype_fun_eq_card]
+  let e : m ≃ s := Fintype.equivOfCardEq hCard
+  let B : Matrix m m ℤ := fun i k => C i (e k)
+  have hDet : B.det ≠ 0 := fun h => by
+    have hUnit : IsUnit (B.map (Int.castRingHom ℚ)) :=
+      Matrix.linearIndependent_cols_iff_isUnit.mp (hs.linearIndependent.comp e e.injective)
+    have hDetUnit := (Matrix.isUnit_iff_isUnit_det _).mp hUnit
+    rw [← RingHom.mapMatrix_apply, ← RingHom.map_det, h, map_zero] at hDetUnit
+    exact not_isUnit_zero hDetUnit
+  -- The solution, as a vector indexed by the basis.
+  let t : m → ℚ := fun k => Sum.elim z 0 (e k : ι ⊕ m)
+  have hBt : B.map (Int.castRingHom ℚ) *ᵥ t = fun i => (b i : ℚ) := by
+    funext i
+    let F : ι ⊕ m → ℚ := fun p => (C i p : ℚ) * Sum.elim z 0 p
+    change ∑ k, F (e k) = _
+    rw [e.sum_comp fun p => F p, Finset.sum_set_coe,
+      Finset.sum_subset (Finset.subset_univ s.toFinset) fun p _ hp => ?_, Fintype.sum_sum_type]
+    · simp only [F, C, Sum.elim_inl, Sum.elim_inr, Pi.zero_apply, mul_zero,
+        Finset.sum_const_zero, add_zero]
+      exact hAz i
+    · rcases p with j | k
+      · have hj : z j = 0 := by
+          by_contra hj
+          exact hp (Set.mem_toFinset.mpr (hsub ⟨j, hj, rfl⟩))
+        simp only [F, Sum.elim_inl, hj, mul_zero]
+      · simp only [F, Sum.elim_inr, Pi.zero_apply, mul_zero]
+  -- Cramer's rule: the determinant clears all denominators.
+  have hCramer : ∀ k, (((B.adjugate *ᵥ b) k : ℤ) : ℚ) = B.det * t k := fun k => by
+    have h := congrArg (fun q => ((B.map (Int.castRingHom ℚ)).adjugate *ᵥ q) k) hBt
+    simp only [Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.smul_mulVec, Matrix.one_mulVec,
+      Pi.smul_apply, smul_eq_mul] at h
+    rw [← RingHom.mapMatrix_apply, ← RingHom.map_det, ← RingHom.map_adjugate] at h
+    refine Eq.trans ?_ h.symm
+    simp only [Matrix.mulVec, dotProduct, Int.cast_sum, Int.cast_mul, RingHom.mapMatrix_apply,
+      Matrix.map_apply, eq_intCast]
+  have hNat : ∀ j, ∃ n : ℕ, (n : ℚ) = B.det.natAbs * z j := fun j => by
+    by_cases hj : z j = 0
+    · exact ⟨0, by rw [hj, mul_zero, Nat.cast_zero]⟩
+    · let k := e.symm ⟨Sum.inl j, hsub ⟨j, hj, rfl⟩⟩
+      have hk : t k = z j := by
+        simp only [t, k, Equiv.apply_symm_apply, Sum.elim_inl]
+      refine ⟨((B.adjugate *ᵥ b) k).natAbs, ?_⟩
+      rw [Nat.cast_natAbs, Int.cast_abs, hCramer, hk, abs_mul, abs_of_nonneg (hz j),
+        Nat.cast_natAbs, Int.cast_abs]
+  choose y hy using hNat
+  refine ⟨B.det.natAbs, y, Int.natAbs_pos.mpr hDet, ?_, fun i => ?_, ?_⟩
+  · have hB : ∀ i k, AbsoluteValue.abs (B i k) ≤ 1 := fun i k => by
+      change |C i (e k)| ≤ 1
+      rcases (e k : ι ⊕ m) with j | l
+      · exact hA i j
+      · simp only [C, Sum.elim_inr]
+        split_ifs
+        · exact abs_one.le
+        · exact abs_zero.trans_le zero_le_one
+    have h := Matrix.det_le hB
+    rw [one_pow, nsmul_eq_mul, mul_one, AbsoluteValue.abs_apply, Int.abs_eq_natAbs] at h
+    exact_mod_cast h
+  · have h : (∑ j, (A i j : ℚ) * (y j : ℚ)) = B.det.natAbs * b i := by
+      rw [← hAz i, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun j _ => by rw [hy]; ring
+    refine Int.cast_injective (α := ℚ) ?_
+    simp only [Int.cast_sum, Int.cast_mul, Int.cast_natCast]
+    exact h
+  · rw [hCard, ← Set.toFinset_card, ← Finset.card_map Function.Embedding.inl]
+    refine Finset.card_le_card fun p hp => ?_
+    obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hp
+    refine Set.mem_toFinset.mpr (hsub ⟨j, fun hz₀ => (Finset.mem_filter.mp hj).2 ?_, rfl⟩)
+    have h := hy j
+    rw [hz₀, mul_zero] at h
+    exact_mod_cast h
+
+end Polymatroid

@@ -292,6 +292,16 @@ $$\left(1 + 3 \binom{n+1}{2}\right) \lvert \mathcal{D} \rvert$$
 
 steps (`IsIntegralShannonFlow.exists_short_proof`).
 
+It remains to bound the integer $N$ that turns a rational inequality into an integral one. Let
+$N_0$ be a common denominator of $\lambda$ and $w$. Then there is an integral form with
+
+$$N \le N_0 \cdot (2^n - 1)!$$
+
+whose witness has at most $2^n - 1$ nonzero weights and satisfies the bound above
+(`IsShannonFlowInequality.exists_small_integral`). In particular,
+$\log_2 N \le \log_2 N_0 + n 2^n$. The proof applies Cramer's rule to the balance equations, which
+have one equation for each nonempty subset of $V$ (`exists_nat_solution`).
+
 ### The Reset Lemma
 
 Take an integral Shannon-flow inequality with sources $\mathcal{D}$, targets $\mathcal{Z}$ and
@@ -321,6 +331,7 @@ goes down by at least one, and $\lvert \mathcal{S} \rvert$ does not grow
 - [IdentityForm.lean](IdentityForm.lean): integral inequalities as identities between bags.
 - [ProofSequenceExistence.lean](ProofSequenceExistence.lean): integral Shannon-flow inequalities
   are the ones with a proof sequence.
-- [WitnessSize.lean](WitnessSize.lean): the total weight of a witness.
+- [IntegralSolution.lean](IntegralSolution.lean): small integral solutions of linear systems.
+- [WitnessSize.lean](WitnessSize.lean): the size of a witness and the common denominator.
 - [Reset.lean](Reset.lean): the Reset Lemma.
 - [Shearer.lean](Shearer.lean): Shearer's lemma.
