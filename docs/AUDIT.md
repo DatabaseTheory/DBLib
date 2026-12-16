@@ -51,6 +51,7 @@ The polymatroid theory does not depend on databases. Degree constraints apply to
 and to finite relations, and define the polymatroid bound.
 
 - [ ] [Polymatroid/Basic.lean](../DBLib/Polymatroid/Basic.lean)
+- [ ] [Polymatroid/Examples.lean](../DBLib/Polymatroid/Examples.lean)
 - [ ] [QueryOptimization/CardinalityEstimation/DegreeConstraint.lean](../DBLib/QueryOptimization/CardinalityEstimation/DegreeConstraint.lean)
 - [ ] [QueryOptimization/CardinalityEstimation/PolymatroidBound.lean](../DBLib/QueryOptimization/CardinalityEstimation/PolymatroidBound.lean)
 - [ ] [QueryOptimization/CardinalityEstimation/RelationDegree.lean](../DBLib/QueryOptimization/CardinalityEstimation/RelationDegree.lean)

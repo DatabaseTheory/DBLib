@@ -5,6 +5,7 @@ Authors: Hung Q. Ngo
 -/
 module
 
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Finset.Lattice.Lemmas
 public import Mathlib.Data.Real.Basic
 import Mathlib.Tactic.Linarith
@@ -19,6 +20,9 @@ for any finite sets `X` and `Y`, which may overlap. They satisfy
 the chain rule and do not increase when `X` grows. These laws
 are the steps of Shannon-flow proof sequences.
 
+A conic combination is a linear combination with nonnegative
+coefficients. Polymatroids are closed under finite ones.
+
 The ground type `V` may be infinite, since a polymatroid is
 only evaluated on finite sets.
 
@@ -26,6 +30,7 @@ Key declarations:
 
 * `Polymatroid`
 * `Polymatroid.cond`
+* `Polymatroid.conic`
 -/
 
 ------------------------------------------------------------
@@ -123,5 +128,36 @@ public theorem cond_anti_mono (Y : Finset V) {X Z : Finset V} (hXZ : X ⊆ Z) :
 /-- Conditioning cannot increase a value: `h(Y | X) ≤ h(Y)`. -/
 public theorem cond_le (Y X : Finset V) : h.cond Y X ≤ h Y :=
   (h.cond_anti_mono Y (Finset.empty_subset X)).trans_eq (h.cond_empty Y)
+
+end Polymatroid
+
+------------------------------------------------------------
+-- Conic Combinations
+------------------------------------------------------------
+
+namespace Polymatroid
+
+variable {V ι : Type*} [DecidableEq V]
+
+/--
+A conic combination `∑ i ∈ s, c i * p i` of polymatroids, with
+nonnegative coefficients `c i`, is a polymatroid.
+-/
+@[expose] public def conic (s : Finset ι) (c : ι → ℝ) (hc : ∀ i ∈ s, 0 ≤ c i)
+    (p : ι → Polymatroid V) : Polymatroid V where
+  toFun X := ∑ i ∈ s, c i * p i X
+  map_empty := Finset.sum_eq_zero fun i _ => by rw [(p i).map_empty, mul_zero]
+  mono _ _ hXY := Finset.sum_le_sum fun i hi =>
+    mul_le_mul_of_nonneg_left ((p i).mono hXY) (hc i hi)
+  submodular X Y := by
+    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun i hi => ?_
+    rw [← mul_add, ← mul_add]
+    exact mul_le_mul_of_nonneg_left ((p i).submodular X Y) (hc i hi)
+
+/-- The value of a conic combination. -/
+public theorem conic_apply (s : Finset ι) (c : ι → ℝ) (hc : ∀ i ∈ s, 0 ≤ c i)
+    (p : ι → Polymatroid V) (X : Finset V) :
+    conic s c hc p X = ∑ i ∈ s, c i * p i X := by rfl
 
 end Polymatroid

@@ -5,6 +5,7 @@ Authors: Hung Q. Ngo
 -/
 module
 
+import DBLib.Polymatroid.Examples
 import DBLib.QueryOptimization.CardinalityEstimation.PolymatroidBound
 import DBLib.QueryOptimization.CardinalityEstimation.RelationDegree
 import Lean
@@ -60,6 +61,29 @@ example (hKey : h.Satisfies (.functional {x} {y})) : h ({x} ∪ {y}) = h {x} :=
 example (X Y : Finset V) : h.cond X Y ≤ h.cond X (X ∩ Y) :=
   h.cond_anti_mono X Finset.inter_subset_right
 
+/- A step function is zero on its set and one on any set that leaves it. -/
+example (W : Finset V) : Polymatroid.step W W = 0 := by
+  rw [Polymatroid.step_apply, if_pos subset_rfl]
+
+example (W : Finset V) (hx : x ∉ W) : Polymatroid.step W {x} = 1 := by
+  rw [Polymatroid.step_apply, if_neg (fun hSub => hx (Finset.singleton_subset_iff.mp hSub))]
+
+/- The step function of the whole ground set is zero. -/
+example [Fintype V] : Polymatroid.step (Finset.univ : Finset V) = 0 := by
+  ext X
+  rw [Polymatroid.step_apply, if_pos (Finset.subset_univ X), Polymatroid.zero_apply]
+
+/- The empty combination shows that the zero polymatroid is normal. -/
+example : (0 : Polymatroid V).IsNormal := by
+  refine ⟨∅, 0, fun W hW => absurd hW (Finset.notMem_empty W), ?_⟩
+  ext X
+  rw [Polymatroid.conic_apply, Finset.sum_empty, Polymatroid.zero_apply]
+
+/- Counting elements is modular, with every weight one. -/
+example (X : Finset V) : Polymatroid.modular 1 (fun _ => zero_le_one) X = X.card := by
+  rw [Polymatroid.modular_apply, Finset.card_eq_sum_ones, Nat.cast_sum]
+  exact Finset.sum_congr rfl fun _ _ => Nat.cast_one.symm
+
 end
 
 ------------------------------------------------------------
@@ -111,7 +135,10 @@ example {α : Type} [Attributes α] {A B : Finset α} {τ : A → Type} [∀ a :
 /- Selected results rely on standard axioms only. -/
 run_meta do
   let env ← Lean.getEnv
-  for n in [`Polymatroid.cond_anti_mono, `Polymatroid.le_logBound, `Polymatroid.logBound_le,
+  for n in [`Polymatroid.cond_anti_mono, `Polymatroid.step, `Polymatroid.conic,
+      `Polymatroid.isNormal_step, `Polymatroid.isModular_iff, `Polymatroid.IsModular.isNormal,
+      `Polymatroid.hitting_eq_step, `Polymatroid.dirac_eq_hitting,
+      `Polymatroid.le_logBound, `Polymatroid.logBound_le,
       `FinRelation.satisfies_cardinality, `FinRelation.Satisfies.of_restrict] do
     unless env.contains n do
       throwError "missing: {n}"

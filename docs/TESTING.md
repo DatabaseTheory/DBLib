@@ -39,7 +39,7 @@ commands. Names beginning with `Executable` refer to examples of computations in
 | `ExecutableRelCalcToRelAlgPadding`, `ExecutableRelCalcToRelAlgAtoms` | Range guards, repeated variables, relation atoms and equality. |
 | `ExecutableRelCalcToRelAlg`, `ExecutableRelCalcToRelAlgCorrectness`, `ExecutableRelCalcToRelAlgEvaluation` | Translated algebra syntax, domains under binders, checked queries and their denotations. |
 | `ModulesCodd` | Expressive equivalence at a fixed heading, visibility of declarations and selected axiom checks. |
-| `ModulesPolymatroidBound` | Polymatroid bounds under the size constraints of a triangle and a path with two targets, constraints inherited by relations and selected axiom checks. |
+| `ModulesPolymatroidBound` | Polymatroid bounds under the size constraints of a triangle and a path with two targets, constraints inherited by relations, step functions, normal and modular polymatroids and selected axiom checks. |
 
 ## Writing tests
 
