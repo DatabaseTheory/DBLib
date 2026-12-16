@@ -193,10 +193,10 @@ one with at most
 
 $$\lvert D \rvert + \sum_{X,Y} \mu_{X,Y} + 3 \sum_{X,Y} \sigma_{X,Y}$$
 
-steps (`IsIntegralShannonFlow.exists_proves`). The steps are found in rounds of one or two. After
-each round, the current bag and $T$ form an integral Shannon-flow inequality again, and the
-quantity above has gone down by at least the number of steps taken
-(`IsIntegralShannonFlow.exists_round`).
+steps (`IsIntegralShannonFlow.exists_proves`). The steps are found in rounds, and each
+round takes one or two steps. After each round, the current bag and $T$ form an integral
+Shannon-flow inequality again, and the quantity above has gone down by at least the number of
+steps taken (`IsIntegralShannonFlow.exists_round`).
 
 A round first sets aside the targets that are already in the bag. It then picks an unconditional
 source $h(W)$ with $W \ne \emptyset$. Some other term must cancel $h(W)$, and that term
