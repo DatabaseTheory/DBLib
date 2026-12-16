@@ -98,11 +98,24 @@ $r(\bot) = 0$ (`ofLattice`).
 (`isNormal_latticeRank`). For example, if each $f(i)$ is a finite set, then
 $h(X) = \lvert \bigcup_{i \in X} f(i) \rvert$ is normal.
 
+## Shannon inequalities
+
+Let $V$ be finite. A linear inequality $\sum_{X \subseteq V} a_X h(X) \ge 0$ is a
+*Shannon inequality* if it holds for every polymatroid $h$ on $V$ (`IsShannonInequality`).
+Monotonicity and submodularity are the basic ones, and every conic combination of Shannon
+inequalities is a Shannon inequality (`IsShannonInequality.conic`).
+
+Conversely, every Shannon inequality is a conic combination of monotonicity and submodularity
+inequalities (`isShannonInequality_iff_exists_witness`). The weights are called a *witness*.
+This follows from Farkas' lemma (`farkas`), which is proved here over any ordered field.
+
 ## Files
 
 - [Basic.lean](Basic.lean): the definition, conditional values and conic combinations.
 - [Examples.lean](Examples.lean): the examples, and normal and modular polymatroids.
 - [Lattice.lean](Lattice.lean): rank functions of semimodular and distributive lattices.
+- [ShannonInequality.lean](ShannonInequality.lean): Shannon inequalities.
+- [Farkas.lean](Farkas.lean): Farkas' lemma and witnesses of Shannon inequalities.
 
 Degree constraints and the polymatroid bound are in
 [QueryOptimization/CardinalityEstimation](../QueryOptimization/CardinalityEstimation).
