@@ -40,8 +40,9 @@ commands. Names beginning with `Executable` refer to examples of computations in
 | `ExecutableRelCalcToRelAlg`, `ExecutableRelCalcToRelAlgCorrectness`, `ExecutableRelCalcToRelAlgEvaluation` | Translated algebra syntax, domains under binders, checked queries and their denotations. |
 | `ModulesCodd` | Expressive equivalence at a fixed heading, visibility of declarations and selected axiom checks. |
 | `ModulesPolymatroid` | Conditioning, step and modular functions, the two-element case of normality, lattice ranks and selected axiom checks. |
-| `ModulesShannonInequality` | The triangle inequality, a linear inequality that is not a Shannon inequality, Farkas' lemma over the rationals, witnesses and selected axiom checks. |
+| `ModulesShannonInequality` | The triangle inequality, a linear inequality that is not a Shannon inequality, Farkas' lemma over the rationals, witnesses with real and rational weights and selected axiom checks. |
 | `ModulesShannonFlow` | A flow balanced by hand, the triangle inequality from Shearer's lemma, weights that are not an edge cover and selected axiom checks. |
+| `ModulesIntegralFlow` | An integral inequality obtained by doubling a fractional witness and selected axiom checks. |
 
 ## Writing tests
 
@@ -76,9 +77,10 @@ are exempt. A check of a function's axioms says nothing about the correctness of
 [ModulesCodd](../Tests/ModulesCodd.lean) checks this bound for Codd's theorem, both translation
 correctness theorems and both existence theorems.
 [ModulesPolymatroid](../Tests/ModulesPolymatroid.lean),
-[ModulesShannonInequality](../Tests/ModulesShannonInequality.lean) and
-[ModulesShannonFlow](../Tests/ModulesShannonFlow.lean) check it for selected results on
-polymatroids. A passing build establishes this check only for the results listed in those four
+[ModulesShannonInequality](../Tests/ModulesShannonInequality.lean),
+[ModulesShannonFlow](../Tests/ModulesShannonFlow.lean) and
+[ModulesIntegralFlow](../Tests/ModulesIntegralFlow.lean) check it for selected results on
+polymatroids. A passing build establishes this check only for the results listed in those five
 files.
 
 ## Workflows

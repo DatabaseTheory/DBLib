@@ -55,4 +55,6 @@ The polymatroid theory does not depend on databases.
 - [ ] [Polymatroid/ShannonInequality.lean](../DBLib/Polymatroid/ShannonInequality.lean)
 - [ ] [Polymatroid/Farkas.lean](../DBLib/Polymatroid/Farkas.lean)
 - [ ] [Polymatroid/ShannonFlow.lean](../DBLib/Polymatroid/ShannonFlow.lean)
+- [ ] [Polymatroid/RationalWitness.lean](../DBLib/Polymatroid/RationalWitness.lean)
+- [ ] [Polymatroid/IntegralFlow.lean](../DBLib/Polymatroid/IntegralFlow.lean)
 - [ ] [Polymatroid/Shearer.lean](../DBLib/Polymatroid/Shearer.lean)

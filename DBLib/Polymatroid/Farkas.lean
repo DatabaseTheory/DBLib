@@ -26,6 +26,7 @@ topology.
 Key declarations:
 
 * `Polymatroid.farkas`
+* `Polymatroid.exists_witness`
 * `Polymatroid.isShannonInequality_iff_exists_witness`
 -/
 
@@ -113,6 +114,46 @@ section
 variable {V : Type*} [DecidableEq V] [Fintype V]
 
 /--
+Witnesses over an ordered field `K`. Suppose that the inequality
+`∑ X, a X * g X ≥ 0` holds for every monotone and submodular
+function `g` with values in `K` and `g ∅ = 0`. Then it is a
+conic combination of monotonicity and submodularity
+inequalities, with weights in `K`.
+-/
+public theorem exists_witness {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+    {a : Finset V → K}
+    (ha : ∀ g : Finset V → K, g ∅ = 0 → (∀ X Y, X ⊆ Y → g X ≤ g Y) →
+      (∀ X Y, g (X ∪ Y) + g (X ∩ Y) ≤ g X + g Y) → 0 ≤ ∑ X, a X * g X) :
+    ∃ μ σ : Finset V → Finset V → K, (∀ X Y, 0 ≤ μ X Y) ∧ (∀ X Y, 0 ≤ σ X Y) ∧
+      ∀ h : Finset V → K,
+        ∑ X, a X * (h X - h ∅) =
+          ∑ X, ∑ Y, μ X Y * (h (X ∪ Y) - h X) +
+          ∑ X, ∑ Y, σ X Y * (h X + h Y - h (X ∪ Y) - h (X ∩ Y)) := by
+  -- The index of an inequality is a pair of sets, tagged by its kind.
+  let e : Finset V → (Finset V → K) →ₗ[K] K := fun X => LinearMap.proj X
+  let f : (Finset V × Finset V) ⊕ (Finset V × Finset V) → (Finset V → K) →ₗ[K] K :=
+    Sum.elim (fun p => e (p.1 ∪ p.2) - e p.1)
+      (fun p => e p.1 + e p.2 - e (p.1 ∪ p.2) - e (p.1 ∩ p.2))
+  obtain ⟨w, hw, hc⟩ := farkas Finset.univ f (∑ X, a X • (e X - e ∅)) (by
+    intro g hg
+    simp only [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul]
+    -- Subtracting the constant `g ∅` keeps the basic inequalities.
+    refine ha (fun X => g X - g ∅) (sub_self _) (fun X Y hXY => ?_) (fun X Y => ?_)
+    · have h := hg (Sum.inl (X, Y)) (Finset.mem_univ _)
+      change 0 ≤ g (X ∪ Y) - g X at h
+      rw [Finset.union_eq_right.mpr hXY] at h
+      linarith
+    · have h := hg (Sum.inr (X, Y)) (Finset.mem_univ _)
+      change 0 ≤ g X + g Y - g (X ∪ Y) - g (X ∩ Y) at h
+      linarith)
+  refine ⟨fun X Y => w (Sum.inl (X, Y)), fun X Y => w (Sum.inr (X, Y)),
+    fun _ _ => hw _ (Finset.mem_univ _), fun _ _ => hw _ (Finset.mem_univ _), fun h => ?_⟩
+  have hh := hc h
+  simp only [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul, Fintype.sum_sum_type,
+    Fintype.sum_prod_type] at hh
+  exact hh
+
+/--
 An inequality is a Shannon inequality exactly when it has a
 witness: nonnegative weights `μ` on the monotonicity
 inequalities and `σ` on the submodularity inequalities whose
@@ -128,35 +169,8 @@ public theorem isShannonInequality_iff_exists_witness {a : Finset V → ℝ} :
           ∑ X, ∑ Y, σ X Y * (h X + h Y - h (X ∪ Y) - h (X ∩ Y)) := by
   constructor
   · intro ha
-    -- The index of an inequality is a pair of sets, tagged by its kind.
-    let e : Finset V → (Finset V → ℝ) →ₗ[ℝ] ℝ := fun X => LinearMap.proj X
-    let f : (Finset V × Finset V) ⊕ (Finset V × Finset V) → (Finset V → ℝ) →ₗ[ℝ] ℝ :=
-      Sum.elim (fun p => e (p.1 ∪ p.2) - e p.1)
-        (fun p => e p.1 + e p.2 - e (p.1 ∪ p.2) - e (p.1 ∩ p.2))
-    obtain ⟨w, hw, hc⟩ := farkas Finset.univ f (∑ X, a X • (e X - e ∅)) (by
-      intro g hg
-      -- A set function satisfying the basic inequalities is a polymatroid up to a constant.
-      let p : Polymatroid V :=
-        { toFun := fun X => g X - g ∅
-          map_empty := sub_self _
-          mono := fun X Y hXY => by
-            have := hg (Sum.inl (X, Y)) (Finset.mem_univ _)
-            change 0 ≤ g (X ∪ Y) - g X at this
-            rw [Finset.union_eq_right.mpr hXY] at this
-            linarith
-          submodular := fun X Y => by
-            have := hg (Sum.inr (X, Y)) (Finset.mem_univ _)
-            change 0 ≤ g X + g Y - g (X ∪ Y) - g (X ∩ Y) at this
-            linarith }
-      have := ha p
-      simp only [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul]
-      exact this)
-    refine ⟨fun X Y => w (Sum.inl (X, Y)), fun X Y => w (Sum.inr (X, Y)),
-      fun _ _ => hw _ (Finset.mem_univ _), fun _ _ => hw _ (Finset.mem_univ _), fun h => ?_⟩
-    have := hc h
-    simp only [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul, Fintype.sum_sum_type,
-      Fintype.sum_prod_type] at this
-    exact this
+    exact exists_witness fun g hEmpty hMono hSub => ha
+      { toFun := g, map_empty := hEmpty, mono := fun X Y => hMono X Y, submodular := hSub }
   · rintro ⟨μ, σ, hμ, hσ, hid⟩ h
     have := hid h
     simp only [h.map_empty, sub_zero] at this

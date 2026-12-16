@@ -9,6 +9,7 @@ public import DBLib.Polymatroid.ShannonInequality
 import DBLib.Polymatroid.Farkas
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 Shannon-flow inequalities on a finite ground set `V`. They are
@@ -127,6 +128,14 @@ public theorem ShannonFlow.sum_excess (w μ σ : Finset V → Finset V → ℝ) 
   simp only [mul_one, sub_self, add_sub_cancel_right, mul_zero, Finset.sum_const_zero] at h
   exact h
 
+/-- Scaling all weights by `c` scales the excess by `c`. -/
+public theorem ShannonFlow.excess_mul (c : ℝ) (w μ σ : Finset V → Finset V → ℝ)
+    (Z : Finset V) :
+    excess (fun X Y => c * w X Y) (fun X Y => c * μ X Y) (fun X Y => c * σ X Y) Z =
+      c * excess w μ σ Z := by
+  simp only [excess, ← Finset.mul_sum]
+  ring
+
 /- The terms of a Shannon-flow inequality collected by set. -/
 private theorem sum_coeff_mul (lam : Finset V → ℝ) (w : Finset V → Finset V → ℝ)
     (g : Finset V → ℝ) :
@@ -187,8 +196,12 @@ public theorem ShannonFlow.excess_eq_iff {lam : Finset V → ℝ} {w μ σ : Fin
       Finset.mem_univ, if_true] at h
     exact h.symm
 
-/- Enough excess at every nonempty set proves the inequality. -/
-private theorem sum_le_of_le_excess {lam : Finset V → ℝ} {w μ σ : Finset V → Finset V → ℝ}
+/--
+Enough excess at every nonempty set proves the inequality. The
+weights `lam` and `w` are arbitrary here.
+-/
+public theorem ShannonFlow.sum_le_of_le_excess {lam : Finset V → ℝ}
+    {w μ σ : Finset V → Finset V → ℝ}
     (hμ : ∀ X Y, 0 ≤ μ X Y) (hσ : ∀ X Y, 0 ≤ σ X Y)
     (hbal : ∀ Z, Z ≠ ∅ → lam Z ≤ excess w μ σ Z) (h : Polymatroid V) :
     ∑ B, lam B * h B ≤ ∑ X, ∑ Y, w X Y * h.cond Y X := by

@@ -108,7 +108,9 @@ inequalities is a Shannon inequality (`IsShannonInequality.conic`).
 
 Conversely, every Shannon inequality is a conic combination of monotonicity and submodularity
 inequalities (`isShannonInequality_iff_exists_witness`). The weights are called a *witness*.
-This follows from Farkas' lemma (`farkas`), which is proved here over any ordered field.
+This follows from Farkas' lemma (`farkas`), which is proved here over any ordered field. If the
+coefficients $a_X$ are rational, then the weights can be chosen rational
+(`isShannonInequality_iff_exists_rat_witness`).
 
 ### Shannon-flow inequalities
 
@@ -139,6 +141,22 @@ becomes $\mathrm{excess}(V) \ge 1$ and $\mathrm{excess}(Z) \ge 0$ for every othe
 (`isShannonFlowInequality_single_iff_le_excess`). The empty set is left out because the excesses
 of all sets add up to zero (`ShannonFlow.sum_excess`).
 
+If $\lambda$ and $w$ are rational, then $\mu$ and $\sigma$ can be chosen rational
+(`isShannonFlowInequality_iff_exists_rat_excess_eq`).
+
+### Integral Shannon-flow inequalities
+
+In the integral form, all weights $\lambda, w, \mu, \sigma$ are natural numbers with
+$\mathrm{excess}(Z) = \lambda_Z$ for every nonempty $Z$, and there is at least one target
+(`IsIntegralShannonFlow`). The weight of a term says how often it occurs, and the witness
+$(\mu, \sigma)$ is part of the data.
+
+Let $\lambda$ and $w$ be rational with $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow
+inequality if and only if, for some integer $N \ge 1$, the weights $N\lambda$ and $Nw$ have an
+integral form (`isShannonFlowInequality_iff_exists_integral`). Here $N$ is a common denominator
+of $\lambda$, $w$ and a rational witness $(\mu, \sigma)$ together. It equals the number of
+targets, $\sum_B N\lambda_B$ (`sum_targets_eq`).
+
 ### Shearer's lemma
 
 Shearer's lemma is a special case of the excess characterization above: $V$ is the only target,
@@ -161,4 +179,6 @@ $k \cdot h(V) \le \sum_i h(F_i)$ (`shearer_of_le_card`).
 - [ShannonInequality.lean](ShannonInequality.lean): Shannon inequalities.
 - [Farkas.lean](Farkas.lean): Farkas' lemma and witnesses of Shannon inequalities.
 - [ShannonFlow.lean](ShannonFlow.lean): Shannon-flow inequalities and flow balance.
+- [RationalWitness.lean](RationalWitness.lean): rational weights for rational inequalities.
+- [IntegralFlow.lean](IntegralFlow.lean): integral Shannon-flow inequalities.
 - [Shearer.lean](Shearer.lean): Shearer's lemma.
