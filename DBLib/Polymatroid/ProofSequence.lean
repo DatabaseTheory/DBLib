@@ -6,7 +6,6 @@ Authors: Hung Q. Ngo
 module
 
 public import DBLib.Polymatroid.Basic
-public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Multiset
 import Mathlib.Tactic.Linarith
 

@@ -6,13 +6,16 @@ Authors: Hung Q. Ngo
 module
 
 import DBLib.Polymatroid.ProofSequence
+import DBLib.Polymatroid.ProofSequenceExistence
 import Lean
 import Mathlib.Tactic.Linarith
 
 /-!
 Ordinary-import clients of proof sequences. Five steps prove
 `h(012) + h(123) ≤ h(01) + h(12) + h(23)`, and a step whose terms
-are not in the bag is rejected.
+are not in the bag is rejected. Proof sequences and integral
+witnesses are converted into each other, except when the empty
+set is a target.
 -/
 
 /- Regression modules intentionally export nothing. -/
@@ -46,11 +49,42 @@ example : ¬ IsProofSequence (V := Fin 4) [.composition {1} {2, 3}]
   simp only [IsProofSequence]
   decide +kernel
 
+/- The steps determine an integral witness, and the witness gives steps again. -/
+example : ∃ μ σ, IsIntegralShannonFlow
+    (fun B => ({{0, 1, 2}, {1, 2, 3}} : Multiset (Finset (Fin 4))).count B)
+    (fun X Y => sources.count ⟨X, Y⟩) μ σ ∧
+    ∃ steps', Proves steps' sources {{0, 1, 2}, {1, 2, 3}} ∧
+      steps'.length ≤ 3 + ∑ X, ∑ Y, μ X Y + 3 * ∑ X, ∑ Y, σ X Y := by
+  obtain ⟨μ, σ, hInt⟩ := proves_path.exists_isIntegralShannonFlow (by decide)
+  exact ⟨μ, σ, hInt, hInt.exists_proves (by decide)⟩
+
+/- Without sources no step can run, so `h(∅)` has no proof sequence. -/
+example (steps' : List (ProofStep (Fin 1))) : ¬ Proves steps' 0 {∅} := by
+  rintro ⟨D', hSeq, hT⟩
+  cases steps' with
+  | nil =>
+    obtain rfl : 0 = D' := hSeq
+    exact absurd hT (by decide)
+  | cons s rest =>
+    have hMem := Multiset.card_le_card hSeq.1
+    cases s <;> exact absurd hMem (Nat.not_succ_le_zero _)
+
+/- The flow balance equations do not notice the empty target. -/
+example : IsIntegralShannonFlow (fun B => ({∅} : Multiset (Finset (Fin 1))).count B)
+    (fun X Y => (0 : Multiset (CondTerm (Fin 1))).count ⟨X, Y⟩) (fun _ _ => 0) (fun _ _ => 0) := by
+  refine ⟨by decide, fun Z hZ => ?_⟩
+  rw [Multiset.count_singleton, if_neg hZ]
+  simp only [ShannonFlow.excess, Multiset.count_zero, Nat.cast_zero, Finset.sum_const_zero,
+    sub_zero, add_zero]
+
 /- Selected results rely on standard axioms only. -/
 run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.ProofStep.sum_produces_le, `Polymatroid.IsProofSequence.sum_le,
-      `Polymatroid.Proves.sum_le, ``proves_path] do
+      `Polymatroid.Proves.sum_le, ``proves_path, `Polymatroid.IsIntegralShannonFlow.exists_proves,
+      `Polymatroid.Proves.exists_isIntegralShannonFlow,
+      `Polymatroid.exists_isIntegralShannonFlow_iff_exists_proves,
+      `Polymatroid.isShannonFlowInequality_iff_exists_proves] do
     unless env.contains n do
       throwError "missing: {n}"
     for a in (← Lean.collectAxioms n) do

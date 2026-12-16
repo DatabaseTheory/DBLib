@@ -172,6 +172,18 @@ steps (`ProofStep`). No step increases the total value.
 It proves an inequality when it turns the bag of sources into a bag that contains every target
 (`Proves`). The inequality then holds for every polymatroid (`Proves.sum_le`).
 
+Let $D$ be a bag of sources and $T$ a nonempty bag of nonempty targets. A proof sequence from $D$
+to $T$ exists if and only if $D$ and $T$ form an integral Shannon-flow inequality for some witness
+$(\mu, \sigma)$ (`exists_isIntegralShannonFlow_iff_exists_proves`). Given the witness, there is
+one with at most
+
+$$\lvert D \rvert + \sum_{X,Y} \mu_{X,Y} + 3 \sum_{X,Y} \sigma_{X,Y}$$
+
+steps (`IsIntegralShannonFlow.exists_proves`). It follows that rational weights $\lambda$ and $w$
+with $\lVert \lambda \rVert_1 = 1$ and $\lambda_\emptyset = 0$ give a Shannon-flow inequality if
+and only if some positive integer multiple of it has a proof sequence
+(`isShannonFlowInequality_iff_exists_proves`).
+
 ### Shearer's lemma
 
 Shearer's lemma is a special case of the excess characterization above: $V$ is the only target,
@@ -197,4 +209,6 @@ $k \cdot h(V) \le \sum_i h(F_i)$ (`shearer_of_le_card`).
 - [RationalWitness.lean](RationalWitness.lean): rational weights for rational inequalities.
 - [IntegralFlow.lean](IntegralFlow.lean): integral Shannon-flow inequalities.
 - [ProofSequence.lean](ProofSequence.lean): proof steps and proof sequences.
+- [ProofSequenceExistence.lean](ProofSequenceExistence.lean): integral Shannon-flow inequalities
+  are the ones with a proof sequence.
 - [Shearer.lean](Shearer.lean): Shearer's lemma.
