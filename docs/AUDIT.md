@@ -1,7 +1,8 @@
 # Audit Order
 
 Bottom-up reading order for a manual full-file audit of the current `DBLib/` modules,
-following the import graph. All entries record owner approval of the current DBLib snapshot.
+following the import graph. Checked entries record owner approval; unchecked
+entries await review.
 Revisit affected entries when their interfaces or implementations change.
 
 ## Core
@@ -43,3 +44,13 @@ Codd's theorem combines their existence results at a fixed heading.
 - [x] [RelAlg/ToRelCalc.lean](../DBLib/RelAlg/ToRelCalc.lean)
 - [x] [RelCalc/ToRelAlg.lean](../DBLib/RelCalc/ToRelAlg.lean)
 - [x] [Equiv/Codd.lean](../DBLib/Equiv/Codd.lean)
+
+## Polymatroids and Cardinality Estimation
+
+The polymatroid theory does not depend on databases. Degree constraints apply to polymatroids
+and to finite relations, and define the polymatroid bound.
+
+- [ ] [Polymatroid/Basic.lean](../DBLib/Polymatroid/Basic.lean)
+- [ ] [QueryOptimization/CardinalityEstimation/DegreeConstraint.lean](../DBLib/QueryOptimization/CardinalityEstimation/DegreeConstraint.lean)
+- [ ] [QueryOptimization/CardinalityEstimation/PolymatroidBound.lean](../DBLib/QueryOptimization/CardinalityEstimation/PolymatroidBound.lean)
+- [ ] [QueryOptimization/CardinalityEstimation/RelationDegree.lean](../DBLib/QueryOptimization/CardinalityEstimation/RelationDegree.lean)

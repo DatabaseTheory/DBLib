@@ -39,6 +39,7 @@ commands. Names beginning with `Executable` refer to examples of computations in
 | `ExecutableRelCalcToRelAlgPadding`, `ExecutableRelCalcToRelAlgAtoms` | Range guards, repeated variables, relation atoms and equality. |
 | `ExecutableRelCalcToRelAlg`, `ExecutableRelCalcToRelAlgCorrectness`, `ExecutableRelCalcToRelAlgEvaluation` | Translated algebra syntax, domains under binders, checked queries and their denotations. |
 | `ModulesCodd` | Expressive equivalence at a fixed heading, visibility of declarations and selected axiom checks. |
+| `ModulesPolymatroidBound` | Polymatroid bounds under the size constraints of a triangle and a path with two targets, constraints inherited by relations and selected axiom checks. |
 
 ## Writing tests
 
@@ -71,8 +72,10 @@ are exempt. A check of a function's axioms says nothing about the correctness of
 `unsafe` implementation substituted at runtime.
 
 [ModulesCodd](../Tests/ModulesCodd.lean) checks this bound for Codd's theorem, both translation
-correctness theorems and both existence theorems. A passing build establishes this check only
-for those five results.
+correctness theorems and both existence theorems.
+[ModulesPolymatroidBound](../Tests/ModulesPolymatroidBound.lean) checks it for
+selected results on polymatroid bounds and degree constraints. A passing build establishes
+this check only for the results listed in those two files.
 
 ## Workflows
 
