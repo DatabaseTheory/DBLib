@@ -43,6 +43,7 @@ commands. Names beginning with `Executable` refer to examples of computations in
 | `ModulesShannonInequality` | The triangle inequality, a linear inequality that is not a Shannon inequality, Farkas' lemma over the rationals, witnesses with real and rational weights and selected axiom checks. |
 | `ModulesShannonFlow` | A flow balanced by hand, the triangle inequality from Shearer's lemma, weights that are not an edge cover and selected axiom checks. |
 | `ModulesIntegralFlow` | An integral inequality obtained by doubling a fractional witness and selected axiom checks. |
+| `ModulesProofSequence` | A proof sequence run by the kernel, a rejected step and selected axiom checks. |
 
 ## Writing tests
 
@@ -78,9 +79,10 @@ are exempt. A check of a function's axioms says nothing about the correctness of
 correctness theorems and both existence theorems.
 [ModulesPolymatroid](../Tests/ModulesPolymatroid.lean),
 [ModulesShannonInequality](../Tests/ModulesShannonInequality.lean),
-[ModulesShannonFlow](../Tests/ModulesShannonFlow.lean) and
-[ModulesIntegralFlow](../Tests/ModulesIntegralFlow.lean) check it for selected results on
-polymatroids. A passing build establishes this check only for the results listed in those five
+[ModulesShannonFlow](../Tests/ModulesShannonFlow.lean),
+[ModulesIntegralFlow](../Tests/ModulesIntegralFlow.lean) and
+[ModulesProofSequence](../Tests/ModulesProofSequence.lean) check it for selected results on
+polymatroids. A passing build establishes this check only for the results listed in those six
 files.
 
 ## Workflows

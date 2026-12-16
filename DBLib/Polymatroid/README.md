@@ -157,6 +157,21 @@ integral form (`isShannonFlowInequality_iff_exists_integral`). Here $N$ is a com
 of $\lambda$, $w$ and a rational witness $(\mu, \sigma)$ together. It equals the number of
 targets, $\sum_B N\lambda_B$ (`sum_targets_eq`).
 
+### Proof sequences
+
+A *proof sequence* (`IsProofSequence`) rewrites a bag of terms $h(Y \mid X)$ by the following
+steps (`ProofStep`). No step increases the total value.
+
+| Step | Replaces | By |
+| --- | --- | --- |
+| decomposition | $h(X \cup Y)$ | $h(X) + h(Y \mid X)$ |
+| composition | $h(X) + h(Y \mid X)$ | $h(X \cup Y)$ |
+| monotonicity | $h(X \cup Y)$ | $h(X)$ |
+| submodularity | $h(Y \mid X)$ | $h(Y \mid X \cup Z)$ |
+
+It proves an inequality when it turns the bag of sources into a bag that contains every target
+(`Proves`). The inequality then holds for every polymatroid (`Proves.sum_le`).
+
 ### Shearer's lemma
 
 Shearer's lemma is a special case of the excess characterization above: $V$ is the only target,
@@ -181,4 +196,5 @@ $k \cdot h(V) \le \sum_i h(F_i)$ (`shearer_of_le_card`).
 - [ShannonFlow.lean](ShannonFlow.lean): Shannon-flow inequalities and flow balance.
 - [RationalWitness.lean](RationalWitness.lean): rational weights for rational inequalities.
 - [IntegralFlow.lean](IntegralFlow.lean): integral Shannon-flow inequalities.
+- [ProofSequence.lean](ProofSequence.lean): proof steps and proof sequences.
 - [Shearer.lean](Shearer.lean): Shearer's lemma.
