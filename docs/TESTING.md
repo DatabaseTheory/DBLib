@@ -40,6 +40,7 @@ commands. Names beginning with `Executable` refer to examples of computations in
 | `ExecutableRelCalcToRelAlg`, `ExecutableRelCalcToRelAlgCorrectness`, `ExecutableRelCalcToRelAlgEvaluation` | Translated algebra syntax, domains under binders, checked queries and their denotations. |
 | `ModulesCodd` | Expressive equivalence at a fixed heading, visibility of declarations and selected axiom checks. |
 | `ModulesPolymatroid` | Conditioning, step and modular functions, the two-element case of normality, lattice ranks and selected axiom checks. |
+| `ModulesPolymatroidBound` | Polymatroid bounds under the size constraints of a triangle and a path with two targets, constraints inherited by relations, functional dependencies and selected axiom checks. |
 | `ModulesShannonInequality` | The triangle inequality, a linear inequality that is not a Shannon inequality, Farkas' lemma over the rationals, witnesses and selected axiom checks. |
 
 ## Writing tests
@@ -74,10 +75,11 @@ are exempt. A check of a function's axioms says nothing about the correctness of
 
 [ModulesCodd](../Tests/ModulesCodd.lean) checks this bound for Codd's theorem, both translation
 correctness theorems and both existence theorems.
-[ModulesPolymatroid](../Tests/ModulesPolymatroid.lean) and
+[ModulesPolymatroid](../Tests/ModulesPolymatroid.lean),
+[ModulesPolymatroidBound](../Tests/ModulesPolymatroidBound.lean) and
 [ModulesShannonInequality](../Tests/ModulesShannonInequality.lean) check it for selected results
-on polymatroids. A passing build establishes this check only for the results listed in those
-three files.
+on polymatroids and degree constraints. A passing build establishes this check only for the
+results listed in those four files.
 
 ## Workflows
 

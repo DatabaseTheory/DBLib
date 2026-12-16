@@ -1,0 +1,116 @@
+/-
+Copyright (c) 2026 Hung Q. Ngo. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Hung Q. Ngo
+-/
+module
+
+import DBLib.QueryOptimization.CardinalityEstimation.PolymatroidBound
+import DBLib.QueryOptimization.CardinalityEstimation.RelationDegree
+import Lean
+import Mathlib.Tactic.Linarith
+
+/-!
+Ordinary-import clients of the polymatroid bound.
+When each edge of the triangle has size at most `N`, its
+bound is at most `N^(3/2)`. So is the bound of the two targets
+`{x, y, z}` and `{y, z, w}` on the path `x, y, z, w`, where
+each polymatroid needs only one small target. Relations supply
+size constraints to any relation that restricts into them.
+-/
+
+/- Regression modules intentionally export nothing. -/
+set_option linter.privateModule false
+
+------------------------------------------------------------
+-- Polymatroid Arguments
+------------------------------------------------------------
+
+section
+
+variable {V : Type} [DecidableEq V] (h : Polymatroid V) {x y z w : V} {L : ℝ}
+
+/- Two submodularity steps bound the triangle. -/
+private theorem triangle_le (hxy : h {x, y} ≤ L) (hyz : h {y, z} ≤ L) (hxz : h {x, z} ≤ L) :
+    h {x, y, z} ≤ 3 / 2 * L := by
+  have h₁ := h.submodular {x, y} {y, z}
+  have h₂ := h.submodular {y} {x, z}
+  have hy : h {y} ≤ h ({x, y} ∩ {y, z}) := h.mono (by grind)
+  rw [show ({x, y} ∪ {y, z} : Finset V) = {x, y, z} by grind] at h₁
+  rw [show ({y} ∪ {x, z} : Finset V) = {x, y, z} by grind] at h₂
+  linarith [h.nonneg ({y} ∩ {x, z})]
+
+/- The smaller of two targets obeys the same bound on a path. -/
+private theorem path_le (hxy : h {x, y} ≤ L) (hyz : h {y, z} ≤ L) (hzw : h {z, w} ≤ L) :
+    h {x, y, z} ≤ 3 / 2 * L ∨ h {y, z, w} ≤ 3 / 2 * L := by
+  have h₁ := h.submodular {x, y} {y, z}
+  have h₂ := h.subadditive {y} {z, w}
+  have hy : h {y} ≤ h ({x, y} ∩ {y, z}) := h.mono (by grind)
+  rw [show ({x, y} ∪ {y, z} : Finset V) = {x, y, z} by grind] at h₁
+  rw [show ({y} ∪ {z, w} : Finset V) = {y, z, w} by grind] at h₂
+  by_contra hNone
+  rw [not_or, not_le, not_le] at hNone
+  linarith [hNone.1, hNone.2]
+
+/- A functional dependency from a key bounds the whole set. -/
+example (hKey : h.Satisfies (.functional {x} {y})) : h ({x} ∪ {y}) = h {x} :=
+  (h.satisfies_functional_iff {x} {y}).mp hKey
+
+end
+
+------------------------------------------------------------
+-- Bounds Under Size Constraints
+------------------------------------------------------------
+
+/- A size constraint on the edge between `m` and `n`. -/
+private abbrev sizeOf (N m n : ℕ) : DegreeConstraint ℕ := .cardinality {m, n} N
+
+/- The triangle's bound is at most `N^(3/2)` on a log scale. -/
+example (N : ℕ) :
+    Polymatroid.logBound {{0, 1, 2}} {sizeOf N 0 1, sizeOf N 1 2, sizeOf N 0 2} ≤
+      ((3 / 2 * Real.log N : ℝ) : EReal) := by
+  refine Polymatroid.logBound_le fun h hC => ?_
+  refine ⟨_, Finset.mem_singleton_self _, triangle_le h ?_ ?_ ?_⟩ <;>
+    refine (h.satisfies_cardinality_iff _ _).mp (hC _ ?_)
+  · exact .inl rfl
+  · exact .inr (.inl rfl)
+  · exact .inr (.inr rfl)
+
+/- One of the two targets suffices in each polymatroid. -/
+example (N : ℕ) :
+    Polymatroid.logBound {{0, 1, 2}, {1, 2, 3}} {sizeOf N 0 1, sizeOf N 1 2, sizeOf N 2 3} ≤
+      ((3 / 2 * Real.log N : ℝ) : EReal) := by
+  refine Polymatroid.logBound_le fun h hC => ?_
+  have h01 := (h.satisfies_cardinality_iff _ _).mp (hC (sizeOf N 0 1) (.inl rfl))
+  have h12 := (h.satisfies_cardinality_iff _ _).mp (hC (sizeOf N 1 2) (.inr (.inl rfl)))
+  have h23 := (h.satisfies_cardinality_iff _ _).mp (hC (sizeOf N 2 3) (.inr (.inr rfl)))
+  rcases path_le h h01 h12 h23 with hLe | hLe
+  · exact ⟨_, Finset.mem_insert_self _ _, hLe⟩
+  · exact ⟨_, Finset.mem_insert_of_mem (Finset.mem_singleton_self _), hLe⟩
+
+------------------------------------------------------------
+-- Constraints on Relations
+------------------------------------------------------------
+
+/- The size of `S` constrains every relation that restricts into it. -/
+example {α : Type} [Attributes α] {A B : Finset α} {τ : A → Type} [∀ a : A, Domain (τ a)]
+    (hBA : B ⊆ A) {R : FinRelation A τ}
+    {S : FinRelation B (fun b => τ ⟨b.val, hBA b.property⟩)}
+    (hRS : ∀ t ∈ R, t.restrict hBA ∈ S) {N : ℕ} (hN : S.card ≤ N) :
+    R.Satisfies (.cardinality B N) :=
+  (FinRelation.satisfies_cardinality hN B).of_restrict hBA subset_rfl hRS
+
+------------------------------------------------------------
+-- Axioms
+------------------------------------------------------------
+
+/- Selected results rely on standard axioms only. -/
+run_meta do
+  let env ← Lean.getEnv
+  for n in [`Polymatroid.le_logBound, `Polymatroid.logBound_le,
+      `FinRelation.satisfies_cardinality, `FinRelation.Satisfies.of_restrict] do
+    unless env.contains n do
+      throwError "missing: {n}"
+    for a in (← Lean.collectAxioms n) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains a do
+        throwError "unexpected axiom in {n}: {a}"

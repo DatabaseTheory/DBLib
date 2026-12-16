@@ -54,3 +54,12 @@ The polymatroid theory does not depend on databases.
 - [ ] [Polymatroid/Farkas.lean](../DBLib/Polymatroid/Farkas.lean)
 - [ ] [Polymatroid/Lattice.lean](../DBLib/Polymatroid/Lattice.lean)
 - [ ] [Polymatroid/ShannonInequality.lean](../DBLib/Polymatroid/ShannonInequality.lean)
+
+## Cardinality Estimation
+
+Degree constraints apply to polymatroids and to finite relations, and define the polymatroid
+bound.
+
+- [ ] [QueryOptimization/CardinalityEstimation/DegreeConstraint.lean](../DBLib/QueryOptimization/CardinalityEstimation/DegreeConstraint.lean)
+- [ ] [QueryOptimization/CardinalityEstimation/PolymatroidBound.lean](../DBLib/QueryOptimization/CardinalityEstimation/PolymatroidBound.lean)
+- [ ] [QueryOptimization/CardinalityEstimation/RelationDegree.lean](../DBLib/QueryOptimization/CardinalityEstimation/RelationDegree.lean)
