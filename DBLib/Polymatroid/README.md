@@ -184,6 +184,18 @@ with $\lVert \lambda \rVert_1 = 1$ and $\lambda_\emptyset = 0$ give a Shannon-fl
 and only if some positive integer multiple of it has a proof sequence
 (`isShannonFlowInequality_iff_exists_proves`).
 
+### The Reset Lemma
+
+Take an integral Shannon-flow inequality with sources $D$, targets $T$ and witness
+$(\mu, \sigma)$, and drop an unconditional source $h(W)$. Then there are sources
+$D' \subseteq D - \lbrace W \rbrace$ and targets $T' \subseteq T$ with
+$\lvert T' \rvert \ge \lvert T \rvert - 1$ that again form an integral Shannon-flow inequality,
+unless no target is left. The quantity
+
+$$\lvert D \rvert + \sum_{X,Y} \mu_{X,Y} + 2 \sum_{X,Y} \sigma_{X,Y}$$
+
+goes down by at least one (`IsIntegralShannonFlow.reset`).
+
 ### Shearer's lemma
 
 Shearer's lemma is a special case of the excess characterization above: $V$ is the only target,
@@ -209,6 +221,8 @@ $k \cdot h(V) \le \sum_i h(F_i)$ (`shearer_of_le_card`).
 - [RationalWitness.lean](RationalWitness.lean): rational weights for rational inequalities.
 - [IntegralFlow.lean](IntegralFlow.lean): integral Shannon-flow inequalities.
 - [ProofSequence.lean](ProofSequence.lean): proof steps and proof sequences.
+- [IdentityForm.lean](IdentityForm.lean): integral inequalities as identities between bags.
 - [ProofSequenceExistence.lean](ProofSequenceExistence.lean): integral Shannon-flow inequalities
   are the ones with a proof sequence.
+- [Reset.lean](Reset.lean): the Reset Lemma.
 - [Shearer.lean](Shearer.lean): Shearer's lemma.

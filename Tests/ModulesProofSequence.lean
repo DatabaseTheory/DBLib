@@ -7,6 +7,7 @@ module
 
 import DBLib.Polymatroid.ProofSequence
 import DBLib.Polymatroid.ProofSequenceExistence
+import DBLib.Polymatroid.Reset
 import Lean
 import Mathlib.Tactic.Linarith
 
@@ -15,7 +16,8 @@ Ordinary-import clients of proof sequences. Five steps prove
 `h(012) + h(123) ≤ h(01) + h(12) + h(23)`, and a step whose terms
 are not in the bag is rejected. Proof sequences and integral
 witnesses are converted into each other, except when the empty
-set is a target.
+set is a target. The Reset Lemma drops a source and keeps at
+least one of two targets.
 -/
 
 /- Regression modules intentionally export nothing. -/
@@ -58,6 +60,17 @@ example : ∃ μ σ, IsIntegralShannonFlow
   obtain ⟨μ, σ, hInt⟩ := proves_path.exists_isIntegralShannonFlow (by decide)
   exact ⟨μ, σ, hInt, hInt.exists_proves (by decide)⟩
 
+/- Dropping the source `h(12)` leaves an integral inequality with at least one target. -/
+example : ∃ (D' : Multiset (CondTerm (Fin 4))) (T' : Multiset (Finset (Fin 4)))
+    (μ' σ' : Finset (Fin 4) → Finset (Fin 4) → ℕ),
+    D' ≤ {⟨∅, {0, 1}⟩, ⟨∅, {2, 3}⟩} ∧ T' ≤ {{0, 1, 2}, {1, 2, 3}} ∧ 1 ≤ T'.card ∧
+      IsIntegralShannonFlow (fun B => T'.count B) (fun X Y => D'.count ⟨X, Y⟩) μ' σ' := by
+  obtain ⟨μ, σ, hInt⟩ := proves_path.exists_isIntegralShannonFlow (by decide)
+  obtain ⟨D', T', μ', σ', hD, hT, hCard, hInt', _⟩ := hInt.reset (W := {1, 2}) (by decide)
+  have hPos : 1 ≤ T'.card := Nat.le_of_succ_le_succ hCard
+  refine ⟨D', T', μ', σ', ?_, hT, hPos, hInt' (Multiset.card_pos.mp hPos)⟩
+  rwa [show sources.erase ⟨∅, {1, 2}⟩ = {⟨∅, {0, 1}⟩, ⟨∅, {2, 3}⟩} by decide] at hD
+
 /- Without sources no step can run, so `h(∅)` has no proof sequence. -/
 example (steps' : List (ProofStep (Fin 1))) : ¬ Proves steps' 0 {∅} := by
   rintro ⟨D', hSeq, hT⟩
@@ -84,7 +97,8 @@ run_meta do
       `Polymatroid.Proves.sum_le, ``proves_path, `Polymatroid.IsIntegralShannonFlow.exists_proves,
       `Polymatroid.Proves.exists_isIntegralShannonFlow,
       `Polymatroid.exists_isIntegralShannonFlow_iff_exists_proves,
-      `Polymatroid.isShannonFlowInequality_iff_exists_proves] do
+      `Polymatroid.isShannonFlowInequality_iff_exists_proves,
+      `Polymatroid.Balanced.reset, `Polymatroid.IsIntegralShannonFlow.reset] do
     unless env.contains n do
       throwError "missing: {n}"
     for a in (← Lean.collectAxioms n) do
