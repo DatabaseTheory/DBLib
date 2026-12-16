@@ -38,6 +38,8 @@ commands. Names beginning with `Executable` refer to examples of computations in
 | `ExecutableRelCalcToRelAlgNames`, `ExecutableRelCalcToRelAlgActiveDomain` | Fresh names, collisions and products of active domains. |
 | `ExecutableRelCalcToRelAlgPadding`, `ExecutableRelCalcToRelAlgAtoms` | Range guards, repeated variables, relation atoms and equality. |
 | `ExecutableRelCalcToRelAlg`, `ExecutableRelCalcToRelAlgCorrectness`, `ExecutableRelCalcToRelAlgEvaluation` | Translated algebra syntax, domains under binders, checked queries and their denotations. |
+| `ModulesCQHomomorphism` | Diagonal and projection queries, their answers on one off-diagonal fact, and strict containment. |
+| `ModulesCQHypergraph` | Duplicate body atoms, empty hyperedges from ground atoms, and unsafe heads over an empty body. |
 | `ModulesCodd` | Expressive equivalence at a fixed heading, visibility of declarations and selected axiom checks. |
 
 ## Writing tests
