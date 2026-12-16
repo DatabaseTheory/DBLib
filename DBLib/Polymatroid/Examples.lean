@@ -8,6 +8,7 @@ module
 public import DBLib.Polymatroid.Basic
 public import Mathlib.Data.Fintype.Defs
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.SplitIfs
@@ -25,7 +26,12 @@ Dirac polymatroids, and they are normal.
 
 The hitting function `t_W` is one on the sets that meet `W`
 and zero on every other set. On a finite ground set `V`, it
-is the step function of `V \ W`.
+is the step function of `V \ W`, so the normal polymatroids
+are also the conic combinations of hitting functions.
+
+Modular, normal and general polymatroids differ. Some normal
+polymatroid is not modular once `V` has two elements, and some
+polymatroid is not normal once `V` has three.
 
 Key declarations:
 
@@ -35,6 +41,10 @@ Key declarations:
 * `Polymatroid.isModular_iff`
 * `Polymatroid.IsModular.isNormal`
 * `Polymatroid.hitting`
+* `Polymatroid.isNormal_iff_hitting`
+* `Polymatroid.uniform`
+* `Polymatroid.exists_not_isNormal`
+* `Polymatroid.exists_isNormal_not_isModular`
 -/
 
 namespace Polymatroid
@@ -93,6 +103,24 @@ public theorem isNormal_step (W : Finset V) : (step W).IsNormal := by
   refine ⟨{W}, fun _ => 1, fun _ _ => zero_le_one, ?_⟩
   ext X
   rw [conic_apply, Finset.sum_singleton, one_mul]
+
+/-- A conic combination of normal polymatroids is normal. -/
+public theorem IsNormal.conic {ι : Type*} {s : Finset ι} {c : ι → ℝ} (hc : ∀ i ∈ s, 0 ≤ c i)
+    {p : ι → Polymatroid V} (hp : ∀ i, (p i).IsNormal) : (conic s c hc p).IsNormal := by
+  choose S d hd hEq using hp
+  refine ⟨s.biUnion S, fun W => ∑ i ∈ s, c i * if W ∈ S i then d i W else 0, ?_, ?_⟩
+  · intro W _
+    refine Finset.sum_nonneg fun i hi => mul_nonneg (hc i hi) ?_
+    split_ifs with hW
+    · exact hd i W hW
+    · exact le_rfl
+  · ext X
+    simp only [conic_apply, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    simp only [mul_assoc, ← Finset.mul_sum, ite_mul, zero_mul]
+    rw [Finset.sum_ite_mem, Finset.inter_eq_right.mpr (Finset.subset_biUnion_of_mem S hi)]
+    exact congrArg (c i * ·) ((congrArg (· X) (hEq i)).trans (conic_apply _ _ _ _ X))
 
 ------------------------------------------------------------
 -- Modular Polymatroids
@@ -250,5 +278,122 @@ public theorem dirac_eq_hitting (i : V) : dirac i = hitting {i} := by
     rintro ⟨j, hj⟩
     obtain ⟨hjX, hji⟩ := Finset.mem_inter.mp hj
     exact hi (Finset.mem_singleton.mp hji ▸ hjX)
+
+/-- On a finite ground set, hitting functions are normal. -/
+public theorem isNormal_hitting [Finite V] (W : Finset V) : (hitting W).IsNormal := by
+  cases nonempty_fintype V
+  rw [hitting_eq_step]
+  exact isNormal_step _
+
+/- Reindex a conic combination by complements. -/
+private theorem conic_compl [Fintype V] {p q : Finset V → Polymatroid V}
+    (hpq : ∀ W, p W = q (Finset.univ \ W)) (S : Finset (Finset V)) (c : Finset V → ℝ)
+    (hc : ∀ W ∈ S, 0 ≤ c W) :
+    ∃ (T : Finset (Finset V)) (d : Finset V → ℝ) (hd : ∀ W ∈ T, 0 ≤ d W),
+      conic S c hc p = conic T d hd q := by
+  have hTwice (W : Finset V) : Finset.univ \ (Finset.univ \ W) = W :=
+    Finset.sdiff_sdiff_eq_self (Finset.subset_univ W)
+  refine ⟨S.image (Finset.univ \ ·), fun W => c (Finset.univ \ W), ?_, ?_⟩
+  · intro W hW
+    obtain ⟨U, hU, rfl⟩ := Finset.mem_image.mp hW
+    dsimp only
+    rw [hTwice]
+    exact hc U hU
+  · ext X
+    rw [conic_apply, conic_apply, Finset.sum_image fun U _ W _ hEq => by
+      rw [← hTwice U, ← hTwice W]
+      exact congrArg (Finset.univ \ ·) hEq]
+    exact Finset.sum_congr rfl fun W _ => by rw [hTwice, hpq]
+
+/--
+On a finite ground set, the normal polymatroids are the conic
+combinations `∑ W ∈ S, c W * t_W` of hitting functions.
+-/
+public theorem isNormal_iff_hitting [Finite V] {h : Polymatroid V} :
+    h.IsNormal ↔ ∃ (S : Finset (Finset V)) (c : Finset V → ℝ) (hc : ∀ W ∈ S, 0 ≤ c W),
+      h = conic S c hc hitting := by
+  cases nonempty_fintype V
+  constructor
+  · rintro ⟨S, c, hc, rfl⟩
+    refine conic_compl (fun W => ?_) S c hc
+    rw [hitting_eq_step, Finset.sdiff_sdiff_eq_self (Finset.subset_univ W)]
+  · rintro ⟨S, c, hc, rfl⟩
+    exact conic_compl hitting_eq_step S c hc
+
+------------------------------------------------------------
+-- Separations
+------------------------------------------------------------
+
+/--
+The uniform polymatroid `X ↦ min |X| k`. It is the rank
+function of the uniform matroid of rank `k`.
+-/
+@[expose] public def uniform (k : ℕ) : Polymatroid V where
+  toFun X := (min X.card k : ℕ)
+  map_empty := by rw [Finset.card_empty, Nat.zero_min, Nat.cast_zero]
+  mono X Y hXY := Nat.cast_le.mpr (min_le_min_right k (Finset.card_le_card hXY))
+  submodular X Y := by
+    have hSum := Finset.card_union_add_card_inter X Y
+    have hX := Finset.card_le_card (Finset.subset_union_left (s₁ := X) (s₂ := Y))
+    have hY := Finset.card_le_card (Finset.subset_union_right (s₁ := X) (s₂ := Y))
+    rw [← Nat.cast_add, ← Nat.cast_add, Nat.cast_le]
+    omega
+
+/-- The value of a uniform polymatroid. -/
+public theorem uniform_apply (k : ℕ) (X : Finset V) :
+    uniform k X = (min X.card k : ℕ) := by rfl
+
+/--
+Every normal polymatroid satisfies
+`h(A ∪ B) + h(A ∪ C) + h(B ∪ C) ≤ h(A) + h(B) + h(C) + h(A ∪ B ∪ C)`.
+-/
+public theorem IsNormal.union_add_union_add_union_le {h : Polymatroid V} (hNorm : h.IsNormal)
+    (A B C : Finset V) :
+    h (A ∪ B) + h (A ∪ C) + h (B ∪ C) ≤ h A + h B + h C + h (A ∪ B ∪ C) := by
+  obtain ⟨S, c, hc, rfl⟩ := hNorm
+  simp only [conic_apply, ← Finset.sum_add_distrib]
+  refine Finset.sum_le_sum fun W hW => ?_
+  have hStep : step W (A ∪ B) + step W (A ∪ C) + step W (B ∪ C) ≤
+      step W A + step W B + step W C + step W (A ∪ B ∪ C) := by
+    simp only [step_apply, Finset.union_subset_iff]
+    by_cases hA : A ⊆ W <;> by_cases hB : B ⊆ W <;> by_cases hC : C ⊆ W <;>
+      simp only [hA, hB, hC, and_true, and_false, if_true, if_false] <;> linarith
+  linarith [mul_le_mul_of_nonneg_left hStep (hc W hW)]
+
+/--
+With at least three elements, some polymatroid is not normal.
+The proof uses `X ↦ min |X| 2`.
+-/
+public theorem exists_not_isNormal [Fintype V] (hV : 3 ≤ Fintype.card V) :
+    ∃ h : Polymatroid V, ¬ h.IsNormal := by
+  obtain ⟨x, y, z, hxy, hxz, hyz⟩ := Fintype.two_lt_card_iff.mp hV
+  refine ⟨uniform 2, fun hNorm => ?_⟩
+  have hLe := hNorm.union_add_union_add_union_le {x} {y} {z}
+  have hThree : ({x} ∪ {y} ∪ {z} : Finset V).card = 3 :=
+    Finset.card_eq_three.mpr ⟨x, y, z, hxy, hxz, hyz, by grind⟩
+  have hPair {a b : V} (hab : a ≠ b) : ({a} ∪ {b} : Finset V).card = 2 :=
+    Finset.card_pair hab
+  simp only [uniform_apply, hThree, hPair hxy, hPair hxz, hPair hyz,
+    Finset.card_singleton] at hLe
+  norm_cast at hLe
+
+/--
+With at least two elements, some normal polymatroid is not
+modular. The proof uses the step function of `∅`.
+-/
+public theorem exists_isNormal_not_isModular [Fintype V] (hV : 2 ≤ Fintype.card V) :
+    ∃ h : Polymatroid V, h.IsNormal ∧ ¬ h.IsModular := by
+  obtain ⟨x, y, hxy⟩ := Fintype.one_lt_card_iff.mp hV
+  refine ⟨step ∅, isNormal_step ∅, ?_⟩
+  rintro ⟨w, hw, hEq⟩
+  have hOne {X : Finset V} (hX : X.Nonempty) : ∑ i ∈ X, w i = 1 := by
+    rw [← modular_apply w hw, ← hEq, step_apply,
+      if_neg fun hSub => hX.ne_empty (Finset.subset_empty.mp hSub)]
+  have hPair := hOne (Finset.insert_nonempty x {y})
+  have hx := hOne (Finset.singleton_nonempty x)
+  have hy := hOne (Finset.singleton_nonempty y)
+  rw [Finset.sum_pair hxy] at hPair
+  rw [Finset.sum_singleton] at hx hy
+  linarith
 
 end Polymatroid

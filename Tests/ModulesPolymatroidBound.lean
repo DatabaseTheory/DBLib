@@ -6,10 +6,13 @@ Authors: Hung Q. Ngo
 module
 
 import DBLib.Polymatroid.Examples
+import DBLib.Polymatroid.Lattice
 import DBLib.QueryOptimization.CardinalityEstimation.PolymatroidBound
 import DBLib.QueryOptimization.CardinalityEstimation.RelationDegree
 import Lean
+import Mathlib.Data.Finset.Grade
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 Ordinary-import clients of the polymatroid bound.
@@ -84,6 +87,41 @@ example (X : Finset V) : Polymatroid.modular 1 (fun _ => zero_le_one) X = X.card
   rw [Polymatroid.modular_apply, Finset.card_eq_sum_ones, Nat.cast_sum]
   exact Finset.sum_congr rfl fun _ _ => Nat.cast_one.symm
 
+/- Three elements are needed: with two, every polymatroid is normal. -/
+example (h : Polymatroid Bool) : h.IsNormal := by
+  have hSub := h.subadditive {false} {true}
+  have hf : h {false} ≤ h ({false} ∪ {true}) := h.mono Finset.subset_union_left
+  have ht : h {true} ≤ h ({false} ∪ {true}) := h.mono Finset.subset_union_right
+  rw [show ({false} ∪ {true} : Finset Bool) = {false, true} from rfl] at hSub hf ht
+  refine ⟨{∅, {false}, {true}}, fun W =>
+    if W = ∅ then h {false} + h {true} - h {false, true} else h {false, true} - h W, ?_, ?_⟩
+  · intro W hW
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hW
+    rcases hW with rfl | rfl | rfl <;> dsimp only
+    · rw [if_pos rfl]; linarith
+    · rw [if_neg (by decide)]; linarith
+    · rw [if_neg (by decide)]; linarith
+  · ext X
+    rw [Polymatroid.conic_apply, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+      Finset.sum_singleton, if_pos rfl, if_neg (by decide), if_neg (by decide)]
+    simp only [Polymatroid.step_apply]
+    have hX : X = ∅ ∨ X = {false} ∨ X = {true} ∨ X = {false, true} := by
+      revert X; decide
+    rcases hX with rfl | rfl | rfl | rfl
+    · rw [if_pos (by decide), if_pos (by decide), if_pos (by decide), h.map_empty]; ring
+    · rw [if_neg (by decide), if_pos (by decide), if_neg (by decide)]; ring
+    · rw [if_neg (by decide), if_neg (by decide), if_pos (by decide)]; ring
+    · rw [if_neg (by decide), if_neg (by decide), if_neg (by decide)]; ring
+
+/- In the lattice of finite sets, the rank of a join is the size of a union. -/
+example (f : V → Finset ℕ) (X : Finset V) :
+    Polymatroid.latticeRank f X = (X.biUnion f).card := by
+  rw [Polymatroid.latticeRank_apply, Finset.grade_eq, Finset.sup_eq_biUnion]
+
+/- Finite sets form a distributive lattice, so the size of a union is normal. -/
+example [Finite V] (f : V → Finset ℕ) : (Polymatroid.latticeRank f).IsNormal :=
+  Polymatroid.isNormal_latticeRank f
+
 end
 
 ------------------------------------------------------------
@@ -138,6 +176,10 @@ run_meta do
   for n in [`Polymatroid.cond_anti_mono, `Polymatroid.step, `Polymatroid.conic,
       `Polymatroid.isNormal_step, `Polymatroid.isModular_iff, `Polymatroid.IsModular.isNormal,
       `Polymatroid.hitting_eq_step, `Polymatroid.dirac_eq_hitting,
+      `Polymatroid.isNormal_iff_hitting, `Polymatroid.exists_not_isNormal,
+      `Polymatroid.exists_isNormal_not_isModular,
+      `IsUpperModularLattice.grade_sup_add_grade_inf_le, `Polymatroid.latticeRank,
+      `Polymatroid.IsNormal.conic, `Polymatroid.isNormal_latticeRank,
       `Polymatroid.le_logBound, `Polymatroid.logBound_le,
       `FinRelation.satisfies_cardinality, `FinRelation.Satisfies.of_restrict] do
     unless env.contains n do
