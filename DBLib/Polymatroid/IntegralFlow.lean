@@ -15,10 +15,11 @@ import Mathlib.Tactic.Ring
 /-!
 Integral Shannon-flow inequalities. All weights are natural
 numbers, and the weight of a term says how often it occurs. The
-witness is part of the data: the monotonicity weights `μ` and
-the submodularity weights `σ` balance the flow, so that
-the targets are the conditional terms minus the monotonicity
-and submodularity terms.
+monotonicity weights `μ` and the submodularity weights `σ`
+balance the flow, so that the targets are the conditional terms
+minus the monotonicity and submodularity terms. The pair
+`(μ, σ)` is the witness that the inequality holds. An inequality
+can have several witnesses, so the definition names one.
 
 An integral inequality is obtained from a rational one by
 multiplying with a common denominator of all four families

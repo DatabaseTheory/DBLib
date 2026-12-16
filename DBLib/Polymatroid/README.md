@@ -162,8 +162,12 @@ $k \cdot h(V) \le \sum_i h(F_i)$ (`shearer_of_le_card`).
 
 In the integral form, all weights $\lambda, w, \mu, \sigma$ are natural numbers with
 $\mathrm{excess}(Z) = \lambda_Z$ for every nonempty $Z$, and there is at least one target
-(`IsIntegralShannonFlow`). The weight of a term says how often it occurs, and the witness
-$(\mu, \sigma)$ is part of the data.
+(`IsIntegralShannonFlow`). The weight of a term says how often it occurs.
+
+The weights $(\mu, \sigma)$ are called the *witness*, because they show that the inequality holds.
+One inequality can have several witnesses, so an integral inequality is always given together with
+a specific one. The size of the witness matters below, where it bounds the length of a proof
+sequence.
 
 Let $\lambda$ and $w$ be rational with $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow
 inequality if and only if, for some integer $N \ge 1$, the weights $N\lambda$ and $Nw$ have an
