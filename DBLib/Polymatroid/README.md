@@ -454,6 +454,28 @@ This combines two results stated above: the number of steps for a given witness,
 [Existence](#existence), and the bound on $\lvert \mathcal{M} \rvert + \lvert \mathcal{S} \rvert$,
 under [The size of a witness](#the-size-of-a-witness).
 
+### Routes
+
+A *route* from a starting set $T$ to a set $Z$ is a list of source terms $h(Y \mid X)$ that reaches
+$Z$ from $T$ (`IsRoute`):
+
+- The current set is $T$ at first.
+- A source term $h(Y \mid X)$ can be used if $X$ lies inside the current set. The current set then
+  becomes $T \cup X \cup Y$.
+- At the end, $Z$ must lie inside the current set.
+
+For example, $h(AB), h(C \mid A)$ is a route from $\emptyset$ to $C$. We say that weight one can be
+*routed* from $T$ to $Z$ if finitely many routes from $T$ to $Z$ have nonnegative weights that add
+up to one, and together use each source term $h(Y \mid X)$ for at most $w_{Y \mid X}$
+(`IsRoutable`).
+
+Suppose that $\lvert X \rvert \le 1$ for every source term with nonzero weight, and that
+
+$$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
+
+holds for every polymatroid. Then weight one can be routed from any $T$ to every element of $B$
+(`isRoutable_of_card_le_one`).
+
 ## Files
 
 - [Basic.lean](Basic.lean): the definition, conditional values and conic combinations.
@@ -469,6 +491,7 @@ under [The size of a witness](#the-size-of-a-witness).
 - [ProofSequenceExistence.lean](ProofSequenceExistence.lean): integral Shannon-flow inequalities
   are the ones with a proof sequence.
 - [WeightedProofSequence.lean](WeightedProofSequence.lean): proof sequences with weighted steps.
+- [Route.lean](Route.lean): routes through source terms.
 - [IntegralSolution.lean](IntegralSolution.lean): small integral solutions of linear systems.
 - [WitnessSize.lean](WitnessSize.lean): the size of a witness and the common denominator.
 - [Reset.lean](Reset.lean): the Reset Lemma.
