@@ -1,0 +1,108 @@
+# Polymatroids
+
+Polymatroids underlie the output size bounds used in query optimization. This directory defines
+them, gives standard examples, and relates the main classes. Nothing here mentions databases.
+
+The Lean files are authoritative. This page is a summary in conventional notation.
+
+## Definition
+
+Let $V$ be a set. A *polymatroid* on $V$ is a function $h$ from the finite subsets of $V$ to
+$\mathbb{R}$ such that, for all finite $X, Y \subseteq V$,
+
+$$h(\emptyset) = 0$$
+
+$$h(X) \le h(Y) \quad \text{if } X \subseteq Y \qquad \text{(monotone)}$$
+
+$$h(X \cup Y) + h(X \cap Y) \le h(X) + h(Y) \qquad \text{(submodular)}$$
+
+It follows that $h$ is nonnegative and subadditive: $h(X \cup Y) \le h(X) + h(Y)$.
+
+## Conditional values
+
+For any finite $X$ and $Y$, which may overlap, define
+
+$$h(Y \mid X) = h(X \cup Y) - h(X)$$
+
+| Property | Lean name |
+| --- | --- |
+| $h(Y \mid \emptyset) = h(Y)$ | `cond_empty` |
+| $h(Y \mid X) \ge 0$ | `cond_nonneg` |
+| $h(X) + h(Y \mid X) = h(X \cup Y)$ | `composition` |
+| $h(Y \mid Z) \le h(Y \mid X)$ if $X \subseteq Z$ | `cond_anti_mono` |
+| $h(Y \mid X) \le h(Y)$ | `cond_le` |
+
+## Examples
+
+Each of these is a polymatroid. Here $W$ is a finite subset of $V$, $i$ is an element of $V$,
+and the weights $w_i$ are nonnegative.
+
+| Name | Value at $X$ | Lean name |
+| --- | --- | --- |
+| Zero | $0$ | `0` |
+| Step function $s_W$ | $0$ if $X \subseteq W$, otherwise $1$ | `step W` |
+| Hitting function $t_W$ | $1$ if $X \cap W \ne \emptyset$, otherwise $0$ | `hitting W` |
+| Dirac $\delta_i$ | $1$ if $i \in X$, otherwise $0$ | `dirac i` |
+| Modular | $\sum_{i \in X} w_i$ | `modular w hw` |
+| Uniform | $\min(\lvert X \rvert, k)$ | `uniform k` |
+
+When $V$ is finite, $t_W = s_{V \setminus W}$. The Dirac polymatroid $\delta_i$ is the hitting
+function of the set containing only $i$.
+
+A *conic combination* is a finite sum $\sum_j c_j h_j$ with coefficients $c_j \ge 0$. A conic
+combination of polymatroids is a polymatroid (`conic`).
+
+## Normal and modular polymatroids
+
+A polymatroid is *normal* if it is a conic combination of step functions, and *modular* if it has
+the form $h(X) = \sum_{i \in X} w_i$ with every $w_i \ge 0$. When $V$ is finite:
+
+- The modular polymatroids are the conic combinations of Dirac polymatroids (`isModular_iff`).
+- The normal polymatroids are the conic combinations of hitting functions
+  (`isNormal_iff_hitting`).
+- Every modular polymatroid is normal (`IsModular.isNormal`).
+- If $\lvert V \rvert \ge 2$, some normal polymatroid is not modular, for example $s_\emptyset$
+  (`exists_isNormal_not_isModular`).
+- If $\lvert V \rvert \ge 3$, some polymatroid is not normal, for example
+  $\min(\lvert X \rvert, 2)$ (`exists_not_isNormal`).
+
+Every normal polymatroid satisfies the following inequality for all finite $A$, $B$ and $C$
+(`IsNormal.union_add_union_add_union_le`). General polymatroids need not.
+
+$$h(A \cup B) + h(A \cup C) + h(B \cup C) \le h(A) + h(B) + h(C) + h(A \cup B \cup C)$$
+
+## Rank functions of lattices
+
+Let $L$ be a lattice with a least element $\bot$ and a rank function $r$ taking values in
+$\mathbb{N}$. Assign an element $f(i)$ of $L$ to each $i \in V$, and define
+
+$$h(X) = r\Big(\bigvee_{i \in X} f(i)\Big)$$
+
+### Semimodular lattices
+
+The lattice $L$ is *(upper) semimodular* if, whenever $a$ covers $a \wedge b$, the join
+$a \vee b$ covers $b$. Here $x$ covers $y$ if $y \lt x$ with nothing strictly between them.
+Modular, distributive and geometric lattices are all semimodular.
+
+**If $L$ is semimodular, then $h$ is a polymatroid** (`latticeRank f`). This holds because the
+rank function of a semimodular lattice is submodular (`grade_sup_add_grade_inf_le`):
+
+$$r(a \vee b) + r(a \wedge b) \le r(a) + r(b)$$
+
+More generally, $r$ can be any monotone and submodular real-valued function on a lattice with
+$r(\bot) = 0$ (`ofLattice`).
+
+### Distributive lattices
+
+**If $L$ is distributive and $V$ is finite, then $h$ is a normal polymatroid**
+(`isNormal_latticeRank`). For example, if each $f(i)$ is a finite set, then
+$h(X) = \lvert \bigcup_{i \in X} f(i) \rvert$ is normal.
+
+## Files
+
+- [Basic.lean](Basic.lean): the definition, conditional values and conic combinations.
+- [Examples.lean](Examples.lean): the examples, and normal and modular polymatroids.
+- [Lattice.lean](Lattice.lean): rank functions of semimodular and distributive lattices.
+
+Degree constraints and the polymatroid bound are in
+[QueryOptimization/CardinalityEstimation](../QueryOptimization/CardinalityEstimation).

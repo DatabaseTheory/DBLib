@@ -14,5 +14,7 @@ Each module introduces its subject and main results. Declaration docstrings desc
 definitions and theorems. For an example that brings several subjects together, start with
 [Codd's theorem](../DBLib/Equiv/Codd.lean) and follow its imports to the two translations.
 
+- [Polymatroids](../DBLib/Polymatroid/README.md) summarizes the definitions and results in
+  conventional notation.
 - [Audit order](AUDIT.md) gives a reading order for the existing modules and records past approvals.
 - [Documentation generation](docbuild/README.md) explains how to build searchable HTML locally.
