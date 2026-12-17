@@ -5,6 +5,8 @@ Authors: Jesse Comer, Paris Koutris, Pierre Senellart
 -/
 module
 
+public import Mathlib.Init
+
 /-!
 Minimal language-independent assumptions for identifiers
 and value domains.

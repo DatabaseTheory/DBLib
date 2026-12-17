@@ -4,48 +4,65 @@ Use the [pinned Lean toolchain](../lean-toolchain) and the Mathlib revision in
 [lakefile.toml](../lakefile.toml). Follow the [build instructions](../README.md#build)
 for a fresh checkout.
 
-The default `lake build` builds `DBLib`. To build the library and run the tests as in CI, use
+The default `lake build` builds `DBLib`. To build the library and tests during development, run
 
 ```sh
 lake build DBLib Tests
 ```
 
-A single target builds its imports too. For example, when working on algebra syntax, try
+To run specific tests, use their module names. For example, to check relational algebra syntax
+and its examples, run
 
 ```sh
-lake build Tests.ModulesRelAlgSyntax Tests.ExecutableRelAlgSyntax
+lake build Tests.RelAlg.Syntax Tests.RelAlg.SyntaxExamples
 ```
 
-## Test map
+## Contribution checks
 
-Each name in the table is a module under [Tests](../Tests). Use the prefix `Tests.` in Lake
-commands. Names beginning with `Executable` refer to examples of computations in `DBLib`.
+Run the following from the repository root with Git and Python 3.11 or later.
 
-| Modules | What they check |
-| --- | --- |
-| `ModulesBasic`, `ModulesVariables`, `ModulesInterpretation` | Domain instances, sorted variables, renaming and tagged values. |
-| `ModulesCoreHeading`, `ModulesCoreRelations`, `ModulesCoreInstance` | Headings, dependent tuples, schemas, empty instances and nullary relations. |
-| `ExecutableCoreInterpretation`, `ExecutableCoreHeading` | Equality of tagged values, heading lookup, rename and join. |
-| `ModulesCoreVariableContext` | Named outputs, aliasing and the correspondence between tuples and assignments. |
-| `ModulesTranslationEnumeration`, `ExecutableCoreEnumeration` | Ordered enumeration and output headings. |
-| `ModulesRelAlgSyntax`, `ExecutableRelAlgSyntax` | Typing, checking and conversion of algebra expressions, including malformed inputs. |
-| `ModulesRelAlgSemantics` | Algebra operators and their composition. |
-| `ModulesRelCalcSyntax`, `ModulesRelCalc` | Formula typing, satisfaction over arbitrary domains and active-domain answers. |
-| `ModulesRelCalcRenaming`, `ModulesRelCalcQuantifiers` | Renaming, binding, quantifier blocks and empty domains. |
-| `ModulesTranslationCorrespondence`, `ModulesTranslationNames`, `ModulesTranslationActiveDomain` | Denotations, naming and active domains shared by the translations. |
-| `ModulesRelAlgToRelCalc`, `ModulesRelCalcToRelAlg` | Construction, heading preservation, correctness and existence in each direction. |
-| `ExecutableRelAlgToRelCalc` | Translated calculus syntax, constants, headings and answers. |
-| `ExecutableRelCalcToRelAlgNames`, `ExecutableRelCalcToRelAlgActiveDomain` | Fresh names, collisions and products of active domains. |
-| `ExecutableRelCalcToRelAlgPadding`, `ExecutableRelCalcToRelAlgAtoms` | Range guards, repeated variables, relation atoms and equality. |
-| `ExecutableRelCalcToRelAlg`, `ExecutableRelCalcToRelAlgCorrectness`, `ExecutableRelCalcToRelAlgEvaluation` | Translated algebra syntax, domains under binders, checked queries and their denotations. |
-| `ModulesCodd` | Expressive equivalence at a fixed heading, visibility of declarations and selected axiom checks. |
-| `ModulesPolymatroid` | Conditioning, step and modular functions, the two-variable case of normality, lattice ranks and selected axiom checks. |
-| `ModulesShannonInequality` | The triangle inequality, a linear inequality that is not a Shannon inequality, Farkas' lemma over the rationals, witnesses and selected axiom checks. |
-| `ModulesShannonFlow` | A flow balanced by hand, the triangle inequality from Shearer's lemma, weights that are not an edge cover and selected axiom checks. |
+```sh
+python3 .github/scripts/check.py
+```
+
+The [script](../.github/scripts/check.py) checks the header and first command of each
+Lean source, then runs `lake --wfail build DBLib Tests`. Warnings fail this build.
+Ordinary local builds still allow warnings. For example, a closing `simp` is fine, but
+Mathlib's flexible tactic linter can warn when a subsequent rewrite depends on its result.
+
+The script then runs [CheckLibrary](../Tests/CheckLibrary.lean) on every module under
+`DBLib/`, including modules that no other file imports. It checks the transitive imports
+for `Mathlib.Init` and rejects any dependency on `Tests`, even if unused. It also checks
+[axiom dependencies](#checking-axioms), module overviews and public docstrings. Lean's
+source ranges distinguish hand-written declarations from generated ones.
+
+## Import checks
+
+Both import checks are advisory. To find new uses of `import all` in your working tree,
+including new files, run
+
+```sh
+python3 .github/scripts/check.py --import-all HEAD
+```
+
+Use the base commit in place of `HEAD` to include changes already committed on your branch.
+Moving an existing import within a file leaves it unflagged. Explain why the module needs
+access to private declarations, as discussed in the
+[import conventions](CONVENTIONS.md#organization-and-imports).
+
+To look for unnecessary imports after building, run
+
+```sh
+python3 .github/scripts/check.py --shake
+```
+
+`lake shake` preserves public imports and imports implied by other imports, and prefers
+parent modules to their submodules. Check whether removing an import would affect
+downstream users.
 
 ## Writing tests
 
-Use the [public interface](REQUIREMENTS.md#builds-and-review) as a downstream client would.
+Use the [public interface](REQUIREMENTS.md#tests-and-builds) as a downstream client would.
 For a definition with a hidden body, reason from its public laws. For a concrete calculation,
 `by decide` can check one example. The result is specific to the inputs and instances in that test.
 
@@ -73,20 +90,6 @@ check applies to definitions, which can contain proofs. Only declarations marked
 are exempt. A check of a function's axioms says nothing about the correctness of an
 `unsafe` implementation substituted at runtime.
 
-[ModulesCodd](../Tests/ModulesCodd.lean) checks this bound for Codd's theorem, both translation
-correctness theorems and both existence theorems.
-[ModulesPolymatroid](../Tests/ModulesPolymatroid.lean),
-[ModulesShannonInequality](../Tests/ModulesShannonInequality.lean) and
-[ModulesShannonFlow](../Tests/ModulesShannonFlow.lean) check it for selected results on
-polymatroids. A passing build establishes this check only for the results listed in those four
-files.
-
-## Workflows
-
-- [Lean CI](../.github/workflows/lean_action_ci.yml) builds both targets on pushes, pull
-  requests and manual runs.
-- [API documentation](../.github/workflows/docs.yml) runs manually and uploads an `api-docs`
-  artifact for `DBLib.Core.Instance` and its imports. The [documentation guide](docbuild/README.md)
-  describes the separate Lake project and how to preview its output.
-- [Dependency updates](../.github/workflows/update.yml) run manually and propose updates
-  through a pull request or report a failure in an issue.
+The [contribution checks](#contribution-checks) inspect every library declaration that Lean
+does not mark `unsafe`, including private helpers and `partial` definitions. Each violation
+identifies the declaration and the forbidden axiom.

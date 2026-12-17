@@ -62,11 +62,11 @@ differ from `V`. Here `W = V` is allowed and gives zero.
 -/
 @[expose] public def step (W : Finset V) : Polymatroid V where
   toFun X := if X ⊆ W then 0 else 1
-  map_empty := if_pos (Finset.empty_subset W)
+  map_empty := ite_eq_left (Finset.empty_subset W)
   mono X Y hXY := by
     by_cases hY : Y ⊆ W
-    · rw [if_pos hY, if_pos (hXY.trans hY)]
-    · rw [if_neg hY]
+    · rw [ite_eq_left hY, ite_eq_left (hXY.trans hY)]
+    · rw [ite_eq_right hY]
       split_ifs
       · exact zero_le_one
       · exact le_rfl
@@ -74,14 +74,15 @@ differ from `V`. Here `W = V` is allowed and gives zero.
     by_cases hX : X ⊆ W
     · have hInter : X ∩ Y ⊆ W := Finset.inter_subset_left.trans hX
       by_cases hY : Y ⊆ W
-      · rw [if_pos hX, if_pos hY, if_pos hInter, if_pos (Finset.union_subset hX hY)]
-      · rw [if_pos hX, if_neg hY, if_pos hInter]
+      · rw [ite_eq_left hX, ite_eq_left hY, ite_eq_left hInter,
+          ite_eq_left (Finset.union_subset hX hY)]
+      · rw [ite_eq_left hX, ite_eq_right hY, ite_eq_left hInter]
         split_ifs <;> linarith
     · by_cases hY : Y ⊆ W
       · have hInter : X ∩ Y ⊆ W := Finset.inter_subset_right.trans hY
-        rw [if_neg hX, if_pos hY, if_pos hInter]
+        rw [ite_eq_right hX, ite_eq_left hY, ite_eq_left hInter]
         split_ifs <;> linarith
-      · rw [if_neg hX, if_neg hY]
+      · rw [ite_eq_right hX, ite_eq_right hY]
         split_ifs <;> linarith
 
 /-- The value of a step function. -/
@@ -150,18 +151,18 @@ The Dirac polymatroid `δ_i`: `δ_i(X) = 1` if `i ∈ X`, and
 -/
 @[expose] public def dirac (i : V) : Polymatroid V where
   toFun X := if i ∈ X then 1 else 0
-  map_empty := if_neg (Finset.notMem_empty i)
+  map_empty := ite_eq_right (Finset.notMem_empty i)
   mono X Y hXY := by
     by_cases hX : i ∈ X
-    · rw [if_pos hX, if_pos (hXY hX)]
-    · rw [if_neg hX]
+    · rw [ite_eq_left hX, ite_eq_left (hXY hX)]
+    · rw [ite_eq_right hX]
       split_ifs
       · exact zero_le_one
       · exact le_rfl
   submodular X Y := by
     simp only [Finset.mem_union, Finset.mem_inter]
     by_cases hX : i ∈ X <;> by_cases hY : i ∈ Y <;>
-      simp only [hX, hY, or_true, or_false, and_true, and_false, if_true, if_false,
+      simp only [hX, hY, or_true, or_false, and_true, and_false, ite_true, ite_false,
         add_comm, le_refl]
 
 /-- The value of a Dirac polymatroid. -/
@@ -201,8 +202,8 @@ public theorem dirac_eq_step [Fintype V] (i : V) : dirac i = step (Finset.univ.e
   ext X
   rw [dirac_apply, step_apply]
   by_cases hi : i ∈ X
-  · rw [if_pos hi, if_neg fun hSub => Finset.notMem_erase i _ (hSub hi)]
-  · rw [if_neg hi, if_pos (Finset.subset_erase.mpr ⟨Finset.subset_univ X, hi⟩)]
+  · rw [ite_eq_left hi, ite_eq_right fun hSub => Finset.notMem_erase i _ (hSub hi)]
+  · rw [ite_eq_right hi, ite_eq_left (Finset.subset_erase.mpr ⟨Finset.subset_univ X, hi⟩)]
 
 /-- On a finite ground set, modular polymatroids are normal. -/
 public theorem IsModular.isNormal [Finite V] {h : Polymatroid V} (hMod : h.IsModular) :
@@ -227,11 +228,11 @@ The hitting function `t_W`: `t_W(X) = 1` if `X ∩ W ≠ ∅`, and
 -/
 @[expose] public def hitting (W : Finset V) : Polymatroid V where
   toFun X := if (X ∩ W).Nonempty then 1 else 0
-  map_empty := if_neg (by rw [Finset.empty_inter]; exact Finset.not_nonempty_empty)
+  map_empty := ite_eq_right (by rw [Finset.empty_inter]; exact Finset.not_nonempty_empty)
   mono X Y hXY := by
     by_cases hX : (X ∩ W).Nonempty
-    · rw [if_pos hX, if_pos (hX.mono (Finset.inter_subset_inter_right hXY))]
-    · rw [if_neg hX]
+    · rw [ite_eq_left hX, ite_eq_left (hX.mono (Finset.inter_subset_inter_right hXY))]
+    · rw [ite_eq_right hX]
       split_ifs
       · exact zero_le_one
       · exact le_rfl
@@ -239,17 +240,17 @@ The hitting function `t_W`: `t_W(X) = 1` if `X ∩ W ≠ ∅`, and
     simp only [Finset.union_inter_distrib_right, Finset.union_nonempty]
     by_cases hX : (X ∩ W).Nonempty
     · by_cases hY : (Y ∩ W).Nonempty
-      · rw [if_pos (.inl hX), if_pos hX, if_pos hY]
+      · rw [ite_eq_left (.inl hX), ite_eq_left hX, ite_eq_left hY]
         split_ifs <;> linarith
       · have hInter : ¬ (X ∩ Y ∩ W).Nonempty := fun hNe =>
           hY (hNe.mono (Finset.inter_subset_inter_right Finset.inter_subset_right))
-        rw [if_pos (.inl hX), if_neg hInter, if_pos hX, if_neg hY]
+        rw [ite_eq_left (.inl hX), ite_eq_right hInter, ite_eq_left hX, ite_eq_right hY]
     · have hInter : ¬ (X ∩ Y ∩ W).Nonempty := fun hNe =>
         hX (hNe.mono (Finset.inter_subset_inter_right Finset.inter_subset_left))
-      rw [if_neg hInter, if_neg hX]
+      rw [ite_eq_right hInter, ite_eq_right hX]
       by_cases hY : (Y ∩ W).Nonempty
-      · rw [if_pos (.inr hY), if_pos hY, add_comm]
-      · rw [if_neg (not_or.mpr ⟨hX, hY⟩), if_neg hY]
+      · rw [ite_eq_left (.inr hY), ite_eq_left hY, add_comm]
+      · rw [ite_eq_right (not_or.mpr ⟨hX, hY⟩), ite_eq_right hY]
 
 /-- The value of a hitting function. -/
 public theorem hitting_apply (W X : Finset V) :
@@ -263,18 +264,18 @@ public theorem hitting_eq_step [Fintype V] (W : Finset V) :
   by_cases hX : (X ∩ W).Nonempty
   · obtain ⟨i, hi⟩ := hX
     obtain ⟨hiX, hiW⟩ := Finset.mem_inter.mp hi
-    rw [if_pos ⟨i, hi⟩, if_neg fun hSub => (Finset.mem_sdiff.mp (hSub hiX)).2 hiW]
+    rw [ite_eq_left ⟨i, hi⟩, ite_eq_right fun hSub => (Finset.mem_sdiff.mp (hSub hiX)).2 hiW]
   · have hSub : X ⊆ Finset.univ \ W := fun i hiX => Finset.mem_sdiff.mpr
       ⟨Finset.mem_univ i, fun hiW => hX ⟨i, Finset.mem_inter.mpr ⟨hiX, hiW⟩⟩⟩
-    rw [if_neg hX, if_pos hSub]
+    rw [ite_eq_right hX, ite_eq_left hSub]
 
 /-- The Dirac polymatroid `δ_i` is the hitting function of `{i}`. -/
 public theorem dirac_eq_hitting (i : V) : dirac i = hitting {i} := by
   ext X
   rw [dirac_apply, hitting_apply]
   by_cases hi : i ∈ X
-  · rw [if_pos hi, if_pos ⟨i, Finset.mem_inter.mpr ⟨hi, Finset.mem_singleton_self i⟩⟩]
-  · rw [if_neg hi, if_neg]
+  · rw [ite_eq_left hi, ite_eq_left ⟨i, Finset.mem_inter.mpr ⟨hi, Finset.mem_singleton_self i⟩⟩]
+  · rw [ite_eq_right hi, ite_eq_right]
     rintro ⟨j, hj⟩
     obtain ⟨hjX, hji⟩ := Finset.mem_inter.mp hj
     exact hi (Finset.mem_singleton.mp hji ▸ hjX)
@@ -357,7 +358,7 @@ public theorem IsNormal.union_add_union_add_union_le {h : Polymatroid V} (hNorm 
       step W A + step W B + step W C + step W (A ∪ B ∪ C) := by
     simp only [step_apply, Finset.union_subset_iff]
     by_cases hA : A ⊆ W <;> by_cases hB : B ⊆ W <;> by_cases hC : C ⊆ W <;>
-      simp only [hA, hB, hC, and_true, and_false, if_true, if_false] <;> linarith
+      simp only [hA, hB, hC, and_true, and_false, ite_true, ite_false] <;> linarith
   linarith [mul_le_mul_of_nonneg_left hStep (hc W hW)]
 
 /--
@@ -388,7 +389,7 @@ public theorem exists_isNormal_not_isModular [Fintype V] (hV : 2 ≤ Fintype.car
   rintro ⟨w, hw, hEq⟩
   have hOne {X : Finset V} (hX : X.Nonempty) : ∑ i ∈ X, w i = 1 := by
     rw [← modular_apply w hw, ← hEq, step_apply,
-      if_neg fun hSub => hX.ne_empty (Finset.subset_empty.mp hSub)]
+      ite_eq_right fun hSub => hX.ne_empty (Finset.subset_empty.mp hSub)]
   have hPair := hOne (Finset.insert_nonempty x {y})
   have hx := hOne (Finset.singleton_nonempty x)
   have hy := hOne (Finset.singleton_nonempty y)
