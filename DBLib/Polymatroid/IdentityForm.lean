@@ -152,7 +152,8 @@ public theorem Balanced.cancel {𝒵 : Multiset (Finset V)} {𝒟 : Multiset (Co
     (hBal : Balanced 𝒵 (⟨∅, W⟩ ::ₘ 𝒟) ℳ 𝒮) (hW : W ≠ ∅) (hW𝒵 : W ∉ 𝒵) :
     (∃ X Y ℳ₁, ℳ = (X, Y) ::ₘ ℳ₁ ∧ X ∪ Y = W) ∨
     (∃ (J : Finset V) (𝒮₁ : Multiset (Finset V × Finset V)), 𝒮.card = 𝒮₁.card + 1 ∧
-      ∀ g : Finset V → ℝ, (𝒮.map (subVal g)).sum = subVal g (W, J) + (𝒮₁.map (subVal g)).sum) ∨
+      (∀ g : Finset V → ℝ, (𝒮.map (subVal g)).sum = subVal g (W, J) + (𝒮₁.map (subVal g)).sum) ∧
+      (𝒮 = (W, J) ::ₘ 𝒮₁ ∨ 𝒮 = (J, W) ::ₘ 𝒮₁)) ∨
     (∃ Y 𝒟₁, 𝒟 = ⟨W, Y⟩ ::ₘ 𝒟₁) := by
   -- Compare the coefficients of `h(W)`.
   let g : Finset V → ℝ := Pi.single W 1
@@ -183,9 +184,9 @@ public theorem Balanced.cancel {𝒵 : Multiset (Finset V)} {𝒟 : Multiset (Co
     refine .inr (.inl ?_)
     by_cases hX : X = W
     · exact ⟨Y, 𝒮₁, Multiset.card_cons _ _, fun g' => by
-        rw [Multiset.map_cons, Multiset.sum_cons, hX]⟩
+        rw [Multiset.map_cons, Multiset.sum_cons, hX], .inl (by rw [hX])⟩
     by_cases hY : Y = W
-    · refine ⟨X, 𝒮₁, Multiset.card_cons _ _, fun g' => ?_⟩
+    · refine ⟨X, 𝒮₁, Multiset.card_cons _ _, fun g' => ?_, .inr (by rw [hY])⟩
       rw [Multiset.map_cons, Multiset.sum_cons, hY]
       simp only [subVal, Finset.union_comm X W, Finset.inter_comm X W]
       ring

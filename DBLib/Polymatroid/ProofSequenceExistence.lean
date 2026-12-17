@@ -153,7 +153,7 @@ private theorem Balanced.exists_round_aux {𝒵 : Multiset (Finset V)} {𝒟 : M
     ∃ steps 𝒟' ℳ' 𝒮', steps ≠ [] ∧ steps.length ≤ 2 ∧
       IsProofSequence steps (⟨∅, W⟩ ::ₘ 𝒟) 𝒟' ∧ Balanced 𝒵 𝒟' ℳ' 𝒮' ∧
       𝒟'.card + ℳ'.card + 3 * 𝒮'.card + steps.length ≤ 𝒟.card + 1 + ℳ.card + 3 * 𝒮.card := by
-  rcases hBal.cancel hW hW𝒵 with ⟨X, Y, ℳ₁, rfl, hUnion⟩ | ⟨J, 𝒮₁, h𝒮Card, h𝒮Val⟩ | ⟨Y, 𝒟₁, rfl⟩
+  rcases hBal.cancel hW hW𝒵 with ⟨X, Y, ℳ₁, rfl, hUnion⟩ | ⟨J, 𝒮₁, h𝒮Card, h𝒮Val, _⟩ | ⟨Y, 𝒟₁, rfl⟩
   · -- A monotonicity term cancels `h(W)`.
     refine ⟨[.monotonicity X Y], 𝒟 + (ProofStep.monotonicity X Y).produces, ℳ₁, 𝒮,
       List.cons_ne_nil _ _, Nat.le_succ 1, ?_, fun g hg => ?_, ?_⟩
