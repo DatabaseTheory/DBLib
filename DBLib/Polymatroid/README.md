@@ -568,18 +568,32 @@ The proof evaluates the identity form at the function that is $0$ on $\mathcal{K
 on every other set. The collection of reachable sets and these two cases are from [[2](#ref-2)].
 There, every term with positive weight counts. The threshold is added here.
 
-### Postponing monotonicity
+### The number of source terms
 
-A monotonicity term that goes down from $X \cup Y$ to $X \ne \emptyset$ gives up $Y$ early. Some
-other term of the identity form uses $h(X)$, and it can use $h(X \cup Y)$ instead. Then $Y$ is given
-up later. Repeating this gives an identity in which every monotonicity term goes down to
-$\emptyset$ (`Balanced.exists_postponed`). It has as many targets and source terms as before, but:
+An integral Shannon-flow inequality may have many more source terms than its targets need. Let
+$\mathcal{Z}$ be its targets and $\mathcal{D}$ its source terms. Then some
+$\mathcal{D}' \subseteq \mathcal{D}$ with
 
-- A target $h(Z)$ may turn into $h(Z')$ for a larger set $Z' \supseteq Z$.
-- A source term $h(Y \mid X)$ may turn into $h(Y \mid X')$ for a larger set $X' \supseteq X$.
+$$\lvert \mathcal{D}' \rvert \le n^2 \lvert \mathcal{Z} \rvert$$
 
-The result and its proof are based on [[2](#ref-2)]. It will be used to bound the number of source
-terms that are needed.
+and the same targets $\mathcal{Z}$ also form an integral Shannon-flow inequality, with a new witness
+(`Balanced.exists_few_source_terms`).
+
+The proof first changes the identity form in two ways:
+
+- If more than $\lvert \mathcal{Z} \rvert$ source terms $h(Y)$ contain a variable $v$, keep
+  $\lvert \mathcal{Z} \rvert$ of them and condition the other source terms on $v$. So few source
+  terms are unconditional.
+- A monotonicity term that goes down from $X \cup Y$ to $X \ne \emptyset$ gives up $Y$ early. Some
+  other term uses $h(X)$, and it can use $h(X \cup Y)$ instead. Then $Y$ is given up later.
+  Repeating this, every monotonicity term goes down to $\emptyset$ (`Balanced.exists_postponed`).
+
+Evaluating the new identity at $h(X) = \lvert X \rvert - n$ for $X \ne \emptyset$ gives the bound.
+Both changes only condition source terms on larger sets and make targets larger, so the original
+ones can be put back at the end.
+
+The two changes are from [[2](#ref-2)], which bounds the weight of the conditioned source terms by
+$n^3 \lVert \lambda \rVert_1$.
 
 ## Files
 
@@ -600,7 +614,7 @@ terms that are needed.
 - [RoutePass.lean](RoutePass.lean): the proof sequence that follows a route.
 - [ShortProofSequence.lean](ShortProofSequence.lean): short proof sequences for one target.
 - [HeavyTerm.lean](HeavyTerm.lean): heavy targets and submodularity terms that can be reached.
-- [SourceSize.lean](SourceSize.lean): postponing monotonicity.
+- [SourceSize.lean](SourceSize.lean): how many source terms are needed.
 - [IntegralSolution.lean](IntegralSolution.lean): small integral solutions of linear systems.
 - [WitnessSize.lean](WitnessSize.lean): the size of a witness and the common denominator.
 - [Reset.lean](Reset.lean): the Reset Lemma.
