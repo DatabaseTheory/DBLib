@@ -81,12 +81,23 @@ are studied in [[1](#ref-1)].
 
 General polymatroids need not satisfy it.
 
-### Rank functions of lattices
+### Polymatroids from lattices
 
-Let $L$ be a lattice with a least element $\bot$ and a rank function $r$ taking values in
-$\mathbb{N}$. Assign an element $f(i)$ of $L$ to each $i \in V$, and define
+Let $L$ be a lattice with least element $\bot$, and let $f : V \to L$ be a function. It extends to
+finite sets $X \subseteq V$ by
 
-$$h(X) = r\Big(\bigvee_{i \in X} f(i)\Big)$$
+$$F(X) = \bigvee_{i \in X} f(i)$$
+
+Let $r : L \to \mathbb{R}$ be a function such that, for all $a, b \in L$,
+
+$$r(\bot) = 0$$
+
+$$r(a) \le r(b) \quad \text{if } a \le b \qquad \text{(monotone)}$$
+
+$$r(a \vee b) + r(a \wedge b) \le r(a) + r(b) \qquad \text{(submodular)}$$
+
+> **Theorem** (`ofLattice`). The composition $r \circ F$, which maps $X$ to $r(F(X))$, is a
+> polymatroid on $V$.
 
 #### Semimodular lattices
 
@@ -94,23 +105,20 @@ The lattice $L$ is *(upper) semimodular* if, whenever $a$ covers $a \wedge b$, t
 $a \vee b$ covers $b$. Here $x$ covers $y$ if $y \lt x$ with nothing strictly between them.
 Modular, distributive and geometric lattices are all semimodular.
 
-> **Theorem** (`latticeRank f`). If $L$ is semimodular, then $h$ is a polymatroid.
+> **Theorem** (`latticeRank`). If $L$ is semimodular and $r$ is its rank function, with values in
+> $\mathbb{N}$, then $r \circ F$ is a polymatroid on $V$.
 
-This holds because the rank function of a semimodular lattice is submodular [[6](#ref-6)]
-(`grade_sup_add_grade_inf_le`):
-
-$$r(a \vee b) + r(a \wedge b) \le r(a) + r(b)$$
-
-More generally, $r$ can be any monotone and submodular real-valued function on a lattice with
-$r(\bot) = 0$ (`ofLattice`).
+This is a special case of the previous theorem, because the rank function of a semimodular lattice
+is submodular [[6](#ref-6)] (`grade_sup_add_grade_inf_le`).
 
 #### Distributive lattices
 
-> **Theorem** (`isNormal_latticeRank`). If $L$ is distributive and $V$ is finite, then $h$ is a
-> normal polymatroid.
+> **Theorem** (`isNormal_latticeRank`). If $L$ is distributive, $r$ is its rank function and $V$ is
+> finite, then $r \circ F$ is a normal polymatroid.
 
-For example, if each $f(i)$ is a finite set, then $h(X) = \lvert \bigcup_{i \in X} f(i) \rvert$ is
-normal. Normal polymatroids on lattices, including distributive ones, are studied in [[1](#ref-1)].
+For example, if each $f(i)$ is a finite set, then the polymatroid that maps $X$ to
+$\lvert \bigcup_{i \in X} f(i) \rvert$ is normal. Normal polymatroids on lattices, including
+distributive ones, are studied in [[1](#ref-1)].
 
 ## Shannon inequalities
 
@@ -282,9 +290,27 @@ It remains to bound the integer $N$ that turns a rational inequality into an int
 >
 > whose witness has at most $2^n - 1$ nonzero weights and satisfies the bound above.
 
-In particular, $\log_2 N \le \log_2 N_0 + n 2^n$. The proof applies Cramer's rule to the balance
-equations, which have one equation for each nonempty subset of $V$ (`exists_nat_solution`). A
-similar bound, with the same argument, is in [[2](#ref-2)].
+In particular, $\log_2 N \le \log_2 N_0 + n 2^n$. A similar bound, with the same argument, is in
+[[2](#ref-2)]. The theorem follows from a lemma about linear systems.
+
+> **Lemma** (`exists_nat_solution`). Let $A$ be a matrix with $m$ rows and entries $-1$, $0$ or $1$,
+> and let $b$ be an integral vector. If $Ax = b$ has a solution $x \ge 0$, then for some integer $d$
+> with $1 \le d \le m!$, the system $Ay = d b$ has a solution $y$ in natural numbers with at most
+> $m$ nonzero entries.
+
+The proof has three steps.
+
+1. There is a solution $z \ge 0$ of $Az = b$ for which the columns of $A$ with nonzero weight are
+   linearly independent (`exists_basic_solution`). This is Carathéodory's theorem for cones.
+2. Such a solution has at most $m$ nonzero entries (`card_support_le_of_linearIndepOn`).
+3. By Cramer's rule, $d z$ is integral for some integer $d$ with $1 \le d \le m!$
+   (`exists_integral_multiple`). Take $y = d z$.
+
+The factor $d$ is needed. For example, $3 x_1 + 2 x_2 = 1$ has a solution $x \ge 0$, but none in
+natural numbers. Here $m! = 1$, so the bound on $d$ also needs the assumption on the entries of $A$.
+
+To bound $N$, apply the lemma to the balance equations multiplied by $N_0$. There is one equation
+for each nonempty subset of $V$, so $m = 2^n - 1$, and the unknowns are the weights of the witness.
 
 ## Proof sequences
 

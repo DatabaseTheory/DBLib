@@ -56,7 +56,11 @@ namespace Polymatroid
 
 variable {V : Type*} [DecidableEq V]
 
-/-- Apply a polymatroid to a finite set. -/
+/--
+Write `h X` for the value of a polymatroid `h` at a finite set `X`.
+Here `coe` is short for "coercion", since `h` is treated as a
+function.
+-/
 public instance : CoeFun (Polymatroid V) (fun _ => Finset V → ℝ) where
   coe := toFun
 
