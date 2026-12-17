@@ -46,7 +46,7 @@ least one. The edges are the sets with nonzero weight.
 private theorem sum_sum_single_mul (A B : Finset V) (t : ℝ) (G : Finset V → Finset V → ℝ) :
     ∑ X, ∑ Y, (if X = A then if Y = B then t else 0 else 0) * G X Y = t * G A B := by
   simp only [ite_mul, zero_mul, Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, if_true]
+    Finset.mem_univ, ite_true]
 
 /-
 The witness for the sets `F ∩ S`, by induction on `S`. A new
@@ -90,8 +90,8 @@ private theorem exists_cover_witness {w : Finset V → ℝ} (hw : ∀ F, 0 ≤ w
         · refine absurd ?_ h
           rw [hμ, zero_add]
           by_cases hX : X = S
-          · rw [if_pos hX, if_neg fun hY => hNew ⟨hX, hY⟩]
-          · rw [if_neg hX]
+          · rw [ite_eq_left hX, ite_eq_right fun hY => hNew ⟨hX, hY⟩]
+          · rw [ite_eq_right hX]
       · exact hW.ssubset X Y hμ
     · by_cases hσ : σ X Y = 0
       · rw [hσ, zero_add] at h
@@ -139,13 +139,13 @@ private theorem exists_cover_witness {w : Finset V → ℝ} (hw : ∀ F, 0 ≤ w
 private theorem sum_unconditional_mul (w : Finset V → ℝ) (G : Finset V → Finset V → ℝ) :
     ∑ X, ∑ Y, (if X = ∅ then w Y else 0) * G X Y = ∑ F, w F * G ∅ F := by
   simp only [ite_mul, zero_mul, Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, if_true]
+    Finset.mem_univ, ite_true]
 
 /- The target term of Shearer's inequality. -/
 private theorem sum_single_univ_mul (g : Finset V → ℝ) :
     ∑ B, (Pi.single Finset.univ 1 : Finset V → ℝ) B * g B = g Finset.univ := by
   simp only [Pi.single_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
-    if_true]
+    ite_true]
 
 /- The single target has unit weight. -/
 private theorem sum_single_univ : ∑ B, (Pi.single Finset.univ 1 : Finset V → ℝ) B = 1 := by
@@ -166,7 +166,7 @@ public theorem isShannonFlowInequality_iff_isFractionalEdgeCover {w : Finset V �
     intro hSF v
     have h := hSF.le (Polymatroid.dirac v)
     rw [sum_single_univ_mul, sum_unconditional_mul] at h
-    simp only [Polymatroid.cond_empty, Polymatroid.dirac_apply, Finset.mem_univ, if_true,
+    simp only [Polymatroid.cond_empty, Polymatroid.dirac_apply, Finset.mem_univ, ite_true,
       mul_ite, mul_one, mul_zero] at h
     rwa [Finset.sum_filter]
   · -- The witness for `S = V` balances the flow.

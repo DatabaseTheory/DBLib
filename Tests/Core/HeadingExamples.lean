@@ -31,17 +31,17 @@ local instance : Sorts Bool where
 /- The left heading gives attribute one the true sort. -/
 private abbrev leftHeading : Heading Nat Bool where
   attrs := {0, 1}
-  sort a := a.1 == 1
+  sort a := a.val == 1
 
 /- The same heading uses reversed attribute insertion. -/
 private abbrev reorderedHeading : Heading Nat Bool where
   attrs := {1, 0}
-  sort a := a.1 == 1
+  sort a := a.val == 1
 
 /- The right heading agrees on the shared attribute. -/
 private abbrev rightHeading : Heading Nat Bool where
   attrs := {1, 2}
-  sort a := a.1 == 1
+  sort a := a.val == 1
 
 /- An incompatible heading changes only the shared sort. -/
 private abbrev incompatibleHeading : Heading Nat Bool where

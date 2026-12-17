@@ -9,9 +9,7 @@ public import DBLib.Polymatroid.Instances
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Order.Grade
 public import Mathlib.Order.ModularLattice
-import Mathlib.Algebra.Order.SuccPred
 import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Nat.SuccPred
 import Mathlib.Order.Atoms
 
 /-!
@@ -123,7 +121,7 @@ upper semimodular lattice `L`.
 @[expose] public def latticeRank [IsUpperModularLattice L] [GradeMinOrder ℕ L] (f : V → L) :
     Polymatroid V :=
   ofLattice (fun a => (grade ℕ a : ℝ))
-    (by dsimp only; rw [grade_bot, Nat.bot_eq_zero, Nat.cast_zero])
+    (by rw [grade_bot, Nat.bot_eq_zero, Nat.cast_zero])
     (fun _ _ hab => Nat.cast_le.mpr (grade_mono hab))
     (fun a b => by
       rw [← Nat.cast_add, ← Nat.cast_add, Nat.cast_le]
@@ -162,7 +160,7 @@ private theorem exists_grade_inf_eq_add_hitting [Finite V] (f : V → L) {x z : 
       exact ⟨i, Finset.mem_inter.mpr ⟨hiX, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩⟩⟩
   rw [hitting_apply]
   by_cases hLe : X.sup f ⊓ z ≤ x
-  · rw [if_neg fun hNe => hHit.mp hNe hLe, add_zero,
+  · rw [ite_eq_right fun hNe => hHit.mp hNe hLe, add_zero,
       le_antisymm (le_inf inf_le_left hLe) (inf_le_inf_left _ hxz.le)]
   · have hSup : x ⊔ X.sup f ⊓ z = z :=
       (hxz.eq_or_eq le_sup_left (sup_le hxz.le inf_le_right)).resolve_left
@@ -170,7 +168,7 @@ private theorem exists_grade_inf_eq_add_hitting [Finite V] (f : V → L) {x z : 
     have hCov : x ⊓ (X.sup f ⊓ z) ⋖ X.sup f ⊓ z :=
       inf_covBy_of_covBy_sup_left (hSup.symm ▸ hxz)
     rw [inf_left_comm, inf_eq_left.mpr hxz.le] at hCov
-    rw [if_pos (hHit.mpr hLe), ← Order.covBy_iff_add_one_eq.mp (hCov.grade ℕ), Nat.cast_add,
+    rw [ite_eq_left (hHit.mpr hLe), ← Order.covBy_iff_add_one_eq.mp (hCov.grade ℕ), Nat.cast_add,
       Nat.cast_one]
 
 /- Climbing from `x` to `y` adds a normal polymatroid to the rank. -/
@@ -181,7 +179,7 @@ private theorem exists_isNormal_grade_inf_eq_add [Finite V] (f : V → L) {x y :
   | zero =>
     obtain rfl | hLt := hxy.eq_or_lt
     · exact ⟨hitting ∅, isNormal_hitting ∅, fun X => by
-        rw [hitting_apply, Finset.inter_empty, if_neg Finset.not_nonempty_empty, add_zero]⟩
+        rw [hitting_apply, Finset.inter_empty, ite_eq_right Finset.not_nonempty_empty, add_zero]⟩
     · have := grade_strictMono (𝕆 := ℕ) hLt
       omega
   | succ n ih =>
@@ -197,7 +195,7 @@ private theorem exists_isNormal_grade_inf_eq_add [Finite V] (f : V → L) {x y :
         · exact isNormal_hitting W
         · exact hk
       · rw [hkEq, hW, conic_apply, Fintype.sum_bool, Pi.one_apply, Pi.one_apply, one_mul, one_mul,
-          if_pos rfl, if_neg Bool.false_ne_true, add_assoc, add_comm (k X)]
+          ite_eq_left rfl, ite_eq_right Bool.false_ne_true, add_assoc, add_comm (k X)]
 
 /--
 On a finite ground set, the rank function of a distributive

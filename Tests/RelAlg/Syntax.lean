@@ -44,8 +44,9 @@ example {left right : RawRAExpr Rel α ι δ} {H : Heading α ι}
 
 /- Attribute equality uses the public condition API. -/
 example (H : Heading α ι) (a b : H.attrs) (hSort : H.sort a = H.sort b) :
-    Condition.WellFormed H (.equalAttrs a.1 b.1 : Condition α ι δ) :=
-  (Condition.wellFormed_equalAttrs_iff H a.1 b.1).mpr ⟨a.2, b.2, hSort⟩
+    Condition.WellFormed H (.equalAttrs a.val b.val : Condition α ι δ) :=
+  (Condition.wellFormed_equalAttrs_iff H a.val b.val).mpr
+    ⟨a.property, b.property, hSort⟩
 
 /- The condition specification stays hidden to clients. -/
 example (H : Heading α ι) :
@@ -80,7 +81,7 @@ private def mentionedRelations : RawRAExpr Rel α ι δ → Finset Rel
 example (expr : RAExpr Γ δ) : mentionedRelations expr.raw ⊆ Γ.relations := by
   induction expr using RAExpr.induction with
   | hRelation X =>
-      exact Finset.singleton_subset_iff.mpr X.2
+      exact Finset.singleton_subset_iff.mpr X.property
   | hEmpty H => exact Finset.empty_subset _
   | hTop => exact Finset.empty_subset _
   | hSingleton attr constant => exact Finset.empty_subset _

@@ -152,14 +152,14 @@ private abbrev kernelTestSchema :
     Schema KernelTestRel KernelTestAttr KernelTestSort where
   relations := {.left, .right, .incompatible, .truth, .falsity}
   headingOf X :=
-    { attrs := match X.1 with
+    { attrs := match X.val with
         | .left => {.key, .flag}
         | .right => {.key, .payload}
         | .incompatible => {.key}
         | .truth => ∅
         | .falsity => ∅
         | .missing => ∅
-      sort := fun a => kernelTestSort X.1 a.1 }
+      sort := fun a => kernelTestSort X.val a.val }
 
 /- The member-indexed name of the left input relation. -/
 private abbrev kernelTestLeft : kernelTestSchema.relations :=
@@ -716,7 +716,7 @@ private abbrev carrier : Empty → Type := Empty.elim
 /- No relation headings need to be assigned. -/
 private abbrev schema : Schema Empty Empty Empty where
   relations := ∅
-  headingOf X := Empty.elim X.1
+  headingOf X := Empty.elim X.val
 
 /- Nullary truth checks and converts in an empty schema. -/
 example : Option.isSome

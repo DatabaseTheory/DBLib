@@ -11,6 +11,11 @@ public import DBLib.Core.Instance
 Fixed active domains contain explicitly supplied constants
 and every cell of the whole database instance. The family
 is independent of an algebra construction or recursion.
+
+Key declarations:
+
+* `RelAlg.activeDomain`
+* `RelAlg.mem_activeDomain`
 -/
 
 

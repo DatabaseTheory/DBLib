@@ -66,12 +66,12 @@ public theorem exists_basic_solution {K E ι : Type*} [Field K] [LinearOrder K]
       rw [← h]
       refine Finset.sum_congr rfl fun j _ => ?_
       by_cases hj : x j = 0
-      · rw [if_pos hj, if_neg (not_not.mpr hj), zero_smul, smul_zero]
-      · rw [if_neg hj, if_pos hj, mul_smul]
+      · rw [ite_eq_left hj, ite_eq_right (not_not.mpr hj), zero_smul, smul_zero]
+      · rw [ite_eq_right hj, ite_eq_left hj, mul_smul]
     have hxi := (Finset.mem_filter.mp hiMem).2
     rcases lt_or_gt_of_ne hi with hNeg | hPos
-    · exact ⟨_, hSum (-1), fun j hj => if_pos hj, i, by rw [if_neg hxi]; linarith⟩
-    · exact ⟨_, hSum 1, fun j hj => if_pos hj, i, by rwa [if_neg hxi, one_mul]⟩
+    · exact ⟨_, hSum (-1), fun j hj => ite_eq_left hj, i, by rw [ite_eq_right hxi]; linarith⟩
+    · exact ⟨_, hSum 1, fun j hj => ite_eq_left hj, i, by rwa [ite_eq_right hxi, one_mul]⟩
   -- Move against `f` until the first weight reaches zero.
   obtain ⟨k, hk, hMin⟩ := (Finset.univ.filter fun j => 0 < f j).exists_min_image
     (fun j => x j / f j) ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩⟩
@@ -141,7 +141,7 @@ public theorem exists_nat_solution {K m ι : Type*} [Field K] [LinearOrder K]
   let B : Matrix m m ℤ := fun i k => C i (e k)
   have hDet : B.det ≠ 0 := fun h => by
     have hUnit : IsUnit (B.map (Int.castRingHom K)) :=
-      Matrix.linearIndependent_cols_iff_isUnit.mp (hs.linearIndependent.comp e e.injective)
+      Matrix.linearIndependent_col_iff_isUnit.mp (hs.linearIndependent.comp e e.injective)
     have hDetUnit := (Matrix.isUnit_iff_isUnit_det _).mp hUnit
     rw [← RingHom.mapMatrix_apply, ← RingHom.map_det, h, map_zero] at hDetUnit
     exact not_isUnit_zero hDetUnit

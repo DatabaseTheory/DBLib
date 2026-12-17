@@ -246,12 +246,12 @@ private theorem heading_project
   intro a
   rw [Heading.lookup_project]
   by_cases ha : a ∈ (heading name xs ys).attrs
-  · rw [if_pos ha]
+  · rw [ite_eq_left ha]
     rw [heading_attrs name xs ys (hys.trans hzs)] at ha
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp ha
     rw [heading_lookup name xs hName zs hzs (hys hx),
       heading_lookup name xs hName ys (hys.trans hzs) hx]
-  · rw [if_neg ha, Heading.lookup_of_not_mem _ _ ha]
+  · rw [ite_eq_right ha, Heading.lookup_of_not_mem _ _ ha]
 
 /- Context joins follow union of their variables. -/
 private theorem heading_union
@@ -385,7 +385,6 @@ private theorem tuple_eq_iff
   · intro h x hx
     have hValue := congrArg (fun t =>
       SortedTuple.value? t (name x)) h
-    dsimp only at hValue
     rw [tuple_value name xs hName ys hys σ hx,
       tuple_value name xs hName ys hys σ' hx] at hValue
     exact sigma_mk_injective (Option.some.inj hValue)
@@ -624,8 +623,8 @@ private theorem containsValue_projectColumn (X : Γ.relations) (b : Γ.attrs X)
     (I : Instance Γ δ) (v : DataValue δ) :
     ContainsValue (projectColumn X b) I b.val v ↔
       ∃ t ∈ I X, v = ⟨Γ.sort X b, t b⟩ := by
-  rw [projectColumn, containsValue_alignHeading, containsValue_project _ _ _ _ _
-    (Finset.mem_singleton_self _)]
+  erw [projectColumn, containsValue_alignHeading,
+    containsValue_project _ _ _ _ _ (Finset.mem_singleton_self _)]
   simp only [containsValue_iff, RAExpr.eval_relation]
   constructor
   · rintro ⟨t, ht, hValue⟩
@@ -675,8 +674,8 @@ private theorem containsValue_moveColumn (X : Γ.relations) (b : Γ.attrs X)
   unfold moveColumn
   split
   · rename_i h
-    rw [containsValue_alignHeading, h, containsValue_projectColumn]
-  · rw [containsValue_alignHeading, containsValue_rename,
+    erw [containsValue_alignHeading, h, containsValue_projectColumn]
+  · erw [containsValue_alignHeading, containsValue_rename,
       containsValue_projectColumn]
 
 omit [Interpretation δ] in
@@ -746,7 +745,7 @@ private theorem containsValue_unionMany (H : Heading α ι)
     let hTail := fun e he => h e (List.mem_cons_of_mem _ he)
     change ContainsValue ((alignHeading e H (h e (List.mem_cons_self ..))).union
       (unionMany H es hTail) rfl) I a v ↔ _
-    rw [containsValue_union, containsValue_alignHeading, ih]
+    erw [containsValue_union, containsValue_alignHeading, ih]
     constructor
     · rintro (hHead | ⟨e', he', hRead⟩)
       · exact ⟨e, List.mem_cons_self .., hHead⟩
@@ -914,7 +913,7 @@ private theorem containsValue_constantColumn (a : α) (s : ι) (c : DataValue δ
       (⟨s, d⟩ : DataValue δ) = c := by
   unfold constantColumn
   split
-  · rw [containsValue_rehead, containsValue_singleton]
+  · erw [containsValue_rehead, containsValue_singleton]
   · rename_i h
     rw [containsValue_empty]
     constructor
@@ -1031,21 +1030,21 @@ private theorem unaryDomainRaw_eq (Γ : Schema Rel α ι)
     intro c _
     simp only [Function.comp_apply]
     by_cases h : c.sort = s
-    · rw [if_pos h, constantColumn, dif_pos h]
+    · rw [ite_eq_left h, constantColumn, dite_eq_left h]
       rfl
-    · rw [if_neg h, constantColumn, dif_neg h]
+    · rw [ite_eq_right h, constantColumn, dite_eq_right h]
       rfl
   · apply List.map_congr_left
     intro p _
     simp only [Function.comp_apply]
     by_cases hSort : Γ.sort p.1 p.2 = s
-    · rw [if_pos hSort, schemaColumn, dif_pos hSort]
+    · rw [ite_eq_left hSort, schemaColumn, dite_eq_left hSort]
       by_cases hName : a = p.2.val
-      · simpa only [rehead, RAExpr.raw, if_pos hName] using
+      · simpa only [rehead, RAExpr.raw, ite_eq_left hName] using
           (raw_moveColumn p.1 p.2 a).symm
-      · simpa only [rehead, RAExpr.raw, if_neg hName] using
+      · simpa only [rehead, RAExpr.raw, ite_eq_right hName] using
           (raw_moveColumn p.1 p.2 a).symm
-    · rw [if_neg hSort, schemaColumn, dif_neg hSort]
+    · rw [ite_eq_right hSort, schemaColumn, dite_eq_right hSort]
       rfl
 
 /- The raw domain has the exact unary heading. -/
@@ -1286,7 +1285,7 @@ private theorem mem_productColumns (Γ : Schema Rel α ι)
   | nil =>
     change t ∈ (rehead RAExpr.top (columnHeading H [])
       (columnHeading_nil H).symm).eval I ↔ _
-    rw [mem_rehead_iff]
+    erw [mem_rehead_iff]
     constructor
     · intro _ b
       exact False.elim (Finset.notMem_empty _ b.property)
@@ -1304,10 +1303,10 @@ private theorem mem_productColumns (Γ : Schema Rel α ι)
       ((unaryDomain Γ C b.val (H.sort b)).join (productColumns Γ C H bs)
         (columnCompatible H b bs))
       (columnHeading H (b :: bs)) (columnHeading_cons H b bs)).eval I ↔ _
-    rw [mem_rehead_iff]
+    erw [mem_rehead_iff]
     constructor
     · rintro ⟨w, hw, hValues⟩ c
-      rw [RAExpr.eval_join] at hw
+      erw [RAExpr.eval_join] at hw
       obtain ⟨u, hu, v, hv, _, hMerge⟩ :=
         (RelAlg.FinRelation.mem_naturalJoin _ _ _ w).mp hw
       subst w
@@ -1356,7 +1355,7 @@ private theorem mem_productColumns (Γ : Schema Rel α ι)
         exact (SortedTuple.value?_of_mem (δ := δ) u b.val ha).trans
           (SortedTuple.value?_of_mem (δ := δ) v b.val hb).symm
       refine ⟨RelAlg.Tuple.merge u v, ?_, ?_⟩
-      · rw [RAExpr.eval_join]
+      · erw [RAExpr.eval_join]
         exact (RelAlg.FinRelation.mem_naturalJoin _ _ _ _).mpr
           ⟨u, hu, v, hv, hAgree, rfl⟩
       · intro a
@@ -1418,8 +1417,8 @@ private theorem columnHeading_all (H : Heading α ι) :
   change (H.project _ _).lookup a = H.lookup a
   rw [Heading.lookup_project, columnAttrs_all]
   by_cases ha : a ∈ H.attrs
-  · rw [if_pos ha]
-  · rw [if_neg ha, Heading.lookup_of_not_mem _ _ ha]
+  · rw [ite_eq_left ha]
+  · rw [ite_eq_right ha, Heading.lookup_of_not_mem _ _ ha]
 
 /--
 Build all tuples whose cells belong to the fixed domains.
@@ -1458,7 +1457,7 @@ private theorem mem_domainProduct (Γ : Schema Rel α ι)
           (⟨H.sort b, t b⟩ : DataValue δ) = ⟨Γ.sort X c, u c⟩ := by
   change t ∈ (rehead (productColumns Γ C H (allColumns H)) H
     (columnHeading_all H)).eval I ↔ ActiveTuple C I t
-  rw [mem_rehead_iff]
+  erw [mem_rehead_iff]
   constructor
   · rintro ⟨u, hu, hValues⟩ b
     have hb : b.val ∈ (columnHeading H (allColumns H)).attrs := by
@@ -1541,10 +1540,10 @@ private theorem mem_pad (C : List (DataValue δ)) (e : RAExpr Γ δ)
   rw [← mem_domainProduct_activeDomain Γ C K I u]
   change u ∈ (rehead (e.join (domainProduct Γ C K) hCompatible) K
     (Heading.join_eq_right e.heading K hCompatible hSubset)).eval I ↔ _
-  rw [mem_rehead_iff]
+  erw [mem_rehead_iff]
   constructor
   · rintro ⟨w, hw, hValues⟩
-    rw [RAExpr.eval_join] at hw
+    erw [RAExpr.eval_join] at hw
     obtain ⟨t₁, ht, v, hv, hJoined, hMerge⟩ :=
       (RelAlg.FinRelation.mem_naturalJoin _ _ _ w).mp hw
     subst w
@@ -1569,7 +1568,7 @@ private theorem mem_pad (C : List (DataValue δ)) (e : RAExpr Γ δ)
     exact ⟨hTarget ▸ hv, hSource ▸ ht⟩
   · rintro ⟨hTarget, hSource⟩
     refine ⟨RelAlg.Tuple.merge t u, ?_, ?_⟩
-    · rw [RAExpr.eval_join]
+    · erw [RAExpr.eval_join]
       exact (RelAlg.FinRelation.mem_naturalJoin _ _ _ _).mpr
         ⟨_, hSource, _, hTarget, hAgree, rfl⟩
     · intro a
@@ -1879,7 +1878,7 @@ private theorem mem_raw_union (H : Heading α ι)
         t ∈ (⟨f, H, hf⟩ : RAExpr Γ δ).eval I := by
   change t ∈ ((⟨e, H, he⟩ : RAExpr Γ δ).union ⟨f, H, hf⟩ rfl).eval I ↔ _
   rw [RAExpr.eval_union]
-  simpa only [RelAlg.FinRelation.reindex_self] using
+  simpa only [RelAlg.FinRelation.reindex_self] using!
     (RelAlg.FinRelation.mem_union rfl
       ((⟨e, H, he⟩ : RAExpr Γ δ).eval I)
       ((⟨f, H, hf⟩ : RAExpr Γ δ).eval I) t)
@@ -1895,7 +1894,7 @@ private theorem mem_raw_difference (H : Heading α ι)
   change t ∈
     ((⟨e, H, he⟩ : RAExpr Γ δ).difference ⟨f, H, hf⟩ rfl).eval I ↔ _
   rw [RAExpr.eval_difference]
-  simpa only [RelAlg.FinRelation.reindex_self] using
+  simpa only [RelAlg.FinRelation.reindex_self] using!
     (RelAlg.FinRelation.mem_difference rfl
       ((⟨e, H, he⟩ : RAExpr Γ δ).eval I)
       ((⟨f, H, hf⟩ : RAExpr Γ δ).eval I) t)
@@ -2113,13 +2112,13 @@ private theorem projected_context_values
       (heading_attrs_mono name xs ys zs hSubset) a
   rw [hProject]
   by_cases ha : a ∈ (heading name xs ys).attrs
-  · rw [if_pos ha]
+  · rw [ite_eq_left ha]
     rw [heading_attrs name xs ys
       (hSubset.trans hAllocated)] at ha
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp ha
     rw [tuple_value name xs hName zs hAllocated σ (hSubset hx),
       tuple_value name xs hName ys (hSubset.trans hAllocated) σ hx]
-  · rw [if_neg ha, SortedTuple.value?_of_not_mem _ _ ha]
+  · rw [ite_eq_right ha, SortedTuple.value?_of_not_mem _ _ ha]
 
 omit [LinearOrder Rel] [LinearOrder α] in
 /- Projection existentially forgets other variables. -/
@@ -2142,7 +2141,7 @@ private theorem mem_projectContext
   change tuple name xs ys σ ∈
     (projectContext name xs hName ys zs hSubset hAllocated e h).eval I ↔ _
   unfold projectContext
-  rw [mem_rehead, RAExpr.eval_project]
+  erw [mem_rehead, RAExpr.eval_project]
   constructor
   · rintro ⟨u, hu, hValues⟩
     obtain ⟨t, ht, rfl⟩ := (RelAlg.FinRelation.mem_project _ _ _ u).mp hu
@@ -2496,9 +2495,9 @@ private theorem project_merge_left_values {H K : Heading α ι}
         else none := RelAlg.Tuple.value?_project _ _ _ a
   rw [hProject]
   by_cases ha : a ∈ H.attrs
-  · rw [if_pos ha]
+  · rw [ite_eq_left ha]
     exact RelAlg.Tuple.value?_merge_left (δ := δ) t u ha
-  · rw [if_neg ha]
+  · rw [ite_eq_right ha]
     exact (SortedTuple.value?_of_not_mem (δ := δ) t a ha).symm
 
 end RelAlg
@@ -2626,11 +2625,11 @@ private theorem mem_formatOutput
     H (Heading.project_join_left H K) I t).trans ?_
   constructor
   · rintro ⟨v, hv, hValues⟩
-    rw [RAExpr.eval_project] at hv
+    erw [RAExpr.eval_project] at hv
     obtain ⟨w, hw, rfl⟩ := (RelAlg.FinRelation.mem_project _ _ _ v).mp hv
-    rw [RAExpr.eval_select] at hw
+    erw [RAExpr.eval_select] at hw
     obtain ⟨hJoin, hSat⟩ := (RelAlg.FinRelation.mem_select _ _ w).mp hw
-    rw [RAExpr.eval_join] at hJoin
+    erw [RAExpr.eval_join] at hJoin
     obtain ⟨u, hu, v, hContextMem, _, rfl⟩ :=
       (RelAlg.FinRelation.mem_naturalJoin _ _ _ w).mp hJoin
     have hOutput : u = t := by
@@ -2648,20 +2647,20 @@ private theorem mem_formatOutput
   · rintro ⟨hOutput, σ, hBody, hMatches⟩
     let u := tuple name xs ys σ
     have hJoin : RelAlg.Tuple.merge t u ∈ joined.eval I := by
-      rw [RAExpr.eval_join]
+      erw [RAExpr.eval_join]
       exact (RelAlg.FinRelation.mem_naturalJoin _ _ _ _).mpr
         ⟨t, hOutput, u, hBody,
           output_contextAgree name xs ys hys H hAvoid t u,
           rfl⟩
     have hSelected : RelAlg.Tuple.merge t u ∈ selected.eval I := by
-      rw [RAExpr.eval_select]
+      erw [RAExpr.eval_select]
       exact (RelAlg.FinRelation.mem_select _ _ _).mpr
         ⟨hJoin, (outputConditions_sat_merge name xs hName ys hys
           H hAvoid out (fun a x hx => (hSorts a x hx).choose) hVars
           t σ).mpr hMatches⟩
     refine ⟨RelAlg.Tuple.project (RelAlg.Tuple.merge t u) H.attrs
       (Heading.left_subset_join H K), ?_, ?_⟩
-    · rw [RAExpr.eval_project]
+    · erw [RAExpr.eval_project]
       exact (RelAlg.FinRelation.mem_project _ _ _ _).mpr ⟨_, hSelected, rfl⟩
     · exact project_merge_left_values t u
 
@@ -2810,7 +2809,7 @@ private theorem equalityRaw_hasHeading (Γ : Schema Rel α ι)
           hSort.symm)
     | const d =>
       simpa only [RelCalc.Term.freeVars, Finset.empty_union,
-        VariableContext.heading_empty] using
+        VariableContext.heading_empty] using!
         (constantEqualityRaw_hasHeading (Γ := Γ) scratch c d hSort)
 
 /- Package equality at its computed variable context. -/
@@ -2988,7 +2987,7 @@ private theorem relationRaw_hasHeading (Γ : Schema Rel α ι)
           (domainProductRaw_hasHeading Γ C K) hCompatible) hCondition)
       (Heading.right_subset_join _ _)
     rw [Heading.project_join_right _ _ hCompatible] at hResult
-    simpa only [relationRaw, if_pos X.property] using hResult
+    simpa only [relationRaw, ite_eq_left X.property] using hResult
 
 /-
 Package a relation atom at its computed variable context.
@@ -3131,7 +3130,7 @@ private theorem mem_selectedContext (C : List (DataValue δ))
       (∀ x ∈ ys, σ x ∈ RelAlg.activeDomain C I x.sort) ∧
         condition.Sat (VariableContext.heading name xs ys)
           (v) := by
-  rw [RAExpr.eval_select]
+  erw [RAExpr.eval_select]
   exact (RelAlg.FinRelation.mem_select _ _ _).trans
     (and_congr (RelAlg.mem_contextProduct C name xs ys hys I σ v hMatches)
       Iff.rfl)
@@ -3146,12 +3145,12 @@ private theorem mem_constantEquality (a : α) (c d : DataValue δ)
     (.equalConst a ⟨d.sort, d.value⟩) (constantEquality_condition a c d hSort)
   change t ∈ (alignHeading (e.project ∅ (Finset.empty_subset _))
     Heading.empty (Heading.project_empty e.heading)).eval I ↔ _
-  rw [mem_alignHeading]
+  erw [mem_alignHeading]
   constructor
   · rintro ⟨v, hv, _⟩
     rw [RAExpr.eval_project] at hv
     obtain ⟨u, hu, _⟩ := (RelAlg.FinRelation.mem_project _ _ _ v).mp hv
-    rw [RAExpr.eval_select] at hu
+    erw [RAExpr.eval_select] at hu
     obtain ⟨hMem, hSat⟩ := (RelAlg.FinRelation.mem_select _ _ u).mp hu
     rw [RAExpr.eval_singleton] at hMem
     obtain rfl := Finset.mem_singleton.mp hMem
@@ -3163,7 +3162,7 @@ private theorem mem_constantEquality (a : α) (c d : DataValue δ)
   · intro hEqual
     let u : SortedTuple (Heading.singleton a c.sort) δ := fun _ => c.value
     have hu : u ∈ e.eval I := by
-      rw [RAExpr.eval_select]
+      erw [RAExpr.eval_select]
       apply (RelAlg.FinRelation.mem_select _ _ _).mpr
       constructor
       · rw [RAExpr.eval_singleton]
@@ -3190,7 +3189,7 @@ private theorem mem_constantEquality_context (a : α) (c d : DataValue δ)
         (alignHeading (constantEquality a c d hSort)
           (VariableContext.heading name xs ∅)
           (VariableContext.heading_empty name xs).symm).eval I ↔ c = d := by
-  rw [mem_alignHeading]
+  erw [mem_alignHeading]
   constructor
   · rintro ⟨t, ht, _⟩
     exact (mem_constantEquality a c d hSort I t).mp ht
@@ -3463,9 +3462,9 @@ private theorem project_merge_values {H K : Heading α ι}
       else none := RelAlg.Tuple.value?_project _ _ _ _
   rw [hProject]
   by_cases ha : a ∈ K.attrs
-  · rw [if_pos ha]
+  · rw [ite_eq_left ha]
     exact RelAlg.Tuple.value?_merge_right (δ := δ) hCompatible t u hAgree ha
-  · rw [if_neg ha]
+  · rw [ite_eq_right ha]
     exact (SortedTuple.value?_of_not_mem (δ := δ) u a ha).symm
 
 variable [LinearOrder Rel] [LinearOrder α]
@@ -3516,7 +3515,7 @@ private theorem mem_relation (C : List (DataValue δ))
       apply RAExpr.ext
       change relationRaw Γ C name xs
         X.val args = _
-      simp only [relationRaw, if_pos X.property]
+      simp only [relationRaw, ite_eq_left X.property]
       rfl
     have hResults := congrArg (fun e : RAExpr Γ δ =>
       (⟨e.heading, e.eval I⟩ : Σ H, SortedRelation H δ)) hExpr
@@ -3529,13 +3528,13 @@ private theorem mem_relation (C : List (DataValue δ))
     rw [RelCalc.RawFormula.satIn_iff, RelCalc.RawFormula.sat_rel]
     constructor
     · rintro ⟨projected, hv, hValues⟩
-      rw [RAExpr.eval_project] at hv
+      erw [RAExpr.eval_project] at hv
       obtain ⟨w, hw, rfl⟩ :=
         (RelAlg.FinRelation.mem_project (selected.eval I) K.attrs
           (Heading.right_subset_join _ _) projected).mp hv
-      rw [RAExpr.eval_select] at hw
+      erw [RAExpr.eval_select] at hw
       obtain ⟨hJoin, hSat⟩ := (RelAlg.FinRelation.mem_select _ _ w).mp hw
-      rw [RAExpr.eval_join] at hJoin
+      erw [RAExpr.eval_join] at hJoin
       obtain ⟨t, ht, u, hu, hAgree, rfl⟩ :=
         (RelAlg.FinRelation.mem_naturalJoin _ _ _ w).mp hJoin
       have hContext : u = v := by
@@ -3559,17 +3558,17 @@ private theorem mem_relation (C : List (DataValue δ))
           hRange
       have hAgree := relation_contextAgree name xs ys hVars X hAvoidX t u
       have hJoin : RelAlg.Tuple.merge t u ∈ joined.eval I := by
-        rw [RAExpr.eval_join]
+        erw [RAExpr.eval_join]
         apply (RelAlg.FinRelation.mem_naturalJoin _ _ _ _).mpr
         exact ⟨t, (RAExpr.eval_relation X I).symm ▸ ht, u, hu, hAgree, rfl⟩
       have hSelected : RelAlg.Tuple.merge t u ∈ selected.eval I := by
-        rw [RAExpr.eval_select]
+        erw [RAExpr.eval_select]
         apply (RelAlg.FinRelation.mem_select _ _ _).mpr
         exact ⟨hJoin, (argumentConditions_merge_sat name xs X args hAvoidX
           hVars hSorts t σ v hMatches).mpr hArgs⟩
       refine ⟨RelAlg.Tuple.project (RelAlg.Tuple.merge t u) K.attrs
         (Heading.right_subset_join _ _), ?_, ?_⟩
-      · rw [RAExpr.eval_project]
+      · erw [RAExpr.eval_project]
         exact (RelAlg.FinRelation.mem_project _ _ _ _).mpr
           ⟨_, hSelected, rfl⟩
       · exact project_merge_values hCompatible t u hAgree
@@ -3932,7 +3931,7 @@ private theorem mem_equality_adom (q : RelCalc.Query Γ δ)
         (equality Γ q.raw.body.constants fresh hFresh A xs
           t u hSort hVars).eval I ↔
       (RelCalc.RawFormula.eq t u).SatIn (q.adom I) I σ := by
-  simpa only [q.activeDomain_eq_adom I] using
+  simpa only [q.activeDomain_eq_adom I] using!
     (AlgebraicAtoms.mem_equality q.raw.body.constants
       (assign fresh A xs) xs
       (assign_injective fresh hFresh A xs) (fresh ∅) t u hSort hVars I σ v
@@ -3959,7 +3958,7 @@ private theorem mem_relation_adom (q : RelCalc.Query Γ δ)
         (relation Γ q.raw.body.constants fresh hFresh A xs
           hReserved name args hVars h).eval I ↔
       (RelCalc.RawFormula.rel name args).SatIn (q.adom I) I σ := by
-  simpa only [q.activeDomain_eq_adom I] using
+  simpa only [q.activeDomain_eq_adom I] using!
     (AlgebraicAtoms.mem_relation q.raw.body.constants
       (assign fresh A xs) xs
       (assign_injective fresh hFresh A xs) name args
@@ -4360,7 +4359,7 @@ private theorem mem_existsContext_adom (q : Query Γ δ)
           contextTuple fresh A xs ys (σ.update x d) ∈
             (⟨e, heading (assign fresh A xs) xs ys, h⟩ : RAExpr Γ δ).eval I :=
   by
-  simpa only [RelAlg.mem_activeDomain, RelCalc.Query.mem_adom] using
+  simpa only [RelAlg.mem_activeDomain, RelCalc.Query.mem_adom] using!
     RelAlg.mem_existsContext q.raw.body.constants (assign fresh A xs) xs
       (assign_injective fresh hFresh A xs) hxs ys x hAllocated e h I σ
 
@@ -4411,7 +4410,7 @@ private theorem mem_forallContext_adom (q : Query Γ δ)
           contextTuple fresh A xs ys (σ.update x d) ∈
             (⟨e, heading (assign fresh A xs) xs ys, h⟩ : RAExpr Γ δ).eval I :=
   by
-  simpa only [RelAlg.mem_activeDomain, RelCalc.Query.mem_adom] using
+  simpa only [RelAlg.mem_activeDomain, RelCalc.Query.mem_adom] using!
     RelAlg.mem_forallContext q.raw.body.constants (assign fresh A xs) xs
       (assign_injective fresh hFresh A xs) hxs ys x hAllocated e h I σ
 
@@ -4466,6 +4465,83 @@ variable {Rel α ι : Type}
 variable [RelationNames Rel] [Attributes α] [Sorts ι]
 variable [LinearOrder Rel] [LinearOrder α]
 variable {δ : ι → Type} [Interpretation δ] {Γ : Schema Rel α ι}
+
+/-
+Implication takes the union of the consequent with
+the antecedent's complement in the shared context.
+-/
+private theorem compileFormula_implies_correct (q : Query Γ δ)
+    (fresh : Finset α → α) (hFresh : ∀ A, fresh A ∉ A)
+    (A : Finset α) (xs : List (SortedVar ι))
+    (hReserved : ∀ X : Γ.relations, Γ.attrs X ⊆ A) (I : Instance Γ δ)
+    {φ ψ : RawFormula Rel α ι δ} (hφ : φ.WellFormed Γ) (hψ : ψ.WellFormed Γ)
+    (hVars : φ.allVars ∪ ψ.allVars ⊆ xs.toFinset) (σ : Assignment δ)
+    (ihφ : ∀ h : φ.allVars ⊆ xs.toFinset,
+      contextTuple fresh A xs φ.freeVars σ ∈
+          (⟨compileFormula Γ q.raw.body.constants fresh A xs φ,
+            heading (assign fresh A xs) xs φ.freeVars,
+            compileFormula_hasHeading Γ q.raw.body.constants
+              fresh hFresh A xs hReserved hφ h⟩ : RAExpr Γ δ).eval I ↔
+        φ.SatIn (q.adom I) I σ)
+    (ihψ : ∀ h : ψ.allVars ⊆ xs.toFinset,
+      contextTuple fresh A xs ψ.freeVars σ ∈
+          (⟨compileFormula Γ q.raw.body.constants fresh A xs ψ,
+            heading (assign fresh A xs) xs ψ.freeVars,
+            compileFormula_hasHeading Γ q.raw.body.constants
+              fresh hFresh A xs hReserved hψ h⟩ : RAExpr Γ δ).eval I ↔
+        ψ.SatIn (q.adom I) I σ) :
+    contextTuple fresh A xs (φ.freeVars ∪ ψ.freeVars) σ ∈
+        (⟨compileFormula Γ q.raw.body.constants fresh A xs (.implies φ ψ),
+          heading (assign fresh A xs) xs (φ.freeVars ∪ ψ.freeVars),
+          compileFormula_hasHeading Γ q.raw.body.constants
+            fresh hFresh A xs hReserved (.implies hφ hψ) hVars⟩ :
+              RAExpr Γ δ).eval I ↔
+      (RawFormula.implies φ ψ).SatIn (q.adom I) I σ := by
+  classical
+  have hφVars : φ.allVars ⊆ xs.toFinset :=
+    Finset.subset_union_left.trans hVars
+  have hψVars : ψ.allVars ⊆ xs.toFinset :=
+    Finset.subset_union_right.trans hVars
+  have hContext : φ.freeVars ∪ ψ.freeVars ⊆ xs.toFinset :=
+    Finset.union_subset (φ.freeVars_subset_allVars.trans hφVars)
+      (ψ.freeVars_subset_allVars.trans hψVars)
+  have hLeft := compileFormula_hasHeading Γ q.raw.body.constants
+    fresh hFresh A xs hReserved hφ hφVars
+  have hRight := compileFormula_hasHeading Γ q.raw.body.constants
+    fresh hFresh A xs hReserved hψ hψVars
+  have hLeftPad := padRaw_hasHeading q.raw.body.constants
+    fresh hFresh A xs _ _ Finset.subset_union_left hContext hLeft
+  have hRightPad := padRaw_hasHeading q.raw.body.constants
+    fresh hFresh A xs _ _ Finset.subset_union_right hContext hRight
+  have hBox := domainProductRaw_hasHeading Γ q.raw.body.constants
+    (heading (assign fresh A xs) xs (φ.freeVars ∪ ψ.freeVars))
+  refine (mem_raw_union _ _ _
+    (.difference hBox hLeftPad) hRightPad I _).trans ?_
+  refine (or_congr
+    ((mem_raw_difference _ _ _ hBox hLeftPad I _).trans
+      (and_congr
+        (contextTuple_mem_product_adom q fresh hFresh A xs _
+          hContext I σ)
+        (not_congr
+          ((mem_contextPad_adom q fresh hFresh A xs _ _
+            Finset.subset_union_left hContext _ hLeft I σ).trans
+            ((and_congr Iff.rfl (ihφ hφVars)).trans
+              (guarded_satIn_iff φ _
+                Finset.subset_union_left _ I σ))))))
+    ((mem_contextPad_adom q fresh hFresh A xs _ _
+      Finset.subset_union_right hContext _ hRight I σ).trans
+      ((and_congr Iff.rfl (ihψ hψVars)).trans
+        (guarded_satIn_iff ψ _
+          Finset.subset_union_right _ I σ)))).trans ?_
+  rw [RawFormula.satIn_iff, RawFormula.sat_implies]
+  constructor
+  · rintro (⟨hRange, hNo⟩ | ⟨hRange, hSat⟩)
+    · exact ⟨hRange, fun hSat => False.elim (hNo ⟨hRange, hSat⟩)⟩
+    · exact ⟨hRange, fun _ => hSat⟩
+  · rintro ⟨hRange, hSat⟩
+    by_cases hAntecedent : φ.Sat (q.adom I) I σ
+    · exact Or.inr ⟨hRange, hSat hAntecedent⟩
+    · exact Or.inl ⟨hRange, fun hBoth => hAntecedent hBoth.2⟩
 
 /- Compilation realizes guarded truth in fixed domains. -/
 private theorem compileFormula_correct (q : Query Γ δ)
@@ -4601,51 +4677,8 @@ private theorem compileFormula_correct (q : Query Γ δ)
     intro h hVars σ
     cases h with
     | implies hφ hψ =>
-      classical
-      have hφVars : φ.allVars ⊆ xs.toFinset :=
-        Finset.subset_union_left.trans hVars
-      have hψVars : ψ.allVars ⊆ xs.toFinset :=
-        Finset.subset_union_right.trans hVars
-      have hContext : φ.freeVars ∪ ψ.freeVars ⊆ xs.toFinset :=
-        Finset.union_subset (φ.freeVars_subset_allVars.trans hφVars)
-          (ψ.freeVars_subset_allVars.trans hψVars)
-      have hLeft := compileFormula_hasHeading Γ q.raw.body.constants
-        fresh hFresh A xs hReserved hφ hφVars
-      have hRight := compileFormula_hasHeading Γ q.raw.body.constants
-        fresh hFresh A xs hReserved hψ hψVars
-      have hLeftPad := padRaw_hasHeading q.raw.body.constants
-        fresh hFresh A xs _ _ Finset.subset_union_left hContext hLeft
-      have hRightPad := padRaw_hasHeading q.raw.body.constants
-        fresh hFresh A xs _ _ Finset.subset_union_right hContext hRight
-      have hBox := domainProductRaw_hasHeading Γ q.raw.body.constants
-        (heading (assign fresh A xs) xs (φ.freeVars ∪ ψ.freeVars))
-      refine (mem_raw_union _ _ _
-        (.difference hBox hLeftPad) hRightPad I _).trans ?_
-      refine (or_congr
-        ((mem_raw_difference _ _ _ hBox hLeftPad I _).trans
-          (and_congr
-            (contextTuple_mem_product_adom q fresh hFresh A xs _
-              hContext I σ)
-            (not_congr
-              ((mem_contextPad_adom q fresh hFresh A xs _ _
-                Finset.subset_union_left hContext _ hLeft I σ).trans
-                ((and_congr Iff.rfl (ihφ hφ hφVars σ)).trans
-                  (guarded_satIn_iff φ _
-                    Finset.subset_union_left _ I σ))))))
-        ((mem_contextPad_adom q fresh hFresh A xs _ _
-          Finset.subset_union_right hContext _ hRight I σ).trans
-          ((and_congr Iff.rfl (ihψ hψ hψVars σ)).trans
-            (guarded_satIn_iff ψ _
-              Finset.subset_union_right _ I σ)))).trans ?_
-      rw [RawFormula.satIn_iff, RawFormula.sat_implies]
-      constructor
-      · rintro (⟨hRange, hNo⟩ | ⟨hRange, hSat⟩)
-        · exact ⟨hRange, fun hSat => False.elim (hNo ⟨hRange, hSat⟩)⟩
-        · exact ⟨hRange, fun _ => hSat⟩
-      · rintro ⟨hRange, hSat⟩
-        by_cases hAntecedent : φ.Sat (q.adom I) I σ
-        · exact Or.inr ⟨hRange, hSat hAntecedent⟩
-        · exact Or.inl ⟨hRange, fun hBoth => hAntecedent hBoth.2⟩
+      exact compileFormula_implies_correct q fresh hFresh A xs hReserved I
+        hφ hψ hVars σ (fun hv => ihφ hφ hv σ) (fun hv => ihψ hψ hv σ)
   | «exists» x φ ih =>
     intro h hVars σ
     cases h with
@@ -5041,8 +5074,8 @@ public theorem exists_relAlg (q : Query Γ δ)
     ∃ e : RelAlg.RAExpr Γ δ,
       (⟨e.heading, e.eval⟩ : QueryDenotation Γ δ) =
         ⟨q.heading, q.answer⟩ := by
-  obtain ⟨_, _⟩ := exists_wellOrder Rel
-  obtain ⟨_, _⟩ := exists_wellOrder α
+  obtain ⟨_, _⟩ := exists_wellFoundedLT Rel
+  obtain ⟨_, _⟩ := exists_wellFoundedLT α
   exact ⟨q.toRelAlg fresh hFresh, q.toRelAlg_correct fresh hFresh⟩
 
 end RelCalc.Query

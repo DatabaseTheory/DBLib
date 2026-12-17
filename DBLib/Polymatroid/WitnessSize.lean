@@ -202,14 +202,14 @@ private theorem excess_eq_sum (w μ σ : Finset V → Finset V → ℝ) (Z : Fin
         indicator Z (X ∩ Y)) := by
   rw [← sum_excess_mul w μ σ fun W => (indicator Z W : ℝ)]
   simp only [indicator, apply_ite (Int.cast : ℤ → ℝ), Int.cast_one, Int.cast_zero, mul_ite,
-    mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /- The matrix of the flow balance equations. Its columns are the terms of a witness. -/
 private def balanceMatrix : Matrix {Z : Finset V // Z ≠ ∅}
     ((Finset V × Finset V) ⊕ (Finset V × Finset V)) ℤ := fun Z =>
-  Sum.elim (fun p => indicator Z.1 p.1 - indicator Z.1 p.2)
-    fun p => indicator Z.1 (p.1 ∪ p.2) + indicator Z.1 (p.1 ∩ p.2) - indicator Z.1 p.1 -
-      indicator Z.1 p.2
+  Sum.elim (fun p => indicator Z.val p.1 - indicator Z.val p.2)
+    fun p => indicator Z.val (p.1 ∪ p.2) + indicator Z.val (p.1 ∩ p.2) - indicator Z.val p.1 -
+      indicator Z.val p.2
 
 omit [Fintype V] in
 private theorem abs_balanceMatrix_le (Z : {Z : Finset V // Z ≠ ∅})
@@ -223,11 +223,11 @@ private theorem abs_balanceMatrix_le (Z : {Z : Finset V // Z ≠ ∅})
       simp only [Finset.union_self, Finset.inter_self]
       split_ifs <;> decide
     · -- The union and the intersection differ, so each sign occurs at most once.
-      have h : ¬ (X ∪ Y = Z.1 ∧ X ∩ Y = Z.1) := fun h => hXY <| by
+      have h : ¬ (X ∪ Y = Z.val ∧ X ∩ Y = Z.val) := fun h => hXY <| by
         have hSub : X ∪ Y ⊆ X ∩ Y := (h.1.trans h.2.symm).subset
         exact ((Finset.subset_union_left.trans hSub).trans Finset.inter_subset_right).antisymm
           ((Finset.subset_union_right.trans hSub).trans Finset.inter_subset_left)
-      have h' : ¬ (X = Z.1 ∧ Y = Z.1) := fun h => hXY (h.1.trans h.2.symm)
+      have h' : ¬ (X = Z.val ∧ Y = Z.val) := fun h => hXY (h.1.trans h.2.symm)
       split_ifs <;> first | decide | exact absurd ⟨‹_›, ‹_›⟩ h | exact absurd ⟨‹_›, ‹_›⟩ h'
 
 /--
@@ -263,18 +263,18 @@ public theorem IsShannonFlowInequality.exists_small_integral {lam : Finset V →
   let x : (Finset V × Finset V) ⊕ (Finset V × Finset V) → ℚ :=
     Sum.elim (fun p => N₀ * μ p.1 p.2) fun p => N₀ * σ p.1 p.2
   let b : {Z : Finset V // Z ≠ ∅} → ℤ := fun Z =>
-    lam₀ Z.1 - ∑ X, ∑ Y, (w₀ X Y : ℤ) * (indicator Z.1 (X ∪ Y) - indicator Z.1 X)
+    lam₀ Z.val - ∑ X, ∑ Y, (w₀ X Y : ℤ) * (indicator Z.val (X ∪ Y) - indicator Z.val X)
   have hx : ∀ j, 0 ≤ x j := by
     rintro (p | p)
     · exact mul_nonneg (Nat.cast_nonneg _) (hW.nonneg_mono p.1 p.2)
     · exact mul_nonneg (Nat.cast_nonneg _) (hW.nonneg_sub p.1 p.2)
   have hAx : ∀ Z, ∑ j, (balanceMatrix Z j : ℚ) * x j = b Z := fun Z => by
-    have h := hbal Z.1 Z.2
+    have h := hbal Z.val Z.property
     rw [excess_eq_sum] at h
-    have h' : ∑ X, ∑ Y, w X Y * ((indicator Z.1 (X ∪ Y) : ℚ) - indicator Z.1 X) -
-        ∑ X, ∑ Y, μ X Y * ((indicator Z.1 Y : ℚ) - indicator Z.1 X) -
-        ∑ X, ∑ Y, σ X Y * ((indicator Z.1 X : ℚ) + indicator Z.1 Y - indicator Z.1 (X ∪ Y) -
-          indicator Z.1 (X ∩ Y)) = lam Z.1 := by exact_mod_cast h
+    have h' : ∑ X, ∑ Y, w X Y * ((indicator Z.val (X ∪ Y) : ℚ) - indicator Z.val X) -
+        ∑ X, ∑ Y, μ X Y * ((indicator Z.val Y : ℚ) - indicator Z.val X) -
+        ∑ X, ∑ Y, σ X Y * ((indicator Z.val X : ℚ) + indicator Z.val Y - indicator Z.val (X ∪ Y) -
+          indicator Z.val (X ∩ Y)) = lam Z.val := by exact_mod_cast h
     simp only [b, Int.cast_sub, Int.cast_sum, Int.cast_mul, Int.cast_natCast, hlam₀, hw₀, ← h',
       Fintype.sum_sum_type, Fintype.sum_prod_type, balanceMatrix, x, Sum.elim_inl, Sum.elim_inr,
       Int.cast_add, mul_sub, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]

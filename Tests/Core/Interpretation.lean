@@ -16,6 +16,9 @@ specialized. Tagged values retain their Sigma form and
 distinguish sorts with the same interpreted carrier.
 -/
 
+/- This regression module intentionally exports no API. -/
+set_option linter.privateModule false
+
 ------------------------------------------------------------
 -- Generic Clients
 ------------------------------------------------------------

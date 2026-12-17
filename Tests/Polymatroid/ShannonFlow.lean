@@ -33,11 +33,11 @@ example : IsShannonFlowInequality (Pi.single {0, 1} 1) chain := by
       fun _ _ h => absurd rfl h⟩, excess_eq_iff.mpr fun g hg => ?_⟩
   · rw [Pi.single_apply]
     split_ifs <;> first | exact zero_le_one | exact le_rfl
-  · simp only [Pi.single_apply, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+  · simp only [Pi.single_apply, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   · refine add_nonneg ?_ ?_ <;> split_ifs <;> first | exact zero_le_one | exact le_rfl
   · simp only [chain, Pi.single_apply, add_mul, ite_mul, one_mul, zero_mul, Pi.zero_apply,
       Finset.sum_add_distrib, Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq',
-      Finset.mem_univ, if_true, Finset.empty_union, hg]
+      Finset.mem_univ, ite_true, Finset.empty_union, hg]
     rw [show ({0} ∪ {1} : Finset (Fin 2)) = {0, 1} by decide]
     linarith
 
@@ -53,7 +53,7 @@ example (w : Finset (Fin 2) → Finset (Fin 2) → ℝ) :
     ¬ IsShannonFlowInequality (Pi.single {0, 1} 2) w := by
   intro hSF
   have h := hSF.target_sum
-  simp only [Pi.single_apply, Finset.sum_ite_eq', Finset.mem_univ, if_true] at h
+  simp only [Pi.single_apply, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h
   linarith
 
 /- Every vertex of the triangle lies on two edges. -/
