@@ -81,12 +81,23 @@ are studied in [[1](#ref-1)].
 
 General polymatroids need not satisfy it.
 
-### Rank functions of lattices
+### Polymatroids from lattices
 
-Let $L$ be a lattice with a least element $\bot$ and a rank function $r$ taking values in
-$\mathbb{N}$. Assign an element $f(i)$ of $L$ to each $i \in V$, and define
+Let $L$ be a lattice with least element $\bot$, and let $f : V \to L$ be a function. It extends to
+finite sets $X \subseteq V$ by
 
-$$h(X) = r\Big(\bigvee_{i \in X} f(i)\Big)$$
+$$F(X) = \bigvee_{i \in X} f(i)$$
+
+Let $r : L \to \mathbb{R}$ be a function such that, for all $a, b \in L$,
+
+$$r(\bot) = 0$$
+
+$$r(a) \le r(b) \quad \text{if } a \le b \qquad \text{(monotone)}$$
+
+$$r(a \vee b) + r(a \wedge b) \le r(a) + r(b) \qquad \text{(submodular)}$$
+
+> **Theorem** (`ofLattice`). The composition $r \circ F$, which maps $X$ to $r(F(X))$, is a
+> polymatroid on $V$.
 
 #### Semimodular lattices
 
@@ -94,23 +105,20 @@ The lattice $L$ is *(upper) semimodular* if, whenever $a$ covers $a \wedge b$, t
 $a \vee b$ covers $b$. Here $x$ covers $y$ if $y \lt x$ with nothing strictly between them.
 Modular, distributive and geometric lattices are all semimodular.
 
-> **Theorem** (`latticeRank f`). If $L$ is semimodular, then $h$ is a polymatroid.
+> **Theorem** (`latticeRank`). If $L$ is semimodular and $r$ is its rank function, with values in
+> $\mathbb{N}$, then $r \circ F$ is a polymatroid on $V$.
 
-This holds because the rank function of a semimodular lattice is submodular [[6](#ref-6)]
-(`grade_sup_add_grade_inf_le`):
-
-$$r(a \vee b) + r(a \wedge b) \le r(a) + r(b)$$
-
-More generally, $r$ can be any monotone and submodular real-valued function on a lattice with
-$r(\bot) = 0$ (`ofLattice`).
+This is a special case of the previous theorem, because the rank function of a semimodular lattice
+is submodular [[6](#ref-6)] (`grade_sup_add_grade_inf_le`).
 
 #### Distributive lattices
 
-> **Theorem** (`isNormal_latticeRank`). If $L$ is distributive and $V$ is finite, then $h$ is a
-> normal polymatroid.
+> **Theorem** (`isNormal_latticeRank`). If $L$ is distributive, $r$ is its rank function and $V$ is
+> finite, then $r \circ F$ is a normal polymatroid.
 
-For example, if each $f(i)$ is a finite set, then $h(X) = \lvert \bigcup_{i \in X} f(i) \rvert$ is
-normal. Normal polymatroids on lattices, including distributive ones, are studied in [[1](#ref-1)].
+For example, if each $f(i)$ is a finite set, then the polymatroid that maps $X$ to
+$\lvert \bigcup_{i \in X} f(i) \rvert$ is normal. Normal polymatroids on lattices, including
+distributive ones, are studied in [[1](#ref-1)].
 
 ## Shannon inequalities
 
