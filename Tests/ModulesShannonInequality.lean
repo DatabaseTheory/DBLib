@@ -104,7 +104,7 @@ example : IsShannonInequality (fun X : Finset (Fin 2) =>
 run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.isShannonInequality_mono, `Polymatroid.isShannonInequality_submodular,
-      `Polymatroid.IsShannonInequality.conic, `Polymatroid.farkas,
+      `Polymatroid.IsShannonInequality.conic, `Polymatroid.farkas, `Polymatroid.farkas_iff_mem_hull,
       `Polymatroid.isShannonInequality_iff_exists_witness] do
     unless env.contains n do
       throwError "missing: {n}"
