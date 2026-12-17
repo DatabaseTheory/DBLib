@@ -20,8 +20,8 @@ import Mathlib.Tactic.Ring
 /-!
 Short proof sequences for one target `B`. The variables of `B` are
 reached one at a time. If `T` is what has been reached, then we
-hold the term `h(T)` with unit weight, and all source terms
-conditioned on `T` with their original weights. A round routes
+hold the term `h(T)` with unit weight, and the `T`-lifts of all
+source terms with their original weights. A round routes
 unit weight from `T` to the next variable and restores the source
 terms.
 
@@ -35,9 +35,9 @@ variable in `X`, any order of `B` works.
 
 Key declarations:
 
-* `Polymatroid.conditionedWeights`
-* `Polymatroid.IsRoutable.exists_round`
-* `Polymatroid.exists_weightedProves_of_isRoutable`
+* `Polymatroid.liftedWeights`
+* `Polymatroid.IsUnitRoutable.exists_round`
+* `Polymatroid.exists_weightedProves_of_isUnitRoutable`
 * `Polymatroid.exists_weightedProves_of_card_le_one`
 -/
 
@@ -49,7 +49,7 @@ variable {V : Type*} [DecidableEq V]
 -- Adding Many Sequences
 ------------------------------------------------------------
 
-/- Weight one on a single term, and zero on all others. -/
+/- Unit weight on a single term, and zero on all others. -/
 private def unit (s : CondTerm V) (X Y : Finset V) : ℝ := if s = ⟨X, Y⟩ then 1 else 0
 
 private theorem unit_nonneg (s : CondTerm V) (X Y : Finset V) : 0 ≤ unit s X Y := by
@@ -93,40 +93,40 @@ variable [Fintype V]
 
 /--
 The weights of the terms after the variables of `T` have been
-reached. The term `h(T)` has unit weight, and each term
+reached. The term `h(T)` has unit weight, and each `T`-lift
 `h(C | T ∪ A)` gets the weight `w A C` of the source term
 `h(C | A)`. Weights of source terms that become equal are added.
 -/
-@[expose] public def conditionedWeights (w : Finset V → Finset V → ℝ) (T : Finset V) :
+@[expose] public def liftedWeights (w : Finset V → Finset V → ℝ) (T : Finset V) :
     Finset V → Finset V → ℝ := fun X Y =>
   (if X = ∅ ∧ Y = T then 1 else 0) + ∑ A, if T ∪ A = X then w A Y else 0
 
 /- The same weights, with one summand for each source term. -/
-private theorem conditionedWeights_eq (w : Finset V → Finset V → ℝ) (T X Y : Finset V) :
-    conditionedWeights w T X Y = unit ⟨∅, T⟩ X Y +
-      ∑ p : Finset V × Finset V, w p.1 p.2 * unit (CondTerm.conditionOn T ⟨p.1, p.2⟩) X Y := by
+private theorem liftedWeights_eq (w : Finset V → Finset V → ℝ) (T X Y : Finset V) :
+    liftedWeights w T X Y = unit ⟨∅, T⟩ X Y +
+      ∑ p : Finset V × Finset V, w p.1 p.2 * unit (CondTerm.lift T ⟨p.1, p.2⟩) X Y := by
   have hUnit : ∀ A C : Finset V, (unit ⟨A, C⟩ X Y : ℝ) = if A = X then if C = Y then 1 else 0
       else 0 := fun A C => by
     simp only [unit, CondTerm.mk.injEq, ite_and]
   rw [Fintype.sum_prod_type]
-  unfold conditionedWeights
+  unfold liftedWeights
   congr 1
   · simp only [unit, CondTerm.mk.injEq, eq_comm]
   · refine Finset.sum_congr rfl fun A _ => ?_
-    simp only [CondTerm.conditionOn, hUnit]
+    simp only [CondTerm.lift, hUnit]
     split_ifs
     · simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     · simp only [mul_zero, Finset.sum_const_zero]
 
 /- The occurrences of a term in the bag of a route, with one summand for each source term. -/
 private theorem count_route_eq (r : List (CondTerm V)) (T X Y : Finset V) :
-    ((((⟨∅, T⟩ : CondTerm V) ::ₘ ↑(r.map (CondTerm.conditionOn T)) :
+    ((((⟨∅, T⟩ : CondTerm V) ::ₘ ↑(r.map (CondTerm.lift T)) :
       Multiset (CondTerm V)).count ⟨X, Y⟩ : ℕ) : ℝ) = unit ⟨∅, T⟩ X Y +
       ∑ p : Finset V × Finset V, (r.count ⟨p.1, p.2⟩ : ℝ) *
-        unit (CondTerm.conditionOn T ⟨p.1, p.2⟩) X Y := by
-  have hList : ∀ r : List (CondTerm V), (((r.map (CondTerm.conditionOn T) :
+        unit (CondTerm.lift T ⟨p.1, p.2⟩) X Y := by
+  have hList : ∀ r : List (CondTerm V), (((r.map (CondTerm.lift T) :
       Multiset (CondTerm V)).count ⟨X, Y⟩ : ℕ) : ℝ) =
-      (r.map fun s => unit (CondTerm.conditionOn T s) X Y).sum := by
+      (r.map fun s => unit (CondTerm.lift T s) X Y).sum := by
     intro r
     induction r with
     | nil => exact Nat.cast_zero
@@ -137,7 +137,7 @@ private theorem count_route_eq (r : List (CondTerm V)) (T X Y : Finset V) :
     Fintype.sum_prod_type]
   congr 1
   have h := sum_count_term_mul (r : Multiset (CondTerm V))
-    fun A C => unit (CondTerm.conditionOn T ⟨A, C⟩) X Y
+    fun A C => unit (CondTerm.lift T ⟨A, C⟩) X Y
   rw [Multiset.map_coe, Multiset.sum_coe] at h
   simp only [Multiset.coe_count] at h
   exact h.symm
@@ -145,18 +145,18 @@ private theorem count_route_eq (r : List (CondTerm V)) (T X Y : Finset V) :
 /--
 One round. If unit weight can be routed from `T` to `Z`, then a
 weighted proof sequence replaces the starting set `T` by `T ∪ Z`:
-it turns `h(T)` and the source terms conditioned on `T` into
-`h(T ∪ Z)` and the source terms conditioned on `T ∪ Z`.
+it turns `h(T)` and the `T`-lifts of the source terms into
+`h(T ∪ Z)` and their `(T ∪ Z)`-lifts.
 
 Let `k` be the number of source terms with nonzero weight, and let
 `p` be the number of different sets `X` in them. At most `k + 1`
 routes take at most `5 * p` steps each, and at most `k` steps move
 the weight that the routes do not use.
 -/
-public theorem IsRoutable.exists_round {w : Finset V → Finset V → ℝ} {T Z : Finset V}
-    (h : IsRoutable w T Z) :
-    ∃ steps, IsWeightedProofSequence steps (conditionedWeights w T)
-        (conditionedWeights w (T ∪ Z)) ∧
+public theorem IsUnitRoutable.exists_round {w : Finset V → Finset V → ℝ} {T Z : Finset V}
+    (h : IsUnitRoutable w T Z) :
+    ∃ steps, IsWeightedProofSequence steps (liftedWeights w T)
+        (liftedWeights w (T ∪ Z)) ∧
       steps.length ≤
         ((Finset.univ.filter fun p : Finset V × Finset V => w p.1 p.2 ≠ 0).card + 1) *
           (5 * (Finset.univ.filter fun X => ∃ Y, w X Y ≠ 0).card) +
@@ -176,7 +176,7 @@ public theorem IsRoutable.exists_round {w : Finset V → Finset V → ℝ} {T Z 
     simp only [u, hw] at hp ⊢
     linarith
   let bag : List (CondTerm V) → Finset V → Multiset (CondTerm V) := fun r S =>
-    (⟨∅, S⟩ : CondTerm V) ::ₘ ↑(r.map (CondTerm.conditionOn S))
+    (⟨∅, S⟩ : CondTerm V) ::ₘ ↑(r.map (CondTerm.lift S))
   -- Follow each route with its weight.
   obtain ⟨steps₁, hLen₁, h₁⟩ := exists_sum_sequence R
     (L := 5 * (Finset.univ.filter fun X => ∃ Y, w X Y ≠ 0).card)
@@ -190,8 +190,8 @@ public theorem IsRoutable.exists_round {w : Finset V → Finset V → ℝ} {T Z 
       exact Nat.mul_le_mul_left 5 hLen
   -- Condition the rest of each source term on `Z`.
   obtain ⟨steps₂, hLen₂, h₂⟩ := exists_sum_sequence K (L := 1)
-    (w := fun p X Y => u p * unit (CondTerm.conditionOn T ⟨p.1, p.2⟩) X Y)
-    (w' := fun p X Y => u p * unit (CondTerm.conditionOn (T ∪ Z) ⟨p.1, p.2⟩) X Y)
+    (w := fun p X Y => u p * unit (CondTerm.lift T ⟨p.1, p.2⟩) X Y)
+    (w' := fun p X Y => u p * unit (CondTerm.lift (T ∪ Z) ⟨p.1, p.2⟩) X Y)
     (fun p _ X Y => mul_nonneg (hu p) (unit_nonneg _ X Y)) fun p _ => by
       have hSeq := (((ProofStep.submodularity (T ∪ p.1) p.2 Z).isProofSequence
         0).isWeightedProofSequence).scale (hu p)
@@ -199,14 +199,14 @@ public theorem IsRoutable.exists_round {w : Finset V → Finset V → ℝ} {T Z 
         Finset.union_right_comm T p.1 Z] at hSeq
       exact ⟨_, le_rfl, hSeq⟩
   have hEnds : ∀ S, (fun X Y => (∑ r ∈ R, f r * ((bag r S).count ⟨X, Y⟩ : ℝ)) +
-      ∑ p ∈ K, u p * unit (CondTerm.conditionOn S ⟨p.1, p.2⟩) X Y) = conditionedWeights w S := by
+      ∑ p ∈ K, u p * unit (CondTerm.lift S ⟨p.1, p.2⟩) X Y) = liftedWeights w S := by
     intro S
     funext X Y
-    have hK : ∑ p ∈ K, u p * unit (CondTerm.conditionOn S ⟨p.1, p.2⟩) X Y =
-        ∑ p, u p * unit (CondTerm.conditionOn S ⟨p.1, p.2⟩) X Y :=
+    have hK : ∑ p ∈ K, u p * unit (CondTerm.lift S ⟨p.1, p.2⟩) X Y =
+        ∑ p, u p * unit (CondTerm.lift S ⟨p.1, p.2⟩) X Y :=
       Finset.sum_subset (Finset.subset_univ K) fun p _ hp => by rw [huK p hp, zero_mul]
     simp only [bag, count_route_eq]
-    rw [hK, conditionedWeights_eq]
+    rw [hK, liftedWeights_eq]
     simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hSum, one_mul, Finset.mul_sum]
     rw [Finset.sum_comm, add_assoc, ← Finset.sum_add_distrib]
     congr 1
@@ -231,9 +231,9 @@ Before the first round we need `h(∅)` with unit weight. Each route
 starts with an unconditional source term `h(Y)`, and decomposing
 it into `h(∅)` and `h(Y | ∅)` creates `h(∅)` at no cost.
 -/
-private theorem IsRoutable.exists_start {w : Finset V → Finset V → ℝ} {Z : Finset V}
-    (hw : ∀ X Y, 0 ≤ w X Y) (h : IsRoutable w ∅ Z) (hZ : Z.Nonempty) :
-    ∃ steps, IsWeightedProofSequence steps w (conditionedWeights w ∅) ∧
+private theorem IsUnitRoutable.exists_start {w : Finset V → Finset V → ℝ} {Z : Finset V}
+    (hw : ∀ X Y, 0 ≤ w X Y) (h : IsUnitRoutable w ∅ Z) (hZ : Z.Nonempty) :
+    ∃ steps, IsWeightedProofSequence steps w (liftedWeights w ∅) ∧
       steps.length ≤
         (Finset.univ.filter fun p : Finset V × Finset V => w p.1 p.2 ≠ 0).card + 1 := by
   classical
@@ -290,11 +290,11 @@ private theorem IsRoutable.exists_start {w : Finset V → Finset V → ℝ} {Z :
   have hUnit : (unit ⟨∅, ∅⟩ X Y : ℝ) = if X = ∅ ∧ Y = ∅ then 1 else 0 := by
     simp only [unit, CondTerm.mk.injEq, eq_comm]
   rw [hSum, one_mul, add_comm (w X Y), hUnit]
-  simp only [conditionedWeights, Finset.empty_union, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+  simp only [liftedWeights, Finset.empty_union, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /- Something can be routed only if some source term has nonzero weight. -/
-private theorem IsRoutable.card_pos {w : Finset V → Finset V → ℝ} {Z : Finset V}
-    (h : IsRoutable w ∅ Z) (hZ : Z.Nonempty) :
+private theorem IsUnitRoutable.card_pos {w : Finset V → Finset V → ℝ} {Z : Finset V}
+    (h : IsUnitRoutable w ∅ Z) (hZ : Z.Nonempty) :
     0 < (Finset.univ.filter fun X => ∃ Y, w X Y ≠ 0).card ∧
       0 < (Finset.univ.filter fun p : Finset V × Finset V => w p.1 p.2 ≠ 0).card := by
   obtain ⟨R, f, hR, hSum, _⟩ := h.exists_few_routes
@@ -314,9 +314,9 @@ private theorem IsRoutable.card_pos {w : Finset V → Finset V → ℝ} {Z : Fin
 
 /- One round for each variable of a list. -/
 private theorem exists_rounds {w : Finset V → Finset V → ℝ} (order : List V) (T : Finset V)
-    (hRoute : ∀ l₁ t l₂, order = l₁ ++ t :: l₂ → IsRoutable w (T ∪ l₁.toFinset) {t}) :
-    ∃ steps, IsWeightedProofSequence steps (conditionedWeights w T)
-        (conditionedWeights w (T ∪ order.toFinset)) ∧
+    (hRoute : ∀ l₁ t l₂, order = l₁ ++ t :: l₂ → IsUnitRoutable w (T ∪ l₁.toFinset) {t}) :
+    ∃ steps, IsWeightedProofSequence steps (liftedWeights w T)
+        (liftedWeights w (T ∪ order.toFinset)) ∧
       steps.length ≤ order.length *
         (((Finset.univ.filter fun p : Finset V × Finset V => w p.1 p.2 ≠ 0).card + 1) *
           (5 * (Finset.univ.filter fun X => ∃ Y, w X Y ≠ 0).card) +
@@ -361,9 +361,9 @@ at most `14 * m * k * p`, where `m` is the length of the list, `k`
 is the number of source terms with nonzero weight, and `p` is the
 number of different sets `X` in them.
 -/
-public theorem exists_weightedProves_of_isRoutable {w : Finset V → Finset V → ℝ} {B : Finset V}
+public theorem exists_weightedProves_of_isUnitRoutable {w : Finset V → Finset V → ℝ} {B : Finset V}
     (hw : ∀ X Y, 0 ≤ w X Y) (hB : B.Nonempty) (order : List V) (hOrder : ∀ v ∈ B, v ∈ order)
-    (hRoute : ∀ l₁ t l₂, order = l₁ ++ t :: l₂ → IsRoutable w l₁.toFinset {t}) :
+    (hRoute : ∀ l₁ t l₂, order = l₁ ++ t :: l₂ → IsUnitRoutable w l₁.toFinset {t}) :
     ∃ steps, WeightedProves steps w (fun Z => if Z = B then 1 else 0) ∧
       steps.length ≤ 14 * order.length *
         (Finset.univ.filter fun p : Finset V × Finset V => w p.1 p.2 ≠ 0).card *
@@ -380,8 +380,8 @@ public theorem exists_weightedProves_of_isRoutable {w : Finset V → Finset V �
       rw [Finset.empty_union]
       exact List.mem_toFinset.mpr (hOrder v hv)
   let L := ∅ ∪ (t :: rest).toFinset
-  have hEnd : ∀ X Y, unit ⟨∅, L⟩ X Y ≤ conditionedWeights w L X Y := fun X Y => by
-    rw [conditionedWeights_eq]
+  have hEnd : ∀ X Y, unit ⟨∅, L⟩ X Y ≤ liftedWeights w L X Y := fun X Y => by
+    rw [liftedWeights_eq]
     exact le_add_of_nonneg_right (Finset.sum_nonneg fun p _ =>
       mul_nonneg (hw _ _) (unit_nonneg _ X Y))
   refine ⟨steps₁ ++ steps₂ ++ [⟨1, .monotonicity B L⟩], ⟨_, (h₁.append h₂).append
@@ -418,9 +418,9 @@ public theorem exists_weightedProves_of_card_le_one {w : Finset V → Finset V �
       steps.length ≤ 14 * B.card *
         (Finset.univ.filter fun p : Finset V × Finset V => w p.1 p.2 ≠ 0).card *
         (Fintype.card V + 1) := by
-  obtain ⟨steps, hSteps, hLen⟩ := exists_weightedProves_of_isRoutable hw hB B.toList
+  obtain ⟨steps, hSteps, hLen⟩ := exists_weightedProves_of_isUnitRoutable hw hB B.toList
     (fun v hv => Finset.mem_toList.mpr hv) fun l₁ t l₂ hEq =>
-      isRoutable_of_card_le_one hw hCard hLe
+      isUnitRoutable_of_card_le_one hw hCard hLe
         (Finset.mem_toList.mp (hEq ▸ List.mem_append_right l₁ List.mem_cons_self)) _
   rw [Finset.length_toList] at hLen
   refine ⟨steps, hSteps, hLen.trans (Nat.mul_le_mul_left _ ?_)⟩

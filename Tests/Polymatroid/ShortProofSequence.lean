@@ -81,8 +81,8 @@ private def chain : Finset (Finset (Fin 3) × Finset (Fin 3)) :=
   {(∅, {0}), (∅, {1}), ({0, 1}, {2})}
 
 /- A single source term whose `X` has been reached is a route. -/
-private theorem isRoutable_chain {T X : Finset (Fin 3)} {t : Fin 3} (hX : X ⊆ T)
-    (hMem : (X, {t}) ∈ chain) : IsRoutable (weightsOn chain 1) T {t} := by
+private theorem isUnitRoutable_chain {T X : Finset (Fin 3)} {t : Fin 3} (hX : X ⊆ T)
+    (hMem : (X, {t}) ∈ chain) : IsUnitRoutable (weightsOn chain 1) T {t} := by
   refine ⟨{[⟨X, {t}⟩]}, fun _ => 1, fun r hr => ?_, Finset.sum_singleton _ _, fun A C => ?_⟩
   · rw [Finset.mem_singleton.mp hr]
     exact ⟨⟨hX, Finset.subset_union_right⟩, zero_le_one⟩
@@ -95,16 +95,16 @@ private theorem isRoutable_chain {T X : Finset (Fin 3)} {t : Fin 3} (hX : X ⊆ 
 
 example : ∃ steps, WeightedProves steps (weightsOn chain 1)
     (fun Z => if Z = {0, 1, 2} then 1 else 0) := by
-  obtain ⟨steps, hSteps, _⟩ := exists_weightedProves_of_isRoutable (w := weightsOn chain 1)
+  obtain ⟨steps, hSteps, _⟩ := exists_weightedProves_of_isUnitRoutable (w := weightsOn chain 1)
     (B := {0, 1, 2}) (weightsOn_nonneg chain zero_le_one) (by decide) [0, 1, 2] (by decide)
     fun l₁ t l₂ hEq => by
       rcases l₁ with _ | ⟨a, _ | ⟨b, _ | ⟨c, l₁⟩⟩⟩
       · cases hEq
-        exact isRoutable_chain (Finset.Subset.refl ∅) (by decide)
+        exact isUnitRoutable_chain (Finset.Subset.refl ∅) (by decide)
       · cases hEq
-        exact isRoutable_chain (Finset.empty_subset _) (by decide)
+        exact isUnitRoutable_chain (Finset.empty_subset _) (by decide)
       · cases hEq
-        exact isRoutable_chain (X := {0, 1}) (by decide) (by decide)
+        exact isUnitRoutable_chain (X := {0, 1}) (by decide) (by decide)
       · have hLen := congrArg List.length hEq
         simp only [List.length_append, List.length_cons, List.length_nil] at hLen
         omega
@@ -113,8 +113,8 @@ example : ∃ steps, WeightedProves steps (weightsOn chain 1)
 /- Selected results rely on standard axioms only. -/
 run_meta do
   let env ← Lean.getEnv
-  for n in [`Polymatroid.IsRoutable.exists_round,
-      `Polymatroid.exists_weightedProves_of_isRoutable,
+  for n in [`Polymatroid.IsUnitRoutable.exists_round,
+      `Polymatroid.exists_weightedProves_of_isUnitRoutable,
       `Polymatroid.exists_weightedProves_of_card_le_one] do
     unless env.contains n do
       throwError "missing: {n}"

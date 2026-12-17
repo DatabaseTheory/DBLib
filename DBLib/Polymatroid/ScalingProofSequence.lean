@@ -203,9 +203,9 @@ private theorem Balanced.exists_push {𝒵 : Multiset (Finset V)} {𝒟 : Multis
   have h𝒵₀ : 𝒵 ≠ 0 := fun h => by
     rw [h, Multiset.card_zero] at hlt
     exact Nat.not_lt_zero _ hlt
-  have hInt := hBal.isIntegralShannonFlow h𝒵₀
-  rcases exists_heavy_target_or_submodularity (θ := θ) (fun X Y => Nat.cast_nonneg _)
-    (fun X Y => Nat.cast_nonneg _) hInt.excess_eq (Nat.cast_nonneg θ) (by
+  obtain ⟨μ, σ, hInt, hσ, _⟩ := hBal.isIntegralShannonFlow h𝒵₀
+  rcases exists_heavy_target_or_submodularity (θ := θ)
+    (hInt.witness.map Nat.cast_zero Nat.mono_cast) hInt.excess_eq (Nat.cast_nonneg θ) (by
       rw [← Nat.cast_sum, Multiset.sum_count_eq_card fun B _ => Finset.mem_univ B]
       exact_mod_cast hlt) with ⟨B, hB, hHeavy⟩ | ⟨I, J, hI, hJ, hIJ, hHeavy⟩
   · -- Produce a target and set it aside.
@@ -228,7 +228,7 @@ private theorem Balanced.exists_push {𝒵 : Multiset (Finset V)} {𝒟 : Multis
     · simp only [Multiset.card_add, Multiset.card_nsmul, Multiset.card_singleton]
       omega
   · -- Use up a submodularity term.
-    have hHeavy := Nat.cast_le.mp hHeavy
+    have hHeavy := (Nat.cast_le.mp hHeavy).trans (hσ I J)
     have hI₀ : I ≠ ∅ := fun h => hIJ (by rwa [h, Finset.empty_union])
     obtain ⟨steps, 𝒰, ℰ, ℛ, hLen, rfl, hSeq, hSum⟩ := hWalk hI hI₀
     obtain ⟨𝒮', rfl⟩ := Multiset.le_iff_exists_add.mp (nsmul_le (θ := θ) (s := {(I, J)}) (t := 𝒮)
@@ -299,7 +299,8 @@ private theorem Balanced.exists_small_witness {𝒵 : Multiset (Finset V)}
     {𝒟 : Multiset (CondTerm V)} {ℳ 𝒮 : Multiset (Finset V × Finset V)}
     (hBal : Balanced 𝒵 𝒟 ℳ 𝒮) (h𝒵 : 𝒵 ≠ 0) :
     ∃ ℳ' 𝒮', Balanced 𝒵 𝒟 ℳ' 𝒮' ∧ 𝒮'.card ≤ (Fintype.card V + 1).choose 2 * 𝒟.card := by
-  obtain ⟨μ, σ, hInt, _, _, hSize⟩ := (hBal.isIntegralShannonFlow h𝒵).exists_small_witness
+  obtain ⟨μ, σ, hInt, _⟩ := hBal.isIntegralShannonFlow h𝒵
+  have hSize := hInt.sum_witness_le
   obtain ⟨ℳ', 𝒮', hBal', _, hCard⟩ := hInt.exists_balanced
   rw [sum_count_term] at hSize
   exact ⟨ℳ', 𝒮', hBal', by omega⟩
@@ -346,8 +347,8 @@ private theorem Balanced.exists_sequence {𝒵 : Multiset (Finset V)} {𝒟 : Mu
   obtain ⟨ℛ, rfl⟩ := Multiset.le_iff_exists_add.mp hLe
   by_cases hFew : 𝒵.card < 6 * 4 ^ n
   · -- Few targets are left, so steps of unit weight are enough.
-    obtain ⟨steps, ⟨𝒟₂, hSeq, hMem⟩, hLen⟩ :=
-      (hBal₁.isIntegralShannonFlow h𝒵₀).exists_short_proof h𝒵
+    obtain ⟨μ, σ, hInt, _⟩ := hBal₁.isIntegralShannonFlow h𝒵₀
+    obtain ⟨steps, ⟨𝒟₂, hSeq, hMem⟩, hLen⟩ := hInt.exists_short_proof h𝒵
     obtain ⟨ℰ, rfl⟩ := Multiset.le_iff_exists_add.mp hMem
     refine ⟨steps.map fun s => ⟨1, s⟩, ℰ + ℛ, ?_, ?_⟩
     · rw [List.length_map]
