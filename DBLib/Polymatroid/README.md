@@ -307,9 +307,10 @@ every target (`Proves`). The inequality then holds for every polymatroid (`Prove
 ### Existence
 
 > **Theorem** (`exists_isIntegralShannonFlow_iff_exists_proves`). Let $\mathcal{D}$ be a bag of
-> source terms and $\mathcal{Z}$ a nonempty bag of nonempty targets. A proof sequence from
-> $\mathcal{D}$ to $\mathcal{Z}$ exists if and only if $\mathcal{D}$ and $\mathcal{Z}$ form an
-> integral Shannon-flow inequality for some witness $(\mathcal{M}, \mathcal{S})$.
+> source terms and $\mathcal{Z}$ a nonempty bag of nonempty targets. There is a proof sequence
+> converting $\mathcal{D}$ to a bag that contains $\mathcal{Z}$ if and only if $\mathcal{D}$ and
+> $\mathcal{Z}$ form an integral Shannon-flow inequality for some witness
+> $(\mathcal{M}, \mathcal{S})$.
 
 > **Theorem** (`IsIntegralShannonFlow.exists_proves`). Every integral Shannon-flow inequality with
 > source terms $\mathcal{D}$ and witness $(\mathcal{M}, \mathcal{S})$, in which $\emptyset$ is not a
