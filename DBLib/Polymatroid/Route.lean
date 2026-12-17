@@ -116,11 +116,11 @@ private theorem IsRoute.suffix {T S Z : Finset V} {a b : List (CondTerm V)} {s :
   | nil => exact hr.2
   | cons c rest ih => exact ih hr.2
 
-/-
+/--
 A route can be shortened until its source terms have different
 sets `X`: when a set `X` comes up again, skip what is in between.
 -/
-private theorem IsRoute.exists_short {T S Z : Finset V} {r : List (CondTerm V)}
+public theorem IsRoute.exists_short {T S Z : Finset V} {r : List (CondTerm V)}
     (hr : IsRoute T S r Z) :
     ∃ r' : List (CondTerm V), r'.Sublist r ∧ IsRoute T S r' Z ∧ (r'.map CondTerm.given).Nodup := by
   induction r generalizing S with

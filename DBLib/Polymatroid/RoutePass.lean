@@ -61,13 +61,6 @@ public theorem le_add_sum_cond_union [Fintype V] {w : Finset V → Finset V → 
 -- Forward and Backward
 ------------------------------------------------------------
 
-/- Proof sequences can be joined when the bags in the middle are equal. -/
-private theorem IsProofSequence.append_of_eq {steps steps' : List (ProofStep V)}
-    {𝒟 𝒟₁ 𝒟₂ 𝒟' : Multiset (CondTerm V)} (hSeq : IsProofSequence steps 𝒟 𝒟₁)
-    (hSeq' : IsProofSequence steps' 𝒟₂ 𝒟') (hEq : 𝒟₁ = 𝒟₂) :
-    IsProofSequence (steps ++ steps') 𝒟 𝒟' :=
-  hSeq.append (hEq ▸ hSeq')
-
 /--
 Let the source terms in `r` lead from `S` to `Z`, where `T ⊆ S` is
 the starting set. Then `5 * r.length` steps turn `h(S)` into

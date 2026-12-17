@@ -389,9 +389,9 @@ number $c \ge 0$. It takes weight $c$ from each term that it replaces, and gives
 new term. The terms that it replaces must have enough weight, so no weight becomes negative. This is
 how proof sequences are defined in [[2](#ref-2)].
 
-The steps prove an inequality when they turn $w$ into weights that give at least $\lambda_Z$ to
-every target $h(Z)$ (`WeightedProves`). The inequality then holds for every polymatroid
-(`WeightedProves.sum_le`).
+The steps prove a Shannon-flow inequality when they turn $w$ into weights that give at least
+$\lambda_Z$ to every target $h(Z)$ (`WeightedProves`). The inequality then holds for every
+polymatroid (`WeightedProves.sum_le`).
 
 - Multiplying the weight of every step by $c \ge 0$ proves $c$ times the inequality
   (`WeightedProves.scale`).
@@ -425,7 +425,7 @@ witness, follows [[7](#ref-7)].
 
 ## Lengths of proof sequences
 
-This section bounds the number of steps that are enough to prove an inequality. Let
+This section bounds the number of steps that are enough to prove a Shannon-flow inequality. Let
 $n = \lvert V \rvert$.
 
 | Inequality | Steps that are enough |
@@ -433,12 +433,14 @@ $n = \lvert V \rvert$.
 | integral, with witness $(\mathcal{M}, \mathcal{S})$ | $\lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 3 \lvert \mathcal{S} \rvert$ |
 | integral, in terms of $\mathcal{D}$ only | $\bigl(1 + 3 \binom{n+1}{2}\bigr) \lvert \mathcal{D} \rvert$ |
 | one target $B$, with $\lvert X \rvert \le 1$ for every source term | $14 \lvert B \rvert k (n + 1)$ |
+| general case: any integral inequality, with weighted steps | $72 n^4 8^n (1 + \log_2 \lvert \mathcal{Z} \rvert)$ |
 
 In the first two rows, the number of steps grows with the weights, since a source term occurs as
-often as its weight says. In the last row, the steps are weighted, and only the number $k$ of source
-terms with nonzero weight matters.
+often as its weight says. In the last two rows, the steps are weighted. In the third row, only the
+number $k$ of source terms with nonzero weight matters. In the last row, the number of steps grows
+only with the logarithm of the number of targets.
 
-The last row is based on [[8](#ref-8)], which shows that $O(k^2 n^2 + k n^3)$ steps are enough when
+The third row is based on [[8](#ref-8)], which shows that $O(k^2 n^2 + k n^3)$ steps are enough when
 $V$ is the only target.
 
 The rows are based on these papers:
@@ -551,11 +553,11 @@ routes are fewer and shorter.
 
 ### Heavy terms
 
-This is a first step towards short proof sequences for arbitrary Shannon-flow inequalities. Let
-$(\mu, \sigma)$ be a witness of the inequality given by $\lambda$ and $w$, and fix a threshold
-$\theta \ge 0$. A term is *heavy* if its weight is at least $\theta$. Let $\mathcal{K}(\theta)$ be
-the collection of all sets $Z$ with a route from $\emptyset$ to $Z$ that uses only heavy source
-terms (`IsHeavilyReachable`).
+This section and the next two lead to the last row of the table, for arbitrary integral Shannon-flow
+inequalities. Let $(\mu, \sigma)$ be a witness of the inequality given by $\lambda$ and $w$, and fix
+a threshold $\theta \ge 0$. A term is *heavy* if its weight is at least $\theta$. Let
+$\mathcal{K}(\theta)$ be the collection of all sets $Z$ with a route from $\emptyset$ to $Z$ that
+uses only heavy source terms (`IsHeavilyReachable`).
 
 If $3 \cdot 4^n \cdot \theta \lt \lVert \lambda \rVert_1$, then at least one of these holds
 (`exists_heavy_target_or_submodularity`):
@@ -595,6 +597,38 @@ ones can be put back at the end.
 The two changes are from [[2](#ref-2)], which bounds the weight of the conditioned source terms by
 $n^3 \lVert \lambda \rVert_1$.
 
+### The general case
+
+Take an integral Shannon-flow inequality with source terms $\mathcal{D}$ and targets $\mathcal{Z}$,
+where $\emptyset$ is not a target. It has a weighted proof sequence with at most
+
+$$72 n^4 8^n \bigl( 1 + \log_2 \lvert \mathcal{Z} \rvert \bigr)$$
+
+steps (`IsIntegralShannonFlow.exists_weightedProves`), where the logarithm is rounded down. The
+sequence repeats *pushes*. Fix a threshold $\theta$. A push follows a route of heavy source terms,
+and every step has weight $\theta$:
+
+| Part of the push | Steps |
+| --- | --- |
+| use $h(Y \mid X)$, when we hold $h(S)$ with $X \subseteq S$ | decompose $h(S)$ into $h(X) + h(S \mid X)$, then compose $h(X)$ with $h(Y \mid X)$ |
+| reach a heavy target $B$ | decompose to get $h(B)$, and set it aside |
+| reach $I$ with a heavy submodularity term of $I$ and $J$ | decompose $h(I)$ into $h(I \cap J) + h(I \mid I \cap J)$, then turn the second term into $h(I \mid J)$ |
+
+Following a route loses nothing, so the witness stays the same (`IsRoute.exists_walk`). A push takes
+at most $2 \cdot 2^n + 2$ steps and uses up $\theta$ targets or $\theta$ submodularity terms.
+
+Pushes are grouped into phases. A phase first sets aside the source terms that are not needed, so
+that the witness is small. It then pushes with
+
+$$\theta = \left\lfloor \frac{\lvert \mathcal{Z} \rvert}{6 \cdot 4^n} \right\rfloor$$
+
+until at most half of the targets are left. Once fewer than $6 \cdot 4^n$ targets are left, the
+proof sequence from "Integral inequalities" above finishes the proof.
+
+This is based on [[2](#ref-2)], which also pushes weight to targets and submodularity terms with a
+threshold that is halved. There, maximum flows find the paths, and the number of steps is
+$O(n^3 2^{6n} 3^n \log N)$ for a common denominator $N$ of all weights.
+
 ## Files
 
 - [Basic.lean](Basic.lean): the definition, conditional values and conic combinations.
@@ -615,6 +649,8 @@ $n^3 \lVert \lambda \rVert_1$.
 - [ShortProofSequence.lean](ShortProofSequence.lean): short proof sequences for one target.
 - [HeavyTerm.lean](HeavyTerm.lean): heavy targets and submodularity terms that can be reached.
 - [SourceSize.lean](SourceSize.lean): how many source terms are needed.
+- [ScalingProofSequence.lean](ScalingProofSequence.lean): short proof sequences for arbitrary
+  integral inequalities.
 - [IntegralSolution.lean](IntegralSolution.lean): small integral solutions of linear systems.
 - [WitnessSize.lean](WitnessSize.lean): the size of a witness and the common denominator.
 - [Reset.lean](Reset.lean): the Reset Lemma.
