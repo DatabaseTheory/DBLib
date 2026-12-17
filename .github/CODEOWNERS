@@ -1,0 +1,5 @@
+# Keep future area patterns above these entries. Keep these paths in sync
+# with the required owner review paths in the Protect main ruleset.
+/MANIFESTO.md @DatabaseTheory/dblib-owners
+/README.md @DatabaseTheory/dblib-owners
+/docs/REQUIREMENTS.md @DatabaseTheory/dblib-owners

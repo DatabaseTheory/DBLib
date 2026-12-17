@@ -1,49 +1,46 @@
-# API Documentation Build
+# API documentation
 
-This nested Lake project generates searchable HTML documentation from the public declarations
-and docstrings in `DBLib`. It uses [doc-gen4](https://github.com/leanprover/doc-gen4)
-at the release matching the repository's Lean toolchain. Documentation dependencies are isolated
-from the production library's dependency graph.
-
-From this directory, run:
+Run the [library build](../../README.md#build) in a Git checkout with an `origin` remote.
+Then, from the repository root, run
 
 ```sh
-lake clean docbuild
-lake build +DBLib.Core.Instance:docs
+python3 docs/docbuild/build.py
 ```
 
-The site includes dependency documentation supplied by doc-gen4. The current target documents
-`DBLib.Core.Instance` and the modules it imports directly or indirectly. Expand the target
-when broader documentation coverage is needed.
+The [build script](build.py) uses Python's standard library. Building
+[doc-gen4](https://github.com/leanprover/doc-gen4) requires a C compiler on Linux and macOS.
+The script defaults to two Lean threads to limit memory use. Set `LEAN_NUM_THREADS` to override
+this choice.
 
-The clean step clears only this project's generated data, preserving dependency build caches.
-Use it for each documentation build: this pinned generator can retain old HTML after docstring
-edits, and retains module and search data after source modules are renamed or removed.
-
-The [documentation workflow](../../.github/workflows/docs.yml) is run manually
-and uploads the generated site as an `api-docs` artifact. It does not run automatically because
-it currently runs out of memory on GitHub's hosted runners; use the local build above instead.
-Serve the generated site over HTTP for local preview; search does not work reliably when HTML
-files are opened directly. The workflow does not publish a website.
-
-`lakefile.toml` pins the documentation generator; `lake-manifest.json` locks the complete
-documentation dependency set. The project inherits the root `lean-toolchain`. When updating Lean, update
-the generator to its matching release and refresh this manifest from this directory:
+To preview the site with working search, serve the generated files over HTTP and open
+[the local site](http://127.0.0.1:8000/).
 
 ```sh
-MATHLIB_NO_CACHE_ON_UPDATE=1 lake --keep-toolchain update doc-gen4 DBLib
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs/docbuild/.lake/build/doc
 ```
 
-The `DBLib` dependency points to the repository root at `../..`. Keep dependency
-versions compatible with the root manifest. Generated files remain under ignored build paths;
-ordinary documentation maintenance does not publish or commit them.
+The manual [documentation workflow](../../.github/workflows/docs.yml) runs the same script and
+uploads the site as an `api-docs` artifact. Publishing is separate.
+
+## Coverage
+
+Each run cleans the nested project's build directory so that removed or renamed modules disappear
+from the site and search index. The library and dependency build caches are preserved.
+
+DBLib has no single root file importing every module. The `@DBLib/DBLib:docInfo` target collects
+the modules selected by the [library's globs](../../lakefile.toml) and their imports. The
+`doc-gen4 fromDb` command renders them together, including dependency documentation.
+
+For every Lean source under [DBLib/](../../DBLib), the script checks the module page's title
+and its link in the search index. It compares the declaration anchors in the HTML with the
+module's generated data, then checks that each search result links to the corresponding anchor.
+An import-only module can have an empty declaration list. After changes to the generator, inspect
+a public docstring in the browser as well. For example, search for `RelAlgRelCalc.codd`.
 
 ## Maintenance
 
-Production Lean modules must not import or depend on this tooling. For layout changes, check
-the configuration, locked dependency paths, and [workflow paths](../../.github/workflows/docs.yml)
-together.
-
-After changes affecting generation, run the clean and build commands above and inspect generated
-declaration pages and search data for public docstrings. Check that the selected
-targets and their import closures cover the intended published modules.
+The nested project inherits the root [Lean toolchain](../../lean-toolchain) and depends on DBLib
+by path. Keep doc-gen4 in the nested [Lake configuration](lakefile.toml) and
+[manifest](lake-manifest.json) so the library stays independent of documentation tooling.
+Follow the [dependency update procedure](../MAINTENANCE.md#dependency-updates) to update Lean,
+Mathlib and doc-gen4 together. Keep generated files under the ignored build directory.

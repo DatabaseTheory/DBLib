@@ -28,7 +28,7 @@ open Polymatroid
 
 private theorem sum_single_mul (h : Polymatroid (Fin 3)) (c : ℝ) (Y : Finset (Fin 3)) :
     ∑ X, (Pi.single Y c : Finset (Fin 3) → ℝ) X * h X = c * h Y := by
-  simp only [Pi.single_apply, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+  simp only [Pi.single_apply, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /- Two submodularity steps prove the triangle inequality. -/
 example : IsShannonInequality (Pi.single {0, 1} 1 + Pi.single {1, 2} 1 + Pi.single {0, 2} 1 -
@@ -48,7 +48,8 @@ example : ¬ IsShannonInequality (Pi.single ∅ 1 - Pi.single {0} 1 : Finset (Fi
   intro hAll
   have h := hAll (Polymatroid.dirac 0)
   simp only [Pi.sub_apply, sub_mul, Finset.sum_sub_distrib, sum_single_mul] at h
-  rw [Polymatroid.map_empty, Polymatroid.dirac_apply, if_pos (Finset.mem_singleton_self 0)] at h
+  rw [Polymatroid.map_empty, Polymatroid.dirac_apply,
+    ite_eq_left (Finset.mem_singleton_self 0)] at h
   linarith
 
 /- Farkas' lemma gives rational weights for rational inequalities. -/
@@ -74,8 +75,7 @@ example : IsShannonInequality (fun X : Finset (Fin 2) =>
   refine isShannonInequality_iff_exists_witness.mpr
     ⟨fun _ _ => 0, fun X Y => if X = {0} then if Y = {1} then 1 else 0 else 0,
       ⟨fun _ _ => le_rfl, fun X Y => ?_, fun _ _ h => absurd rfl h, fun X Y h => ?_⟩, fun h => ?_⟩
-  · dsimp only
-    split_ifs
+  · split_ifs
     · exact zero_le_one
     · exact le_rfl
     · exact le_rfl
@@ -94,10 +94,10 @@ example : IsShannonInequality (fun X : Finset (Fin 2) =>
     have h₇ : ({0} ∪ {1} : Finset (Fin 2)) = {0, 1} := by decide
     have h₈ : ({0} ∩ {1} : Finset (Fin 2)) = ∅ := by decide
     simp only [ite_mul, zero_mul, one_mul, Finset.sum_ite_eq', Finset.sum_ite_irrel,
-      Finset.sum_const_zero, Finset.mem_univ, if_true, zero_add, h₇, h₈]
+      Finset.sum_const_zero, Finset.mem_univ, ite_true, zero_add, h₇, h₈]
     rw [huniv, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
       Finset.sum_insert (by decide), Finset.sum_singleton]
-    simp only [h₁.symm, h₂, h₃, h₄, h₅, h₆, if_true, if_false]
+    simp only [h₁.symm, h₂, h₃, h₄, h₅, h₆, ite_true, ite_false]
     linarith
 
 /- Selected results rely on standard axioms only. -/

@@ -91,8 +91,8 @@ public theorem empty_unique
     (t : Tuple A τ)
     {B : Finset α}
     (hBA : B ⊆ A) :
-    Tuple B (fun b => τ ⟨b.1, hBA b.2⟩) :=
-  fun b => t ⟨b.1, hBA b.2⟩
+    Tuple B (fun b => τ ⟨b.val, hBA b.property⟩) :=
+  fun b => t ⟨b.val, hBA b.property⟩
 
 end Tuple
 
@@ -114,12 +114,12 @@ public def value? {H : Heading α ι} (t : SortedTuple H δ) (a : α) :
 public theorem value?_of_mem {H : Heading α ι} (t : SortedTuple H δ)
     (a : α) (h : a ∈ H.attrs) :
     value? t a = some ⟨H.sort ⟨a, h⟩, t ⟨a, h⟩⟩ := by
-  simp only [value?, dif_pos h]
+  simp only [value?, dite_eq_left h]
 
 /-- An absent attribute has no tuple value. -/
 public theorem value?_of_not_mem {H : Heading α ι} (t : SortedTuple H δ)
     (a : α) (h : a ∉ H.attrs) : value? t a = none := by
-  simp only [value?, dif_neg h]
+  simp only [value?, dite_eq_right h]
 
 /-- Absent values correspond exactly to absent names. -/
 public theorem value?_eq_none_iff {H : Heading α ι}

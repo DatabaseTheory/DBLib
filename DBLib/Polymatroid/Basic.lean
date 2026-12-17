@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Finset.Lattice.Lemmas
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -54,7 +54,7 @@ namespace Polymatroid
 variable {V : Type*} [DecidableEq V]
 
 /-- Apply a polymatroid to a finite set. -/
-@[expose] public instance : CoeFun (Polymatroid V) (fun _ => Finset V → ℝ) where
+public instance : CoeFun (Polymatroid V) (fun _ => Finset V → ℝ) where
   coe := toFun
 
 /-- Polymatroids with equal values are equal. -/
@@ -75,7 +75,7 @@ public theorem subadditive (X Y : Finset V) : h (X ∪ Y) ≤ h X + h Y := by
   linarith [h.submodular X Y, h.nonneg (X ∩ Y)]
 
 /-- The polymatroid that is zero on every set. -/
-@[expose] public instance : Zero (Polymatroid V) where
+public instance : Zero (Polymatroid V) where
   zero :=
     { toFun := fun _ => 0
       map_empty := rfl

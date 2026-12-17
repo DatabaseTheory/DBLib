@@ -13,6 +13,13 @@ Uniform renaming changes free and bound names together.
 Injectivity prevents distinct variables from collapsing.
 Scoped replacement respects rebinding; a fresh target
 makes it a capture-avoiding change of binder name.
+
+Key declarations:
+
+* `RelCalc.RawFormula.rename`
+* `RelCalc.RawFormula.renameFree`
+* `RelCalc.RawFormula.sat_exists_rename`
+* `RelCalc.RawFormula.sat_forall_rename`
 -/
 
 ------------------------------------------------------------
@@ -164,8 +171,8 @@ private theorem rename_update (ρ : ι → Var → Var)
   funext y
   by_cases hxy : y = x
   · subst y
-    rw [update_same, update_same]
-  · rw [update_ne _ _ hxy, update_ne]
+    erw [update_same, update_same]
+  · erw [update_ne _ _ hxy, update_ne]
     exact fun h => hxy (SortedVar.rename_injective hρ h)
 
 end Assignment
@@ -188,12 +195,12 @@ public theorem sat_rename (ρ : ι → Var → Var)
     (φ.rename ρ).Sat Q I σ ↔
       φ.Sat Q I (fun x => σ (x.rename ρ)) := by
   induction φ generalizing σ with
-  | top => rw [rename, sat_top, sat_top]
-  | bot => rw [rename, sat_bot, sat_bot]
+  | top => erw [rename, sat_top, sat_top]
+  | bot => erw [rename, sat_bot, sat_bot]
   | eq t u =>
-    rw [rename, sat_eq, sat_eq, Term.value_rename, Term.value_rename]
+    erw [rename, sat_eq, sat_eq, Term.value_rename, Term.value_rename]
   | rel X args =>
-    rw [rename, sat_rel, sat_rel]
+    erw [rename, sat_rel, sat_rel]
     apply exists_congr
     intro Y
     apply and_congr_right
@@ -210,25 +217,25 @@ public theorem sat_rename (ρ : ι → Var → Var)
       obtain ⟨⟨b, v⟩, hv, heq⟩ := List.mem_map.mp hu
       cases heq
       simpa only [Term.value_rename] using h b v hv
-  | neg φ ih => rw [rename, sat_neg, sat_neg, ih]
-  | conj φ ψ ihφ ihψ => rw [rename, sat_conj, sat_conj, ihφ, ihψ]
-  | disj φ ψ ihφ ihψ => rw [rename, sat_disj, sat_disj, ihφ, ihψ]
+  | neg φ ih => erw [rename, sat_neg, sat_neg, ih]
+  | conj φ ψ ihφ ihψ => erw [rename, sat_conj, sat_conj, ihφ, ihψ]
+  | disj φ ψ ihφ ihψ => erw [rename, sat_disj, sat_disj, ihφ, ihψ]
   | implies φ ψ ihφ ihψ =>
-    rw [rename, sat_implies, sat_implies, ihφ, ihψ]
+    erw [rename, sat_implies, sat_implies, ihφ, ihψ]
   | «exists» x φ ih =>
-    rw [rename, sat_exists, sat_exists]
+    erw [rename, sat_exists, sat_exists]
     apply exists_congr
     intro d
     apply and_congr_right
     intro _
-    rw [ih, Assignment.rename_update ρ hρ]
+    erw [ih, Assignment.rename_update ρ hρ]
   | «forall» x φ ih =>
-    rw [rename, sat_forall, sat_forall]
+    erw [rename, sat_forall, sat_forall]
     apply forall_congr'
     intro d
     apply forall_congr'
     intro _
-    rw [ih, Assignment.rename_update ρ hρ]
+    erw [ih, Assignment.rename_update ρ hρ]
 
 /-- Renaming also preserves the free-value domain guard. -/
 public theorem satIn_rename (ρ : ι → Var → Var)
@@ -237,7 +244,7 @@ public theorem satIn_rename (ρ : ι → Var → Var)
     (I : Instance Γ δ) (σ : Assignment δ) :
     (φ.rename ρ).SatIn Q I σ ↔
       φ.SatIn Q I (fun x => σ (x.rename ρ)) := by
-  rw [satIn_iff, satIn_iff, sat_rename ρ hρ,
+  erw [satIn_iff, satIn_iff, sat_rename ρ hρ,
     freeVars_rename ρ hρ]
   apply and_congr _ Iff.rfl
   constructor
@@ -271,7 +278,7 @@ public theorem sort_renameFree (x : SortedVar ι) (n : Var)
     by_cases h : y = x
     · subst y
       simp only [renameFree, ite_true, sort]
-    · simp only [renameFree, if_neg h, sort]
+    · simp only [renameFree, ite_eq_right h, sort]
   | const c => rfl
 
 /-- Variable replacement leaves direct constants alone. -/
@@ -300,7 +307,7 @@ public theorem value_renameFree (x : SortedVar ι) (n : Var)
     · subst y
       simp only [renameFree, ite_true, value_var,
         Assignment.update_same]
-    · simp only [renameFree, if_neg h, value_var,
+    · simp only [renameFree, ite_eq_right h, value_var,
         Assignment.update_ne _ _ h]
   | const c => rw [renameFree, value_const, value_const]
 
@@ -443,13 +450,13 @@ public theorem sat_renameFree (x : SortedVar ι) (n : Var)
     simp only [allVars, Finset.mem_insert, not_or] at hFresh
     by_cases hy : y = x
     · subst y
-      rw [renameFree, if_pos rfl, sat_exists, sat_exists]
+      rw [renameFree, ite_eq_left rfl, sat_exists, sat_exists]
       apply exists_congr
       intro d
       apply and_congr_right
       intro _
       rw [Assignment.update_update]
-    · rw [renameFree, if_neg hy, sat_exists, sat_exists]
+    · rw [renameFree, ite_eq_right hy, sat_exists, sat_exists]
       apply exists_congr
       intro d
       apply and_congr_right
@@ -460,13 +467,13 @@ public theorem sat_renameFree (x : SortedVar ι) (n : Var)
     simp only [allVars, Finset.mem_insert, not_or] at hFresh
     by_cases hy : y = x
     · subst y
-      rw [renameFree, if_pos rfl, sat_forall, sat_forall]
+      rw [renameFree, ite_eq_left rfl, sat_forall, sat_forall]
       apply forall_congr'
       intro d
       apply forall_congr'
       intro _
       rw [Assignment.update_update]
-    · rw [renameFree, if_neg hy, sat_forall, sat_forall]
+    · rw [renameFree, ite_eq_right hy, sat_forall, sat_forall]
       apply forall_congr'
       intro d
       apply forall_congr'
@@ -542,7 +549,7 @@ private theorem image_replace_erase_self (A : Finset (SortedVar ι))
     _ = (A.erase x).image (fun z => z) := by
       apply Finset.image_congr
       intro z hz
-      exact if_neg (Finset.mem_erase.mp hz).1
+      exact ite_eq_right (Finset.mem_erase.mp hz).1
     _ = _ := Finset.image_id'
 
 /- Replacement commutes with an unrelated binder. -/
@@ -562,7 +569,7 @@ private theorem image_replace_erase (A : Finset (SortedVar ι))
     refine ⟨w, ⟨?_, hw⟩, rfl⟩
     intro heq
     subst w
-    exact hvz (if_neg hzx)
+    exact hvz (ite_eq_right hzx)
 
 /-- Fresh scoped replacement maps the free variables. -/
 public theorem freeVars_renameFree (x : SortedVar ι) (n : Var)
@@ -596,7 +603,7 @@ public theorem freeVars_renameFree (x : SortedVar ι) (n : Var)
     · subst y
       simp only [renameFree, ite_true, freeVars,
         image_replace_erase_self]
-    · simp only [renameFree, if_neg hy, freeVars, ih hFresh.2,
+    · simp only [renameFree, ite_eq_right hy, freeVars, ih hFresh.2,
         image_replace_erase _ _ _ _ hy (Ne.symm hFresh.1)]
 
 /- Binding the fresh target removes the old free name. -/
@@ -608,13 +615,13 @@ private theorem erase_image_replace (A : Finset (SortedVar ι))
   constructor
   · rintro ⟨hzy, w, hw, heq⟩
     by_cases hwx : w = x
-    · rw [if_pos hwx] at heq
+    · rw [ite_eq_left hwx] at heq
       exact False.elim (hzy heq.symm)
-    · rw [if_neg hwx] at heq
+    · rw [ite_eq_right hwx] at heq
       subst z
       exact ⟨hwx, hw⟩
   · rintro ⟨hzx, hz⟩
-    refine ⟨?_, z, hz, if_neg hzx⟩
+    refine ⟨?_, z, hz, ite_eq_right hzx⟩
     intro heq
     exact hy (heq ▸ hz)
 
@@ -657,19 +664,19 @@ public theorem satIn_renameFree (x : SortedVar ι) (n : Var)
       Q (if y = x then ⟨n, x.sort⟩ else y).sort at hv
     by_cases hxy : y = x
     · subst y
-      rw [if_pos rfl] at hv
+      rw [ite_eq_left rfl] at hv
       rw [Assignment.update_same]
       exact hv
-    · rw [if_neg hxy] at hv
+    · rw [ite_eq_right hxy] at hv
       rw [Assignment.update_ne _ _ hxy]
       exact hv
   · intro h y hy
     obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hy
     by_cases hzx : z = x
     · subst z
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       simpa only [Assignment.update_same] using h x hz
-    · rw [if_neg hzx]
+    · rw [ite_eq_right hzx]
       simpa only [Assignment.update_ne _ _ hzx] using h z hz
 
 /-- Existential alpha-conversion preserves guarded truth. -/
