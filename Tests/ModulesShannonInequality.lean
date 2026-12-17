@@ -5,7 +5,7 @@ Authors: Hung Q. Ngo
 -/
 module
 
-import DBLib.Polymatroid.Examples
+import DBLib.Polymatroid.Instances
 import DBLib.Polymatroid.Farkas
 import DBLib.Polymatroid.ShannonInequality
 import Lean
@@ -62,23 +62,28 @@ example (a : Fin 2 → (Fin 3 → ℚ) →ₗ[ℚ] ℚ) (c : (Fin 3 → ℚ) →
 
 /- The witness of a monotonicity inequality is an identity between all set functions. -/
 example : ∃ μ σ : Finset (Fin 3) → Finset (Fin 3) → ℝ,
-    (∀ X Y, 0 ≤ μ X Y) ∧ (∀ X Y, 0 ≤ σ X Y) ∧ ∀ h : Finset (Fin 3) → ℝ,
+    IsWitnessWeights μ σ ∧ ∀ h : Finset (Fin 3) → ℝ,
       ∑ X, (Pi.single {0, 1} 1 - Pi.single {0} 1 : Finset (Fin 3) → ℝ) X * (h X - h ∅) =
-        ∑ X, ∑ Y, μ X Y * (h (X ∪ Y) - h X) +
+        ∑ X, ∑ Y, μ X Y * (h Y - h X) +
         ∑ X, ∑ Y, σ X Y * (h X + h Y - h (X ∪ Y) - h (X ∩ Y)) :=
   isShannonInequality_iff_exists_witness.mp (isShannonInequality_mono (by decide))
 
-/- A witness proves an inequality. Here one submodularity inequality has weight one. -/
+/- A witness proves an inequality. Here one submodularity inequality has unit weight. -/
 example : IsShannonInequality (fun X : Finset (Fin 2) =>
     if X = {0} then 1 else if X = {1} then 1 else if X = {0, 1} then -1 else 0) := by
   refine isShannonInequality_iff_exists_witness.mpr
     ⟨fun _ _ => 0, fun X Y => if X = {0} then if Y = {1} then 1 else 0 else 0,
-      fun _ _ => le_rfl, fun X Y => ?_, fun h => ?_⟩
+      ⟨fun _ _ => le_rfl, fun X Y => ?_, fun _ _ h => absurd rfl h, fun X Y h => ?_⟩, fun h => ?_⟩
   · dsimp only
     split_ifs
     · exact zero_le_one
     · exact le_rfl
     · exact le_rfl
+  · split_ifs at h with hX hY
+    · rw [hX, hY]
+      decide
+    · exact absurd rfl h
+    · exact absurd rfl h
   · have huniv : (Finset.univ : Finset (Finset (Fin 2))) = {∅, {0}, {1}, {0, 1}} := by decide
     have h₁ : ({0} : Finset (Fin 2)) ≠ {1} := by decide
     have h₂ : ({0, 1} : Finset (Fin 2)) ≠ {0} := by decide
@@ -99,7 +104,7 @@ example : IsShannonInequality (fun X : Finset (Fin 2) =>
 run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.isShannonInequality_mono, `Polymatroid.isShannonInequality_submodular,
-      `Polymatroid.IsShannonInequality.conic, `Polymatroid.farkas,
+      `Polymatroid.IsShannonInequality.conic, `Polymatroid.farkas, `Polymatroid.farkas_iff_mem_hull,
       `Polymatroid.isShannonInequality_iff_exists_witness] do
     unless env.contains n do
       throwError "missing: {n}"
