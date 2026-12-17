@@ -2,7 +2,6 @@
 
 Contributions must satisfy the following rules before they are merged into `main`.
 See [Conventions](CONVENTIONS.md) for guidelines on style, formatting, and documentation.
-The [manifesto](../MANIFESTO.md#governance) describes the review and approval process.
 
 ## Proofs and axioms
 
@@ -47,14 +46,23 @@ The [manifesto](../MANIFESTO.md#governance) describes the review and approval pr
   their meaning and any assumptions a reader needs to interpret them. Keep the documentation
   current when changing the declarations. Generated declarations and private helpers are exempt.
 
-## Builds and review
+## Tests and builds
 
-- Keep library code in `DBLib/` independent of tests and documentation tooling. Put tests in
-  `Tests/`. Library modules must never import tests, even indirectly. Test the public interface
-  through ordinary imports, without `import all`.
-- The library and tests must build without warnings with the pinned toolchain. Run
-  `python3 .github/scripts/check.py` from the repository root to reproduce the
-  [contribution checks](TESTING.md#contribution-checks).
+- Keep library code in `DBLib/` independent of tests and documentation tooling. Library modules
+  must never import tests, even indirectly. Test the public interface through ordinary imports,
+  without `import all`.
+- Place tests in the corresponding subject directory under `Tests/`, mirroring the
+  directory structure of `DBLib/`. Test filenames need not match library filenames. For example,
+  `Tests/RelAlg/SyntaxExamples.lean` tests `DBLib/RelAlg/Syntax.lean`. Put shared fixtures
+  in `Tests/Support/`.
+- The library and tests must build without warnings with the pinned toolchain. See the
+  [testing guide](TESTING.md#contribution-checks) to check your changes locally.
+
+## Pull requests
+
 - Identify changes to public definitions, theorem statements and assumptions in the pull request.
-  Substantial changes to shared definitions or interfaces require public discussion and owner
-  approval under the [review policy](../MANIFESTO.md#governance).
+- All mandatory checks must pass. Each affected area needs approval from a relevant
+  maintainer other than the author, as described in the [manifesto](../MANIFESTO.md#governance).
+- Changes to the root `README.md`, `MANIFESTO.md` or `docs/REQUIREMENTS.md` require project
+  owner approval. Substantial changes to shared definitions or interfaces require both
+  public discussion and project owner approval, regardless of the files involved.

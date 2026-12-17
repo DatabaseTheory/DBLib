@@ -42,5 +42,5 @@ a public docstring in the browser as well. For example, search for `RelAlgRelCal
 The nested project inherits the root [Lean toolchain](../../lean-toolchain) and depends on DBLib
 by path. Keep doc-gen4 in the nested [Lake configuration](lakefile.toml) and
 [manifest](lake-manifest.json) so the library stays independent of documentation tooling.
-Follow the [dependency update procedure](../TESTING.md#dependency-updates) to update Lean,
+Follow the [dependency update procedure](../MAINTENANCE.md#dependency-updates) to update Lean,
 Mathlib and doc-gen4 together. Keep generated files under the ignored build directory.

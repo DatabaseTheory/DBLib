@@ -11,6 +11,8 @@ Others, such as whether a proof needs an introductory comment, require judgment.
 ## Organization and imports
 
 - Group definitions and results by subject.
+- For larger test suites, group related tests in a subdirectory such as
+  `Tests/RelCalc/ToRelAlg/`.
 - Prefer the narrowest imports that provide the declarations you need.
 - Avoid `import all`. When a result is needed outside its defining module, consider making
   it part of the public API. Use `import all` only when closely related modules need to share
