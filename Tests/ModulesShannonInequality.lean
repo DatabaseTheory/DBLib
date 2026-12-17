@@ -81,7 +81,7 @@ example (X Y : Finset (Fin 3)) (hXY : X ⊆ Y) : ∃ μ σ : Finset (Fin 3) → 
   simp only [Pi.sub_apply, Pi.single_apply, Rat.cast_sub, apply_ite (Rat.cast : ℚ → ℝ),
     Rat.cast_one, Rat.cast_zero]
 
-/- A witness proves an inequality. Here one submodularity inequality has weight one. -/
+/- A witness proves an inequality. Here one submodularity inequality has unit weight. -/
 example : IsShannonInequality (fun X : Finset (Fin 2) =>
     if X = {0} then 1 else if X = {1} then 1 else if X = {0, 1} then -1 else 0) := by
   refine isShannonInequality_iff_exists_witness.mpr

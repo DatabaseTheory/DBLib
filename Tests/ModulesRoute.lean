@@ -48,12 +48,12 @@ example : IsRoute (V := Fin 3) {0, 1} {0, 1} [⟨{0, 1}, {2}⟩] {2} := by
   simp only [IsRoute]
   decide
 
-/- The source terms `h(01)` and `h(2 | 0)`, each with weight one. -/
+/- The source terms `h(01)` and `h(2 | 0)`, each with unit weight. -/
 private def weights (X Y : Finset (Fin 3)) : ℝ :=
   (if X = ∅ then if Y = {0, 1} then 1 else 0 else 0) +
     if X = {0} then if Y = {2} then 1 else 0 else 0
 
-/- They bound `h(012)`, so weight one can be routed to `2`. -/
+/- They bound `h(012)`, so unit weight can be routed to `2`. -/
 private theorem isRoutable_weights : IsRoutable weights ∅ {2} := by
   refine isRoutable_of_card_le_one (B := {0, 1, 2}) (fun X Y => ?_) (fun X Y hXY => ?_)
     (fun h => ?_) (by decide) ∅

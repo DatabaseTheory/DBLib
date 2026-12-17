@@ -4,8 +4,9 @@ Polymatroids underlie the output size bounds used in query optimization. This di
 them, gives standard examples, and relates the main classes. Nothing here mentions databases.
 
 The Lean files are authoritative. This page is a summary in conventional notation. Names such as
-`cond` are short for `Polymatroid.cond`. Numbers in brackets point to the
-[references](#references) that a result is based on.
+`cond` are short for `Polymatroid.cond`. The main results are set off as theorems, lemmas and
+corollaries, with their Lean names. Numbers in brackets point to the [references](#references) that
+a result is based on.
 
 ## Definition and examples
 
@@ -36,9 +37,6 @@ $$h(Y \mid X) = h(X \cup Y) - h(X)$$
 | $h(Y \mid Z) \le h(Y \mid X)$ if $X \subseteq Z$ | `cond_anti_mono` |
 | $h(Y \mid X) \le h(Y)$ | `cond_le` |
 
-For a fixed set $T$, the function $Z \mapsto h(Z \mid T)$ is again a polymatroid, the *contraction*
-of $h$ by $T$ (`contract`).
-
 ### Examples
 
 Each of these is a polymatroid. Here $W$ is a finite subset of $V$, $i \in V$ is a variable,
@@ -63,21 +61,25 @@ combination of polymatroids is a polymatroid (`conic`).
 
 A polymatroid is *normal* if it is a conic combination of step functions, and *modular* if it has
 the form $h(X) = \sum_{i \in X} w_i$ with every $w_i \ge 0$. Step functions and normal polymatroids
-are studied in [[1](#ref-1)]. When $V$ is finite:
+are studied in [[1](#ref-1)].
 
-- The modular polymatroids are the conic combinations of Dirac polymatroids (`isModular_iff`).
-- The normal polymatroids are the conic combinations of hitting functions
-  (`isNormal_iff_hitting`).
-- Every modular polymatroid is normal (`IsModular.isNormal`).
-- If $\lvert V \rvert \ge 2$, some normal polymatroid is not modular, for example $s_\emptyset$
-  (`exists_isNormal_not_isModular`).
-- If $\lvert V \rvert \ge 3$, some polymatroid is not normal, for example
-  $\min(\lvert X \rvert, 2)$ (`exists_not_isNormal`).
+> **Theorem.** Let $V$ be finite.
+>
+> - The modular polymatroids are the conic combinations of Dirac polymatroids (`isModular_iff`).
+> - The normal polymatroids are the conic combinations of hitting functions
+>   (`isNormal_iff_hitting`).
+> - Every modular polymatroid is normal (`IsModular.isNormal`).
+> - If $\lvert V \rvert \ge 2$, some normal polymatroid is not modular, for example $s_\emptyset$
+>   (`exists_isNormal_not_isModular`).
+> - If $\lvert V \rvert \ge 3$, some polymatroid is not normal, for example
+>   $\min(\lvert X \rvert, 2)$ (`exists_not_isNormal`).
 
-Every normal polymatroid satisfies the following inequality for all finite $A$, $B$ and $C$
-(`IsNormal.union_add_union_add_union_le`). General polymatroids need not.
+> **Theorem** (`IsNormal.union_add_union_add_union_le`). Every normal polymatroid satisfies the
+> following inequality for all finite $A$, $B$ and $C$:
+>
+> $$h(A \cup B) + h(A \cup C) + h(B \cup C) \le h(A) + h(B) + h(C) + h(A \cup B \cup C)$$
 
-$$h(A \cup B) + h(A \cup C) + h(B \cup C) \le h(A) + h(B) + h(C) + h(A \cup B \cup C)$$
+General polymatroids need not satisfy it.
 
 ### Rank functions of lattices
 
@@ -92,8 +94,9 @@ The lattice $L$ is *(upper) semimodular* if, whenever $a$ covers $a \wedge b$, t
 $a \vee b$ covers $b$. Here $x$ covers $y$ if $y \lt x$ with nothing strictly between them.
 Modular, distributive and geometric lattices are all semimodular.
 
-**If $L$ is semimodular, then $h$ is a polymatroid** (`latticeRank f`). This holds because the
-rank function of a semimodular lattice is submodular [[8](#ref-8)]
+> **Theorem** (`latticeRank f`). If $L$ is semimodular, then $h$ is a polymatroid.
+
+This holds because the rank function of a semimodular lattice is submodular [[6](#ref-6)]
 (`grade_sup_add_grade_inf_le`):
 
 $$r(a \vee b) + r(a \wedge b) \le r(a) + r(b)$$
@@ -103,10 +106,11 @@ $r(\bot) = 0$ (`ofLattice`).
 
 #### Distributive lattices
 
-**If $L$ is distributive and $V$ is finite, then $h$ is a normal polymatroid**
-(`isNormal_latticeRank`). For example, if each $f(i)$ is a finite set, then
-$h(X) = \lvert \bigcup_{i \in X} f(i) \rvert$ is normal. Normal polymatroids on lattices, including
-distributive ones, are studied in [[1](#ref-1)].
+> **Theorem** (`isNormal_latticeRank`). If $L$ is distributive and $V$ is finite, then $h$ is a
+> normal polymatroid.
+
+For example, if each $f(i)$ is a finite set, then $h(X) = \lvert \bigcup_{i \in X} f(i) \rvert$ is
+normal. Normal polymatroids on lattices, including distributive ones, are studied in [[1](#ref-1)].
 
 ## Shannon inequalities
 
@@ -115,11 +119,13 @@ Let $V$ be finite. A linear inequality $\sum_{X \subseteq V} a_X h(X) \ge 0$ is 
 Monotonicity and submodularity are the basic ones, and every conic combination of Shannon
 inequalities is a Shannon inequality (`IsShannonInequality.conic`).
 
-Conversely, every Shannon inequality is a conic combination of monotonicity and submodularity
-inequalities (`isShannonInequality_iff_exists_witness`). The weights are called a *witness*.
-This characterization is from [[3](#ref-3)]. It follows from Farkas' lemma [[7](#ref-7)] (`farkas`),
-which is proved here over any ordered field. If the coefficients $a_X$ are rational, then the
-weights can be chosen rational (`isShannonInequality_iff_exists_rat_witness`).
+> **Theorem** (`isShannonInequality_iff_exists_witness`). An inequality is a Shannon inequality if
+> and only if it is a conic combination of monotonicity and submodularity inequalities.
+
+The weights are called a *witness*. This characterization is from [[3](#ref-3)]. It follows from
+Farkas' lemma [[5](#ref-5)] (`farkas`), which is proved here over any ordered field. If the
+coefficients $a_X$ are rational, then the weights can be chosen rational
+(`isShannonInequality_iff_exists_rat_witness`).
 
 ### Shannon-flow inequalities
 
@@ -138,13 +144,16 @@ with weights $\lambda, w \ge 0$ and $\lVert \lambda \rVert_1 = \sum_Z \lambda_Z 
 | submodularity of $X$ and $Y$ | $\sigma_{X,Y}$ | $X$ and $Y$ | $X \cup Y$ and $X \cap Y$ |
 
 Let $\mathrm{excess}(Z)$ be the weight that $Z$ receives minus the weight that it gives away
-(`ShannonFlow.excess`). The inequality holds for every polymatroid if and only if there
-are $\mu, \sigma \ge 0$ with
+(`ShannonFlow.excess`).
 
-$$\mathrm{excess}(Z) = \lambda_Z \quad \text{for every } Z \ne \emptyset$$
+> **Theorem** (`isShannonFlowInequality_iff_excess_eq`). Let $\lambda, w \ge 0$ with
+> $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow inequality if and only if there are
+> $\mu, \sigma \ge 0$ with
+>
+> $$\mathrm{excess}(Z) = \lambda_Z \quad \text{for every } Z \ne \emptyset$$
 
-(`isShannonFlowInequality_iff_excess_eq`). Such a pair $(\mu, \sigma)$ is called a
-*witness* of the inequality, because it certifies that the inequality holds.
+Such a pair $(\mu, \sigma)$ is called a *witness* of the inequality, because it certifies that the
+inequality holds.
 
 These equations compare the coefficients of each $h(Z)$ in the following identity, which is called
 the *identity form* of the inequality:
@@ -153,11 +162,13 @@ $$\sum_{Z} \lambda_Z h(Z) = \sum_{X, Y} w_{Y \mid X} h(Y \mid X) -
 \sum_{X, Y} \mu_{X,Y} h(Y \mid X) -
 \sum_{X, Y} \sigma_{X,Y} \bigl( h(X) + h(Y) - h(X \cup Y) - h(X \cap Y) \bigr)$$
 
-So weights $\mu, \sigma \ge 0$ are a witness of the inequality given by $\lambda$ and $w$ if and
-only if the identity holds for *every* set function $h$ with $h(\emptyset) = 0$, not only for
-polymatroids (`ShannonFlow.excess_eq_iff`). Hence $\lambda$ and $w$ give a Shannon-flow
-inequality if and only if there is such an identity with $\mu, \sigma \ge 0$
-(`isShannonFlowInequality_iff_exists_identity`). The identity form is from [[3](#ref-3)].
+> **Theorem** (`isShannonFlowInequality_iff_exists_identity`). Let $\lambda, w \ge 0$ with
+> $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow inequality if and only if, for some
+> $\mu, \sigma \ge 0$, the identity holds for *every* set function $h$ with $h(\emptyset) = 0$, not
+> only for polymatroids.
+
+The weights $\mu$ and $\sigma$ for which the identity holds are exactly the witnesses
+(`ShannonFlow.excess_eq_iff`). The identity form is from [[3](#ref-3)].
 
 One direction is easy to see: for a polymatroid, the last two sums are nonnegative, and dropping
 them gives the inequality. The proofs below work with this identity: they evaluate it at suitable
@@ -166,33 +177,43 @@ functions $h$, or rewrite it term by term.
 In the balance equations, asking only for $\mathrm{excess}(Z) \ge \lambda_Z$ is equivalent
 (`isShannonFlowInequality_iff_le_excess`).
 
-When $V$ is the only target, $\lambda_V = 1$ and every other $\lambda_Z$ is zero. The condition
-becomes $\mathrm{excess}(V) \ge 1$ and $\mathrm{excess}(Z) \ge 0$ for every other nonempty $Z$
-(`isShannonFlowInequality_single_iff_le_excess`). The empty set is left out because the excesses
-of all sets add up to zero (`ShannonFlow.sum_excess`).
+> **Corollary** (`isShannonFlowInequality_single_iff_le_excess`). Let $V \ne \emptyset$ be the only
+> target, so that $\lambda_V = 1$ and every other $\lambda_Z$ is zero. Then the inequality holds for
+> every polymatroid if and only if there are $\mu, \sigma \ge 0$ with $\mathrm{excess}(V) \ge 1$ and
+> $\mathrm{excess}(Z) \ge 0$ for every other nonempty $Z$.
 
-If $\lambda$ and $w$ are rational, then $\mu$ and $\sigma$ can be chosen rational
-(`isShannonFlowInequality_iff_exists_rat_excess_eq`).
+The empty set is left out because the excesses of all sets add up to zero
+(`ShannonFlow.sum_excess`).
+
+> **Theorem** (`isShannonFlowInequality_iff_exists_rat_excess_eq`). If $\lambda$ and $w$ are
+> rational, then $\mu$ and $\sigma$ can be chosen rational.
 
 ### Shearer's lemma
 
-Shearer's lemma [[5](#ref-5)] is a special case of the excess characterization above: $V$ is the
-only target, with weight one, and every term on the right is unconditional. For $w \ge 0$, weights
-$\mu, \sigma \ge 0$ with $\mathrm{excess}(V) \ge 1$ and $\mathrm{excess}(Z) \ge 0$ for every other
-nonempty $Z$ exist if and only if $w$ is a *fractional edge cover*: $\sum_{F \ni v} w_F \ge 1$ for
-every $v \in V$. Hence
+Shearer's lemma [[4](#ref-4)] is a special case of the excess characterization above: $V$ is the
+only target, with unit weight, and every term on the right is unconditional. The weights $w \ge 0$
+are a *fractional edge cover* if $\sum_{F \ni v} w_F \ge 1$ for every $v \in V$.
 
-$$h(V) \le \sum_F w_F h(F)$$
+> **Theorem** (`shearer`). Let $w \ge 0$. The inequality
+>
+> $$h(V) \le \sum_F w_F h(F)$$
+>
+> holds for every polymatroid if and only if $w$ is a fractional edge cover.
 
-holds for every polymatroid if and only if $w$ is a fractional edge cover (`shearer`). In the
-classical form, if every variable lies in at least $k$ of the sets $F_1, \dots, F_n$, then
-$k \cdot h(V) \le \sum_i h(F_i)$ (`shearer_of_le_card`).
+The proof shows that weights $\mu, \sigma \ge 0$ with $\mathrm{excess}(V) \ge 1$ and
+$\mathrm{excess}(Z) \ge 0$ for every other nonempty $Z$ exist if and only if $w$ is a fractional
+edge cover.
+
+> **Corollary** (`shearer_of_le_card`). If every variable lies in at least $k$ of the sets
+> $F_1, \dots, F_n$, then $k \cdot h(V) \le \sum_i h(F_i)$ for every polymatroid $h$.
+
+This is the classical form.
 
 ### Integral Shannon-flow inequalities
 
 In the integral form, all weights $\lambda, w, \mu, \sigma$ are natural numbers with
 $\mathrm{excess}(Z) = \lambda_Z$ for every nonempty $Z$, and there is at least one target
-(`IsIntegralShannonFlow`). This form is from [[3](#ref-3), [4](#ref-4)]. The weight of a term says
+(`IsIntegralShannonFlow`). This form is from [[3](#ref-3), [7](#ref-7)]. The weight of a term says
 how often it occurs. The weights therefore describe four bags, in which a term can occur more than
 once:
 
@@ -218,45 +239,50 @@ The witness of the inequality is now the pair of bags $(\mathcal{M}, \mathcal{S}
 can have several witnesses, so an integral inequality is always given together with a specific one.
 The size of the witness matters below, where it bounds the length of a proof sequence.
 
-Let $\lambda$ and $w$ be rational with $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow
-inequality if and only if, for some integer $N \ge 1$, the weights $N\lambda$ and $Nw$ have an
-integral form (`isShannonFlowInequality_iff_exists_integral`). Here $N$ is a common denominator
-of $\lambda$, $w$ and a rational witness $(\mu, \sigma)$ together. It equals
-$\sum_Z N\lambda_Z$, which is the size $\lvert \mathcal{Z} \rvert$ of the bag of targets in the
-integral form (`sum_targets_eq`).
+> **Theorem** (`isShannonFlowInequality_iff_exists_integral`). Let $\lambda, w \ge 0$ be rational
+> with $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow inequality if and only if, for some
+> integer $N \ge 1$, the weights $N\lambda$ and $Nw$ have an integral form.
+
+Here $N$ is a common denominator of $\lambda$, $w$ and a rational witness $(\mu, \sigma)$ together.
+It equals $\sum_Z N\lambda_Z$, which is the size $\lvert \mathcal{Z} \rvert$ of the bag of targets
+in the integral form (`sum_targets_eq`).
 
 ### The size of a witness
 
-Let $n = \lvert V \rvert$. Every Shannon-flow inequality has a witness $(\mu, \sigma)$ with
+Let $n = \lvert V \rvert$.
 
-$$\lVert \mu \rVert_1 + \lVert \sigma \rVert_1 \le \binom{n+1}{2} \lVert w \rVert_1$$
+> **Theorem** (`IsShannonFlowInequality.exists_small_witness`). Every Shannon-flow inequality has a
+> witness $(\mu, \sigma)$ with
+>
+> $$\lVert \mu \rVert_1 + \lVert \sigma \rVert_1 \le \binom{n+1}{2} \lVert w \rVert_1$$
 
-(`IsShannonFlowInequality.exists_small_witness`). In fact every witness satisfies this bound, once
-we leave out the terms that are zero for every polymatroid: the monotonicities with
-$Y \subseteq X$, and the submodularities with $X \subseteq Y$ or $Y \subseteq X$
-(`ShannonFlow.sum_witness_le`).
+In fact every witness satisfies this bound, once we leave out the terms that are zero for every
+polymatroid: the monotonicities with $Y \subseteq X$, and the submodularities with $X \subseteq Y$
+or $Y \subseteq X$ (`ShannonFlow.sum_witness_le`).
 
-Likewise, every integral Shannon-flow inequality has a witness with
-
-$$\lvert \mathcal{M} \rvert + \lvert \mathcal{S} \rvert
-\le \binom{n+1}{2} \lvert \mathcal{D} \rvert$$
-
-(`IsIntegralShannonFlow.exists_small_witness`).
+> **Theorem** (`IsIntegralShannonFlow.exists_small_witness`). Every integral Shannon-flow inequality
+> has a witness with
+>
+> $$\lvert \mathcal{M} \rvert + \lvert \mathcal{S} \rvert
+> \le \binom{n+1}{2} \lvert \mathcal{D} \rvert$$
 
 The proof evaluates the identity form at one set function that is quadratic in $\lvert X \rvert$.
 This is inspired by [[2](#ref-2)], which uses $\lvert X \rvert^2$ to bound the witness in terms of
 $\lVert \lambda \rVert_1$, after changing the inequality.
 
-It remains to bound the integer $N$ that turns a rational inequality into an integral one. Let
-$N_0$ be a common denominator of $\lambda$ and $w$. Then there is an integral form with
+It remains to bound the integer $N$ that turns a rational inequality into an integral one.
 
-$$N \le N_0 \cdot (2^n - 1)!$$
+> **Theorem** (`IsShannonFlowInequality.exists_small_integral`). Let $N_0$ be a common denominator
+> of the rational weights $\lambda$ and $w$ of a Shannon-flow inequality. Then there is an integral
+> form with
+>
+> $$N \le N_0 \cdot (2^n - 1)!$$
+>
+> whose witness has at most $2^n - 1$ nonzero weights and satisfies the bound above.
 
-whose witness has at most $2^n - 1$ nonzero weights and satisfies the bound above
-(`IsShannonFlowInequality.exists_small_integral`). In particular,
-$\log_2 N \le \log_2 N_0 + n 2^n$. The proof applies Cramer's rule to the balance equations, which
-have one equation for each nonempty subset of $V$ (`exists_nat_solution`). A similar bound, with the
-same argument, is in [[2](#ref-2)].
+In particular, $\log_2 N \le \log_2 N_0 + n 2^n$. The proof applies Cramer's rule to the balance
+equations, which have one equation for each nonempty subset of $V$ (`exists_nat_solution`). A
+similar bound, with the same argument, is in [[2](#ref-2)].
 
 ## Proof sequences
 
@@ -278,27 +304,34 @@ every target (`Proves`). The inequality then holds for every polymatroid (`Prove
 
 ### Existence
 
-Let $\mathcal{D}$ be a bag of source terms and $\mathcal{Z}$ a nonempty bag of nonempty targets. A
-proof sequence from $\mathcal{D}$ to $\mathcal{Z}$ exists if and only if $\mathcal{D}$ and
-$\mathcal{Z}$ form an integral Shannon-flow inequality for some witness $(\mathcal{M}, \mathcal{S})$
-(`exists_isIntegralShannonFlow_iff_exists_proves`). Given the witness, there is one proof sequence
-with at most
+> **Theorem** (`exists_isIntegralShannonFlow_iff_exists_proves`). Let $\mathcal{D}$ be a bag of
+> source terms and $\mathcal{Z}$ a nonempty bag of nonempty targets. A proof sequence from
+> $\mathcal{D}$ to $\mathcal{Z}$ exists if and only if $\mathcal{D}$ and $\mathcal{Z}$ form an
+> integral Shannon-flow inequality for some witness $(\mathcal{M}, \mathcal{S})$.
 
-$$\lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 3 \lvert \mathcal{S} \rvert$$
+> **Theorem** (`IsIntegralShannonFlow.exists_proves`). Every integral Shannon-flow inequality with
+> source terms $\mathcal{D}$ and witness $(\mathcal{M}, \mathcal{S})$, in which $\emptyset$ is not a
+> target, has a proof sequence with at most
+>
+> $$\lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 3 \lvert \mathcal{S} \rvert$$
+>
+> steps.
 
-steps (`IsIntegralShannonFlow.exists_proves`). The theorem and its proof follow [[4](#ref-4)]. An
-earlier version is in [[2](#ref-2)].
+The theorems and their proof follow [[7](#ref-7)]. An earlier version is in [[2](#ref-2)]. The steps
+are found in rounds.
 
-The steps are found in rounds. If $\mathcal{D}$ does not yet contain every target, then a round
-takes $k$ steps, where $1 \le k \le 2$, which turn $\mathcal{D}$ into a new bag $\mathcal{D}'$. The
-bags $\mathcal{D}'$ and $\mathcal{Z}$ again form an integral Shannon-flow inequality, with a new
-witness $(\mathcal{M}', \mathcal{S}')$ such that
+> **Lemma** (`IsIntegralShannonFlow.exists_round`). Let $\mathcal{D}$ and $\mathcal{Z}$ form an
+> integral Shannon-flow inequality with witness $(\mathcal{M}, \mathcal{S})$, where $\emptyset$ is
+> not a target. If $\mathcal{D}$ does not yet contain every target, then there are $k$ steps, where
+> $1 \le k \le 2$, that turn $\mathcal{D}$ into a new bag $\mathcal{D}'$. The bags $\mathcal{D}'$
+> and $\mathcal{Z}$ again form an integral Shannon-flow inequality, with a new witness
+> $(\mathcal{M}', \mathcal{S}')$ such that
+>
+> $$\lvert \mathcal{D}' \rvert + \lvert \mathcal{M}' \rvert + 3 \lvert \mathcal{S}' \rvert
+> \le \lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 3 \lvert \mathcal{S} \rvert - k$$
 
-$$\lvert \mathcal{D}' \rvert + \lvert \mathcal{M}' \rvert + 3 \lvert \mathcal{S}' \rvert
-\le \lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 3 \lvert \mathcal{S} \rvert - k$$
-
-(`IsIntegralShannonFlow.exists_round`). The next round starts from $\mathcal{D}'$. Adding up all
-rounds gives the bound on the total number of steps.
+The next round starts from $\mathcal{D}'$. Adding up all rounds gives the bound on the total number
+of steps.
 
 A round first sets aside the targets that are already in $\mathcal{D}$, together with their copies
 in $\mathcal{D}$. The remaining source terms and targets still form an integral Shannon-flow
@@ -315,9 +348,9 @@ the steps:
 | monotonicity from $W$ down to $X$ | replace $h(W)$ by $h(X)$ |
 | submodularity of $W$ and $J$ | decompose $h(W)$ into $h(W \cap J) + h(W \mid W \cap J)$, then turn the second term into $h(W \mid J)$ |
 
-It follows that rational weights $\lambda$ and $w$ with $\lVert \lambda \rVert_1 = 1$ and
-$\lambda_\emptyset = 0$ give a Shannon-flow inequality if and only if some positive integer
-multiple of it has a proof sequence (`isShannonFlowInequality_iff_exists_proves`).
+> **Corollary** (`isShannonFlowInequality_iff_exists_proves`). Let $\lambda, w \ge 0$ be rational
+> with $\lVert \lambda \rVert_1 = 1$ and $\lambda_\emptyset = 0$. They give a Shannon-flow
+> inequality if and only if some positive integer multiple of it has a proof sequence.
 
 ### Weighted proof sequences
 
@@ -335,30 +368,31 @@ polymatroid (`WeightedProves.sum_le`).
   (`WeightedProves.scale`).
 - Running the steps for two inequalities one after the other proves their sum
   (`WeightedProves.add`).
-- A proof sequence on bags is a weighted one in which every step has weight 1
+- A proof sequence on bags is a weighted one in which every step has unit weight
   (`Proves.weightedProves`).
 
-It follows that rational weights $\lambda$ and $w$ with $\lVert \lambda \rVert_1 = 1$ and
-$\lambda_\emptyset = 0$ give a Shannon-flow inequality if and only if it has a weighted proof
-sequence (`isShannonFlowInequality_iff_exists_weightedProves`).
+> **Corollary** (`isShannonFlowInequality_iff_exists_weightedProves`). Let $\lambda, w \ge 0$ be
+> rational with $\lVert \lambda \rVert_1 = 1$ and $\lambda_\emptyset = 0$. They give a Shannon-flow
+> inequality if and only if it has a weighted proof sequence.
 
 ### The Reset Lemma
 
-Take an integral Shannon-flow inequality with source terms $\mathcal{D}$, targets $\mathcal{Z}$ and
-witness $(\mathcal{M}, \mathcal{S})$, and drop an unconditional source term $h(W)$. Then there are
-source terms $\mathcal{D}' \subseteq \mathcal{D} - \lbrace W \rbrace$ and targets
-$\mathcal{Z}' \subseteq \mathcal{Z}$ with
-$\lvert \mathcal{Z}' \rvert \ge \lvert \mathcal{Z} \rvert - 1$ that again form an integral
-Shannon-flow inequality, unless no target is left. The quantity
+> **Reset Lemma** (`IsIntegralShannonFlow.reset`). Take an integral Shannon-flow inequality with
+> source terms $\mathcal{D}$, targets $\mathcal{Z}$ and witness $(\mathcal{M}, \mathcal{S})$, and
+> drop an unconditional source term $h(W)$. Then there are source terms
+> $\mathcal{D}' \subseteq \mathcal{D} - \lbrace W \rbrace$ and targets
+> $\mathcal{Z}' \subseteq \mathcal{Z}$ with
+> $\lvert \mathcal{Z}' \rvert \ge \lvert \mathcal{Z} \rvert - 1$ that again form an integral
+> Shannon-flow inequality, unless no target is left. The quantity
+>
+> $$\lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 2 \lvert \mathcal{S} \rvert$$
+>
+> goes down by at least one, and $\lvert \mathcal{S} \rvert$ does not grow.
 
-$$\lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 2 \lvert \mathcal{S} \rvert$$
-
-goes down by at least one, and $\lvert \mathcal{S} \rvert$ does not grow
-(`IsIntegralShannonFlow.reset`). So the bound on the number of proof steps, which has the factor
-3 instead of 2, also goes down.
+So the bound on the number of proof steps, which has the factor 3 instead of 2, also goes down.
 
 The Reset Lemma is from [[3](#ref-3)]. The form given here, which also bounds the size of the new
-witness, follows [[4](#ref-4)].
+witness, follows [[7](#ref-7)].
 
 ## Lengths of proof sequences
 
@@ -381,10 +415,10 @@ at all.
 
 The rows are based on these papers:
 
-- The first row follows [[4](#ref-4)]. An earlier version is in [[2](#ref-2)].
+- The first row follows [[7](#ref-7)]. An earlier version is in [[2](#ref-2)].
 - The second row combines the first one with a bound on the size of a witness, which is inspired by
   [[2](#ref-2)].
-- The third row is based on [[6](#ref-6)], which shows that $O(k^2 n^2 + k n^3)$ steps are enough
+- The third row is based on [[8](#ref-8)], which shows that $O(k^2 n^2 + k n^3)$ steps are enough
   when $V$ is the only target.
 - The fourth row is based on the scaling algorithm in [[2](#ref-2)], which takes
   $O(n^3 2^{6n} 3^n \log N)$ steps for a common denominator $N$ of all weights.
@@ -393,13 +427,16 @@ The rows are based on these papers:
 
 ### Integral inequalities
 
-Every integral Shannon-flow inequality in which $\emptyset$ is not a target has a proof sequence
-with at most
+> **Theorem** (`IsIntegralShannonFlow.exists_short_proof`). Every integral Shannon-flow inequality
+> in which $\emptyset$ is not a target has a proof sequence with at most
+>
+> $$\left(1 + 3 \binom{n+1}{2}\right) \lvert \mathcal{D} \rvert$$
+>
+> steps.
 
-$$\left(1 + 3 \binom{n+1}{2}\right) \lvert \mathcal{D} \rvert$$
-
-steps (`IsIntegralShannonFlow.exists_short_proof`). This combines the number of steps for a given
-witness with the bound on the size of a witness.
+This combines two results stated above: the number of steps for a given witness, under
+[Existence](#existence), and the bound on $\lvert \mathcal{M} \rvert + \lvert \mathcal{S} \rvert$,
+under [The size of a witness](#the-size-of-a-witness).
 
 ### Routes
 
@@ -412,12 +449,14 @@ such that (`IsRoute`)
 $$X_1 \subseteq T, \qquad X_{i+1} \subseteq T \cup X_i \cup Y_i \quad \text{for } 1 \le i \lt q,
 \qquad Z \subseteq T \cup X_q \cup Y_q$$
 
-So each source term can be used once its $X_i$ has been reached, and the variables in $T$ stay
-available all along. The empty list, with $q = 0$, is a route if $Z \subseteq T$.
+One can visualize a route as a path from $T$ to $Z$, going up and down the Boolean algebra lattice,
+where every up edge corresponds to a source term. So each source term can be used once its $X_i$ has
+been reached, and the variables in $T$ stay available all along. The empty list, with $q = 0$, is a
+route if $Z \subseteq T$.
 
 For example, $h(AB), h(C \mid A)$ is a route from $\emptyset$ to $C$.
 
-We say that weight one can be *routed* from $T$ to $Z$ (`IsRoutable`) if there are routes
+We say that unit weight can be *routed* from $T$ to $Z$ (`IsRoutable`) if there are routes
 $r_1, \dots, r_\ell$ from $T$ to $Z$ with weights $f_1, \dots, f_\ell \ge 0$ such that:
 
 - The weights add up to one: $\sum_i f_i = 1$.
@@ -426,68 +465,84 @@ $r_1, \dots, r_\ell$ from $T$ to $Z$ with weights $f_1, \dots, f_\ell \ge 0$ suc
 
 If a route uses a source term several times, then its weight counts that many times.
 
-Suppose that $\lvert X \rvert \le 1$ for every source term with nonzero weight, and that
+> **Theorem** (`isRoutable_of_card_le_one`). Let $w \ge 0$. Suppose that $\lvert X \rvert \le 1$ for
+> every source term with nonzero weight, and that
+>
+> $$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
+>
+> holds for every polymatroid. Then unit weight can be routed from any $T$ to every variable of $B$.
 
-$$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
+Let $k$ be the number of source terms with nonzero weight, and let $p$ be the number of different
+sets $X$ in them.
 
-holds for every polymatroid. Then weight one can be routed from any $T$ to every variable of $B$
-(`isRoutable_of_card_le_one`).
+> **Theorem** (`IsRoutable.exists_few_routes`). If unit weight can be routed from $T$ to $Z$, then
+> at most $k + 1$ routes are needed, and each of them uses at most $p$ source terms.
 
-If weight one can be routed from $T$ to $Z$, then few short routes are enough
-(`IsRoutable.exists_few_routes`). Let $k$ be the number of source terms with nonzero weight, and let
-$p$ be the number of different sets $X$ in them. Then at most $k + 1$ routes are needed, and each of
-them uses at most $p$ source terms. The number of routes comes from Carathéodory's theorem for cones
-(`exists_basic_solution`), applied to the total weight and the use of each of the $k$ source terms.
-The routes are short because we can skip the part between two source terms with the same $X$.
+The number of routes comes from Carathéodory's theorem for cones (`exists_basic_solution`), applied
+to the total weight and the use of each of the $k$ source terms. The routes are short because we can
+skip the part between two source terms with the same $X$.
 
-Routing weight to each variable separately is based on the network flows in [[6](#ref-6)].
+Routing weight to each variable separately is based on the network flows in [[8](#ref-8)].
 
 ### Following a route
 
 For a list $r$ of source terms and a set $S$, let $\mathcal{D}(r, S)$ be the bag that contains
-$h(S)$ and, for each source term $h(Y \mid X)$ in $r$, the term $h(Y \mid S \cup X)$. If $r$ is a
-route from $T$ to $Z$ that uses $q$ source terms, then there is a proof sequence with $5q$ steps
-from $\mathcal{D}(r, T)$ to $\mathcal{D}(r, T \cup Z)$ (`IsRoute.exists_pass`). It follows the route
-forward to reach $Z$, and then backward to restore the source terms. So they can be used again, now
-from the larger starting set $T \cup Z$.
+$h(S)$ and, for each source term $h(Y \mid X)$ in $r$, the term $h(Y \mid S \cup X)$.
+
+> **Lemma** (`IsRoute.exists_pass`). If $r$ is a route from $T$ to $Z$ that uses $q$ source terms,
+> then there is a proof sequence with $5q$ steps from $\mathcal{D}(r, T)$ to
+> $\mathcal{D}(r, T \cup Z)$.
+
+The proof sequence follows the route forward to reach $Z$, and then backward to restore the source
+terms. So they can be used again, now from the larger starting set $T \cup Z$.
 
 In this way we can move from the inequality
 
 $$h(B) \le h(T) + \sum_{X, Y} w_{Y \mid X} h(Y \mid T \cup X)$$
 
-to the same inequality with $T \cup Z$ in place of $T$. If the inequality with $T = \emptyset$ holds
-for every polymatroid, then so does the one for every other $T$ (`le_add_sum_cond_union`), since we
-can apply the first one to the contraction by $T$.
+to the same inequality with $T \cup Z$ in place of $T$.
 
-Going forward along a route and then backward is the idea of the construction in [[6](#ref-6)].
+> **Lemma** (`le_add_sum_cond_union`). If the inequality with $T = \emptyset$ holds for every
+> polymatroid, then so does the one for every other $T$.
+
+This holds because the function $Z \mapsto h(Z \mid T)$ is again a polymatroid, the *contraction* of
+$h$ by $T$ (`contract`), and we can apply the first inequality to it.
+
+Going forward along a route and then backward is the idea of the construction in [[8](#ref-8)].
 
 ### One target
 
 Let $B \ne \emptyset$ be the only target, let $w \ge 0$ be real weights, and let $k$ and $p$ be as
-above. Suppose that weight one can be routed from $T$ to $Z$. Then one *round* moves from the
+above. Suppose that unit weight can be routed from $T$ to $Z$. Then one *round* moves from the
 inequality for $T$ to the one for $T \cup Z$ (`IsRoutable.exists_round`). It starts with $h(T)$ and
-the source terms conditioned on $T$, and it ends with $h(T \cup Z)$ and the source terms
-conditioned on $T \cup Z$, with the same weights (`conditionedWeights`). Each route is followed with
-its own weight, and submodularity conditions the weight that no route uses.
+the source terms conditioned on $T$, and it ends with $h(T \cup Z)$ and the source terms conditioned
+on $T \cup Z$, with the same weights (`conditionedWeights`). Each route is followed with its own
+weight, and submodularity conditions the weight that no route uses.
 
-Starting from $T = \emptyset$, we reach $B$ one variable at a time. Let $t_1, \dots, t_m$ be a list
-that contains every variable of $B$, such that weight one can be routed from
-$\lbrace t_1, \dots, t_{i-1} \rbrace$ to $t_i$ for every $i$. Then the inequality
+Starting from $T = \emptyset$, we reach $B$ one variable at a time.
 
-$$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
+> **Theorem** (`exists_weightedProves_of_isRoutable`). Let $t_1, \dots, t_m$ be a list that contains
+> every variable of $B$, such that unit weight can be routed from
+> $\lbrace t_1, \dots, t_{i-1} \rbrace$ to $t_i$ for every $i$. Then the inequality
+>
+> $$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
+>
+> has a weighted proof sequence with at most $14 m k p$ steps.
 
-has a weighted proof sequence with at most $14 m k p$ steps
-(`exists_weightedProves_of_isRoutable`). The list may contain variables outside $B$.
+The list may contain variables outside $B$.
 
-If $\lvert X \rvert \le 1$ for every source term with nonzero weight, and the inequality holds for
-every polymatroid, then every order of $B$ works, and $p \le n + 1$ where $n = \lvert V \rvert$. So
-there is a weighted proof sequence with at most
+> **Corollary** (`exists_weightedProves_of_card_le_one`). Suppose that $\lvert X \rvert \le 1$ for
+> every source term with nonzero weight, and that the inequality holds for every polymatroid. Then
+> it has a weighted proof sequence with at most
+>
+> $$14 \lvert B \rvert k (n + 1)$$
+>
+> steps, where $n = \lvert V \rvert$.
 
-$$14 \lvert B \rvert k (n + 1)$$
+This is $O(k n^2)$, whatever the weights are. It follows from the theorem because every order of $B$
+works, and $p \le n + 1$.
 
-steps (`exists_weightedProves_of_card_le_one`). This is $O(k n^2)$, whatever the weights are.
-
-The proof reaches one variable at a time, as in [[6](#ref-6)]. It needs fewer steps because the
+The proof reaches one variable at a time, as in [[8](#ref-8)]. It needs fewer steps because the
 routes are fewer and shorter.
 
 ### Heavy terms
@@ -498,12 +553,12 @@ a threshold $\theta \ge 0$. A term is *heavy* if its weight is at least $\theta$
 $\mathcal{K}(\theta)$ be the collection of all sets $Z$ with a route from $\emptyset$ to $Z$ that
 uses only heavy source terms (`IsHeavilyReachable`).
 
-If $3 \cdot 4^n \cdot \theta \lt \lVert \lambda \rVert_1$, then at least one of these holds
-(`exists_heavy_target_or_submodularity`):
-
-- Some target $B \in \mathcal{K}(\theta)$ is heavy: $\lambda_B \ge \theta$.
-- Some $I, J \in \mathcal{K}(\theta)$ with $I \cup J \notin \mathcal{K}(\theta)$ have a heavy
-  submodularity term: $\sigma_{I,J} \ge \theta$.
+> **Lemma** (`exists_heavy_target_or_submodularity`). If
+> $3 \cdot 4^n \cdot \theta \lt \lVert \lambda \rVert_1$, then at least one of these holds:
+>
+> - Some target $B \in \mathcal{K}(\theta)$ is heavy: $\lambda_B \ge \theta$.
+> - Some $I, J \in \mathcal{K}(\theta)$ with $I \cup J \notin \mathcal{K}(\theta)$ have a heavy
+>   submodularity term: $\sigma_{I,J} \ge \theta$.
 
 The proof evaluates the identity form at the function that is $0$ on $\mathcal{K}(\theta)$ and $1$
 on every other set. The collection of reachable sets and these two cases are from [[2](#ref-2)].
@@ -511,14 +566,16 @@ There, every term with positive weight counts. The threshold is added here.
 
 ### The number of source terms
 
-An integral Shannon-flow inequality may have many more source terms than its targets need. Let
-$\mathcal{Z}$ be its targets and $\mathcal{D}$ its source terms. Then some
-$\mathcal{D}' \subseteq \mathcal{D}$ with
+An integral Shannon-flow inequality may have many more source terms than its targets need.
 
-$$\lvert \mathcal{D}' \rvert \le n^2 \lvert \mathcal{Z} \rvert$$
-
-and the same targets $\mathcal{Z}$ also form an integral Shannon-flow inequality, with a new witness
-(`Balanced.exists_few_source_terms`).
+> **Theorem** (`Balanced.exists_few_source_terms`). Take an integral Shannon-flow inequality with
+> targets $\mathcal{Z}$ and source terms $\mathcal{D}$. Then some
+> $\mathcal{D}' \subseteq \mathcal{D}$ with
+>
+> $$\lvert \mathcal{D}' \rvert \le n^2 \lvert \mathcal{Z} \rvert$$
+>
+> and the same targets $\mathcal{Z}$ also form an integral Shannon-flow inequality, with a new
+> witness.
 
 The proof first changes the identity form in two ways:
 
@@ -538,14 +595,16 @@ $n^3 \lVert \lambda \rVert_1$.
 
 ### Integral inequalities with weighted steps
 
-Take an integral Shannon-flow inequality with source terms $\mathcal{D}$ and targets $\mathcal{Z}$,
-where $\emptyset$ is not a target. It has a weighted proof sequence with at most
+> **Theorem** (`IsIntegralShannonFlow.exists_weightedProves`). Take an integral Shannon-flow
+> inequality with source terms $\mathcal{D}$ and targets $\mathcal{Z}$, where $\emptyset$ is not a
+> target. It has a weighted proof sequence with at most
+>
+> $$72 n^4 8^n \bigl( 1 + \log_2 \lvert \mathcal{Z} \rvert \bigr)$$
+>
+> steps, where the logarithm is rounded down.
 
-$$72 n^4 8^n \bigl( 1 + \log_2 \lvert \mathcal{Z} \rvert \bigr)$$
-
-steps (`IsIntegralShannonFlow.exists_weightedProves`), where the logarithm is rounded down. The
-sequence repeats *pushes*. Fix a threshold $\theta$. A push follows a route of heavy source terms,
-and every step has weight $\theta$:
+The sequence repeats *pushes*. Fix a threshold $\theta$. A push follows a route of heavy source
+terms, and every step has weight $\theta$:
 
 | Part of the push | Steps |
 | --- | --- |
@@ -570,16 +629,18 @@ $O(n^3 2^{6n} 3^n \log N)$ for a common denominator $N$ of all weights.
 
 ### The general case
 
-Every Shannon-flow inequality with $\lambda_\emptyset = 0$ has a weighted proof sequence with at
-most
+> **Theorem** (`IsShannonFlowInequality.exists_short_weightedProves`). Every Shannon-flow inequality
+> with $\lambda_\emptyset = 0$ has a weighted proof sequence with at most
+>
+> $$576 n^5 64^n$$
+>
+> steps.
 
-$$576 n^5 64^n$$
+The weights $\lambda$ and $w$ can be any nonnegative real numbers, not only rational ones.
 
-steps (`IsShannonFlowInequality.exists_short_weightedProves`). The weights $\lambda$ and $w$ can be
-any nonnegative real numbers, not only rational ones. So nonnegative weights with
-$\lVert \lambda \rVert_1 = 1$ and $\lambda_\emptyset = 0$ give a Shannon-flow inequality if and only
-if it has a weighted proof sequence of this length
-(`isShannonFlowInequality_iff_exists_short_weightedProves`).
+> **Corollary** (`isShannonFlowInequality_iff_exists_short_weightedProves`). Let $\lambda, w \ge 0$
+> be real with $\lVert \lambda \rVert_1 = 1$ and $\lambda_\emptyset = 0$. They give a Shannon-flow
+> inequality if and only if it has a weighted proof sequence of this length.
 
 Apart from source terms that are not needed, the proof writes the inequality as a combination of at
 most $4 \cdot 4^n$ integral ones, each with at most $(2^n)!$ targets. The weights
@@ -633,14 +694,14 @@ Carathéodory's theorem for cones is proved.
    [arXiv:1612.02503](https://arxiv.org/abs/1612.02503).
 3. <a id="ref-3"></a>M. Abo Khamis, H. Q. Ngo, and D. Suciu. PANDA: Query evaluation in submodular
    width. *TheoretiCS*, 4, 2025. [arXiv:2402.02001](https://arxiv.org/abs/2402.02001).
-4. <a id="ref-4"></a>M. Abo Khamis, H. Q. Ngo, and D. Suciu. PANDAExpress: A simpler and faster
-   PANDA algorithm. 2025. [arXiv:2512.10217](https://arxiv.org/abs/2512.10217).
-5. <a id="ref-5"></a>F. R. K. Chung, R. L. Graham, P. Frankl, and J. B. Shearer. Some intersection
+4. <a id="ref-4"></a>F. R. K. Chung, R. L. Graham, P. Frankl, and J. B. Shearer. Some intersection
    theorems for ordered sets and graphs. *Journal of Combinatorial Theory, Series A*, 43(1), 1986.
-6. <a id="ref-6"></a>S. Im, B. Moseley, H. Q. Ngo, and K. Pruhs. Efficient algorithms for
+5. <a id="ref-5"></a>A. Schrijver. *Theory of Linear and Integer Programming*. Wiley, 1986.
+6. <a id="ref-6"></a>R. P. Stanley. *Enumerative Combinatorics*, volume 1, second edition. Cambridge
+   University Press, 2012.
+7. <a id="ref-7"></a>M. Abo Khamis, H. Q. Ngo, and D. Suciu. PANDAExpress: A simpler and faster
+   PANDA algorithm. 2025. [arXiv:2512.10217](https://arxiv.org/abs/2512.10217).
+8. <a id="ref-8"></a>S. Im, B. Moseley, H. Q. Ngo, and K. Pruhs. Efficient algorithms for
    cardinality estimation and conjunctive query evaluation with simple degree constraints.
    *Proceedings of the ACM on Management of Data*, 3(2), 2025.
    [arXiv:2504.02770](https://arxiv.org/abs/2504.02770).
-7. <a id="ref-7"></a>A. Schrijver. *Theory of Linear and Integer Programming*. Wiley, 1986.
-8. <a id="ref-8"></a>R. P. Stanley. *Enumerative Combinatorics*, volume 1, second edition. Cambridge
-   University Press, 2012.

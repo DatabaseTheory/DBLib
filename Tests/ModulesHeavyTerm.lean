@@ -61,7 +61,7 @@ example : (∃ B, IsHeavilyReachable weights (1 / 200) B ∧
   rw [Finset.sum_ite_eq', if_pos (Finset.mem_univ _), Fintype.card_fin]
   norm_num
 
-/- The source term `h(01)` has weight one, so it reaches `0`. -/
+/- The source term `h(01)` has unit weight, so it reaches `0`. -/
 example : IsHeavilyReachable weights 1 {0} := by
   have h := (isHeavilyReachable_empty weights 1).union (Y := {0, 1}) (by
     rw [weights, one, if_pos rfl, if_pos rfl]

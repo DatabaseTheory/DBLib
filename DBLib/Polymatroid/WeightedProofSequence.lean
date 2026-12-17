@@ -22,7 +22,7 @@ the step consumes and gives weight `c` to each term that it
 produces.
 
 Weighted proof sequences can be scaled and added, and an ordinary
-proof sequence is one in which every step has weight one. So the
+proof sequence is one in which every step has unit weight. So the
 Shannon-flow inequalities with rational weights are exactly the
 ones with a weighted proof sequence. No common denominator is
 needed to say this.
@@ -242,7 +242,7 @@ public theorem WeightedProves.add {steps₁ steps₂ : List (WeightedStep V)}
 -- From Bags to Weights
 ------------------------------------------------------------
 
-/-- A proof sequence on bags is a weighted one whose steps have weight one. -/
+/-- A proof sequence on bags is a weighted one whose steps have unit weight. -/
 public theorem IsProofSequence.isWeightedProofSequence {steps : List (ProofStep V)}
     {𝒟 𝒟' : Multiset (CondTerm V)} (hSeq : IsProofSequence steps 𝒟 𝒟') :
     IsWeightedProofSequence (steps.map fun s => ⟨1, s⟩)
@@ -262,7 +262,7 @@ public theorem IsProofSequence.isWeightedProofSequence {steps : List (ProofStep 
       rw [hApply]
       exact ih hRest
 
-/-- Steps that prove an inequality between bags prove it with weight one each. -/
+/-- Steps that prove an inequality between bags prove it with unit weight each. -/
 public theorem Proves.weightedProves {steps : List (ProofStep V)} {𝒟 : Multiset (CondTerm V)}
     {𝒵 : Multiset (Finset V)} (hProves : Proves steps 𝒟 𝒵) :
     WeightedProves (steps.map fun s => ⟨1, s⟩) (fun X Y => 𝒟.count ⟨X, Y⟩)

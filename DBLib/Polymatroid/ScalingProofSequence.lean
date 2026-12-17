@@ -33,7 +33,7 @@ A phase repeats pushes with the same threshold until at most half
 of the targets are left. At the start of a phase, unneeded source
 terms are set aside, so that the witness is small and few pushes
 are enough. When few targets are left, a proof sequence with steps
-of weight one finishes the proof.
+of unit weight finishes the proof.
 
 Key declarations:
 
@@ -345,7 +345,7 @@ private theorem Balanced.exists_sequence {𝒵 : Multiset (Finset V)} {𝒟 : Mu
   obtain ⟨𝒟₁, ℳ₁, 𝒮₁, hLe, hBal₁, h𝒟₁⟩ := hBal.exists_few_source_terms
   obtain ⟨ℛ, rfl⟩ := Multiset.le_iff_exists_add.mp hLe
   by_cases hFew : 𝒵.card < 6 * 4 ^ n
-  · -- Few targets are left, so steps of weight one are enough.
+  · -- Few targets are left, so steps of unit weight are enough.
     obtain ⟨steps, ⟨𝒟₂, hSeq, hMem⟩, hLen⟩ :=
       (hBal₁.isIntegralShannonFlow h𝒵₀).exists_short_proof h𝒵
     obtain ⟨ℰ, rfl⟩ := Multiset.le_iff_exists_add.mp hMem

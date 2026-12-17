@@ -14,7 +14,7 @@ import Mathlib.Tactic.Ring
 /-!
 Shearer's lemma, as a special case of Shannon-flow
 inequalities. The only target is the whole ground set `V`, with
-weight one, and every term `h(F)` on the other side is
+unit weight, and every term `h(F)` on the other side is
 unconditional. The inequality `h(V) ≤ ∑ F, w F * h(F)` holds for
 every polymatroid exactly when `w` is a fractional edge cover:
 the sets containing any given variable have total weight at
@@ -121,7 +121,7 @@ private theorem sum_single_univ_mul (g : Finset V → ℝ) :
   simp only [Pi.single_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
     if_true]
 
-/- The single target has weight one. -/
+/- The single target has unit weight. -/
 private theorem sum_single_univ : ∑ B, (Pi.single Finset.univ 1 : Finset V → ℝ) B = 1 := by
   have h := sum_single_univ_mul (V := V) fun _ => 1
   simpa only [mul_one] using h

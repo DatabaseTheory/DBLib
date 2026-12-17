@@ -45,7 +45,7 @@ commands. Names beginning with `Executable` refer to examples of computations in
 | `ModulesIntegralFlow` | An integral inequality obtained by doubling a fractional witness and selected axiom checks. |
 | `ModulesProofSequence` | A proof sequence run by the kernel, a rejected step, conversion to and from integral witnesses, the exception for the empty target, a single round, the size of a witness, the Reset Lemma and selected axiom checks. |
 | `ModulesWeightedProofSequence` | The triangle inequality from steps of weight one half, a step with an arbitrary weight, rejected step weights and selected axiom checks. |
-| `ModulesRoute` | Lists of source terms that are or are not routes, weight one routed to a variable, missing capacity, the steps that follow a route and selected axiom checks. |
+| `ModulesRoute` | Lists of source terms that are or are not routes, unit weight routed to a variable, missing capacity, the steps that follow a route and selected axiom checks. |
 | `ModulesShortProofSequence` | The triangle inequality with an arbitrary real weight and a fixed number of steps, a source term with two variables in `X` and selected axiom checks. |
 | `ModulesHeavyTerm` | Sets that can or cannot be reached by heavy source terms, a heavy target or submodularity term for a given witness and selected axiom checks. |
 | `ModulesSourceSize` | A witness whose monotonicity is postponed until it goes down to the empty set, an inequality with many unneeded source terms and selected axiom checks. |

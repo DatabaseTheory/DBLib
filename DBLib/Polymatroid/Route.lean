@@ -29,9 +29,9 @@ The variables of the starting set stay available all along.
 
 Suppose that every source term has at most one variable in `X`,
 and that the source terms bound `h(B)` for every polymatroid.
-Then weight one can be routed to every variable of `B`.
+Then unit weight can be routed to every variable of `B`.
 
-Whenever weight one can be routed, few routes are enough, and
+Whenever unit weight can be routed, few routes are enough, and
 they are short. This does not depend on the weights.
 
 Key declarations:
@@ -268,7 +268,7 @@ private theorem le_sum_of_le_len [Fintype V] {w ℓ : Finset V → Finset V → 
 /--
 Suppose that every source term with nonzero weight has at most one
 variable in `X`, and that `h(B) ≤ ∑ X, ∑ Y, w X Y * h(Y | X)` holds
-for every polymatroid. Then weight one can be routed from any
+for every polymatroid. Then unit weight can be routed from any
 starting set to every variable of `B`.
 -/
 public theorem isRoutable_of_card_le_one [Fintype V] {w : Finset V → Finset V → ℝ} {B : Finset V}
@@ -352,7 +352,7 @@ private theorem card_le_of_linearIndepOn {ι κ : Type*} [Fintype κ] {v : ι �
   exact (Fintype.card_coe J).symm.trans_le hCard
 
 /--
-If weight one can be routed from `T` to `Z`, then a small number of
+If unit weight can be routed from `T` to `Z`, then a small number of
 short routes is enough. The number of routes is at most one plus
 the number of source terms with nonzero weight. The length of each
 route is at most the number of sets `X` in these source terms.
