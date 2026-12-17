@@ -5,8 +5,8 @@ Authors: Hung Q. Ngo
 -/
 module
 
+public import DBLib.Polymatroid.Farkas
 public import DBLib.Polymatroid.ShannonInequality
-import DBLib.Polymatroid.Farkas
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
 
@@ -72,14 +72,14 @@ the weight that it gives away.
 
 * A term `h(Y | X)` with weight `w X Y` moves weight from `X`
   to `X ∪ Y`.
-* A monotonicity inequality `h(X ∪ Y) ≥ h(X)` with weight
-  `μ X Y` moves weight from `X ∪ Y` to `X`.
+* A monotonicity inequality `h(Y) ≥ h(X)` with weight `μ X Y`
+  moves weight from `Y` to `X`.
 * A submodularity inequality with weight `σ X Y` moves weight
   from `X` and `Y` to `X ∪ Y` and `X ∩ Y`.
 -/
 @[expose] public def ShannonFlow.excess (w μ σ : Finset V → Finset V → ℝ) (Z : Finset V) : ℝ :=
   (∑ X, ∑ Y with X ∪ Y = Z, w X Y) - ∑ Y, w Z Y
-  - (∑ X, ∑ Y with X ∪ Y = Z, μ X Y) + ∑ Y, μ Z Y
+  - ∑ X, μ X Z + ∑ Y, μ Z Y
   + (∑ X, ∑ Y with X ∪ Y = Z, σ X Y) + (∑ X, ∑ Y with X ∩ Y = Z, σ X Y)
   - ∑ Y, σ Z Y - ∑ X, σ X Z
 
@@ -96,6 +96,13 @@ private theorem sum_fiber_mul (f : Finset V → Finset V → Finset V)
   refine Finset.sum_congr rfl fun Y _ => ?_
   simp only [Finset.sum_ite_eq, Finset.mem_univ, if_true]
 
+omit [DecidableEq V] in
+/- Group the pairs `(X, Y)` by the second set. -/
+private theorem sum_target_mul (c : Finset V → Finset V → ℝ) (g : Finset V → ℝ) :
+    ∑ Z, (∑ X, c X Z) * g Z = ∑ X, ∑ Y, c X Y * g Y := by
+  simp only [Finset.sum_mul]
+  exact Finset.sum_comm
+
 /--
 Pairing the excess with a set function `g` gives the weighted
 conditional terms minus the weighted monotonicity and
@@ -105,13 +112,12 @@ public theorem ShannonFlow.sum_excess_mul (w μ σ : Finset V → Finset V → �
     (g : Finset V → ℝ) :
     ∑ Z, excess w μ σ Z * g Z =
       ∑ X, ∑ Y, w X Y * (g (X ∪ Y) - g X) -
-      ∑ X, ∑ Y, μ X Y * (g (X ∪ Y) - g X) -
+      ∑ X, ∑ Y, μ X Y * (g Y - g X) -
       ∑ X, ∑ Y, σ X Y * (g X + g Y - g (X ∪ Y) - g (X ∩ Y)) := by
-  have hσ : ∑ Z, (∑ X, σ X Z) * g Z = ∑ X, ∑ Y, σ X Y * g Y := by
-    simp only [Finset.sum_mul]
-    exact Finset.sum_comm
+  have hμ := sum_target_mul μ g
+  have hσ := sum_target_mul σ g
   simp only [excess, add_mul, sub_mul, mul_add, mul_sub, Finset.sum_add_distrib,
-    Finset.sum_sub_distrib, sum_fiber_mul, hσ]
+    Finset.sum_sub_distrib, sum_fiber_mul, hμ, hσ]
   simp only [Finset.sum_mul]
   linarith
 
@@ -170,7 +176,7 @@ public theorem ShannonFlow.excess_eq_iff {lam : Finset V → ℝ} {w μ σ : Fin
     (∀ Z, Z ≠ ∅ → excess w μ σ Z = lam Z) ↔ ∀ g : Finset V → ℝ, g ∅ = 0 →
       ∑ Z, lam Z * g Z =
         ∑ X, ∑ Y, w X Y * (g (X ∪ Y) - g X) -
-        ∑ X, ∑ Y, μ X Y * (g (X ∪ Y) - g X) -
+        ∑ X, ∑ Y, μ X Y * (g Y - g X) -
         ∑ X, ∑ Y, σ X Y * (g X + g Y - g (X ∪ Y) - g (X ∩ Y)) := by
   constructor
   · intro hbal g hg
@@ -189,20 +195,17 @@ public theorem ShannonFlow.excess_eq_iff {lam : Finset V → ℝ} {w μ σ : Fin
 
 /- Enough excess at every nonempty set proves the inequality. -/
 private theorem sum_le_of_le_excess {lam : Finset V → ℝ} {w μ σ : Finset V → Finset V → ℝ}
-    (hμ : ∀ X Y, 0 ≤ μ X Y) (hσ : ∀ X Y, 0 ≤ σ X Y)
-    (hbal : ∀ Z, Z ≠ ∅ → lam Z ≤ excess w μ σ Z) (h : Polymatroid V) :
+    (hW : IsWitnessWeights μ σ) (hbal : ∀ Z, Z ≠ ∅ → lam Z ≤ excess w μ σ Z) (h : Polymatroid V) :
     ∑ B, lam B * h B ≤ ∑ X, ∑ Y, w X Y * h.cond Y X := by
   have h₁ : ∑ B, lam B * h B ≤ ∑ B, excess w μ σ B * h B := by
     refine Finset.sum_le_sum fun B _ => ?_
     by_cases hB : B = ∅
     · rw [hB, h.map_empty, mul_zero, mul_zero]
     · exact mul_le_mul_of_nonneg_right (hbal B hB) (h.nonneg B)
-  have h₂ : 0 ≤ ∑ X, ∑ Y, μ X Y * (h (X ∪ Y) - h X) :=
-    Finset.sum_nonneg fun X _ => Finset.sum_nonneg fun Y _ =>
-      mul_nonneg (hμ X Y) (h.cond_nonneg Y X)
+  have h₂ : 0 ≤ ∑ X, ∑ Y, μ X Y * (h Y - h X) :=
+    Finset.sum_nonneg fun X _ => Finset.sum_nonneg fun Y _ => hW.mono_term_nonneg h X Y
   have h₃ : 0 ≤ ∑ X, ∑ Y, σ X Y * (h X + h Y - h (X ∪ Y) - h (X ∩ Y)) :=
-    Finset.sum_nonneg fun X _ => Finset.sum_nonneg fun Y _ =>
-      mul_nonneg (hσ X Y) (by linarith [h.submodular X Y])
+    Finset.sum_nonneg fun X _ => Finset.sum_nonneg fun Y _ => hW.sub_term_nonneg h X Y
   rw [sum_excess_mul] at h₁
   unfold Polymatroid.cond
   linarith
@@ -210,11 +213,11 @@ private theorem sum_le_of_le_excess {lam : Finset V → ℝ} {w μ σ : Finset V
 /- The weights given by Farkas' lemma balance the flow. -/
 private theorem exists_excess_eq {lam : Finset V → ℝ} {w : Finset V → Finset V → ℝ}
     (hSF : IsShannonFlowInequality lam w) :
-    ∃ μ σ : Finset V → Finset V → ℝ, (∀ X Y, 0 ≤ μ X Y) ∧ (∀ X Y, 0 ≤ σ X Y) ∧
+    ∃ μ σ : Finset V → Finset V → ℝ, IsWitnessWeights μ σ ∧
       ∀ Z, Z ≠ ∅ → excess w μ σ Z = lam Z := by
-  obtain ⟨μ, σ, hμ, hσ, hid⟩ := isShannonInequality_iff_exists_witness.mp
+  obtain ⟨μ, σ, hW, hid⟩ := isShannonInequality_iff_exists_witness.mp
     (isShannonFlowInequality_iff_isShannonInequality.mp hSF).2.2.2
-  refine ⟨μ, σ, hμ, hσ, excess_eq_iff.mpr fun g hg => ?_⟩
+  refine ⟨μ, σ, hW, excess_eq_iff.mpr fun g hg => ?_⟩
   have h := hid g
   simp only [hg, sub_zero] at h
   rw [sum_coeff_mul] at h
@@ -231,11 +234,11 @@ public theorem isShannonFlowInequality_iff_excess_eq {lam : Finset V → ℝ}
     {w : Finset V → Finset V → ℝ} (hlam : ∀ B, 0 ≤ lam B) (hsum : ∑ B, lam B = 1)
     (hw : ∀ X Y, 0 ≤ w X Y) :
     IsShannonFlowInequality lam w ↔
-      ∃ μ σ : Finset V → Finset V → ℝ, (∀ X Y, 0 ≤ μ X Y) ∧ (∀ X Y, 0 ≤ σ X Y) ∧
+      ∃ μ σ : Finset V → Finset V → ℝ, IsWitnessWeights μ σ ∧
         ∀ Z, Z ≠ ∅ → excess w μ σ Z = lam Z := by
   refine ⟨exists_excess_eq, ?_⟩
-  rintro ⟨μ, σ, hμ, hσ, hbal⟩
-  exact ⟨hlam, hsum, hw, sum_le_of_le_excess hμ hσ fun Z hZ => (hbal Z hZ).ge⟩
+  rintro ⟨μ, σ, hW, hbal⟩
+  exact ⟨hlam, hsum, hw, sum_le_of_le_excess hW fun Z hZ => (hbal Z hZ).ge⟩
 
 /--
 The flow balance condition with inequalities: it is enough that
@@ -246,14 +249,14 @@ public theorem isShannonFlowInequality_iff_le_excess {lam : Finset V → ℝ}
     {w : Finset V → Finset V → ℝ} (hlam : ∀ B, 0 ≤ lam B) (hsum : ∑ B, lam B = 1)
     (hw : ∀ X Y, 0 ≤ w X Y) :
     IsShannonFlowInequality lam w ↔
-      ∃ μ σ : Finset V → Finset V → ℝ, (∀ X Y, 0 ≤ μ X Y) ∧ (∀ X Y, 0 ≤ σ X Y) ∧
+      ∃ μ σ : Finset V → Finset V → ℝ, IsWitnessWeights μ σ ∧
         ∀ Z, Z ≠ ∅ → lam Z ≤ excess w μ σ Z := by
   constructor
   · intro hSF
-    obtain ⟨μ, σ, hμ, hσ, hbal⟩ := exists_excess_eq hSF
-    exact ⟨μ, σ, hμ, hσ, fun Z hZ => (hbal Z hZ).ge⟩
-  · rintro ⟨μ, σ, hμ, hσ, hbal⟩
-    exact ⟨hlam, hsum, hw, sum_le_of_le_excess hμ hσ hbal⟩
+    obtain ⟨μ, σ, hW, hbal⟩ := exists_excess_eq hSF
+    exact ⟨μ, σ, hW, fun Z hZ => (hbal Z hZ).ge⟩
+  · rintro ⟨μ, σ, hW, hbal⟩
+    exact ⟨hlam, hsum, hw, sum_le_of_le_excess hW hbal⟩
 
 /--
 The flow balance condition for a single nonempty target `B`,
@@ -265,7 +268,7 @@ and every other nonempty set a nonnegative excess.
 public theorem isShannonFlowInequality_single_iff_le_excess {B : Finset V} (hB : B ≠ ∅)
     {w : Finset V → Finset V → ℝ} (hw : ∀ X Y, 0 ≤ w X Y) :
     IsShannonFlowInequality (Pi.single B 1) w ↔
-      ∃ μ σ : Finset V → Finset V → ℝ, (∀ X Y, 0 ≤ μ X Y) ∧ (∀ X Y, 0 ≤ σ X Y) ∧
+      ∃ μ σ : Finset V → Finset V → ℝ, IsWitnessWeights μ σ ∧
         (∀ Z, Z ≠ ∅ → Z ≠ B → 0 ≤ excess w μ σ Z) ∧ 1 ≤ excess w μ σ B := by
   have hlam : ∀ Z, 0 ≤ (Pi.single B 1 : Finset V → ℝ) Z := fun Z => by
     rw [Pi.single_apply]
@@ -274,13 +277,13 @@ public theorem isShannonFlowInequality_single_iff_le_excess {B : Finset V} (hB :
     simp only [Pi.single_apply, Finset.sum_ite_eq', Finset.mem_univ, if_true]
   rw [isShannonFlowInequality_iff_le_excess hlam hsum hw]
   constructor
-  · rintro ⟨μ, σ, hμ, hσ, hbal⟩
-    refine ⟨μ, σ, hμ, hσ, fun Z hZ hZB => ?_, ?_⟩
+  · rintro ⟨μ, σ, hW, hbal⟩
+    refine ⟨μ, σ, hW, fun Z hZ hZB => ?_, ?_⟩
     · exact (hlam Z).trans (hbal Z hZ)
     · have h := hbal B hB
       rwa [Pi.single_eq_same] at h
-  · rintro ⟨μ, σ, hμ, hσ, hOther, hTarget⟩
-    refine ⟨μ, σ, hμ, hσ, fun Z hZ => ?_⟩
+  · rintro ⟨μ, σ, hW, hOther, hTarget⟩
+    refine ⟨μ, σ, hW, fun Z hZ => ?_⟩
     by_cases hZB : Z = B
     · rw [hZB, Pi.single_eq_same]
       exact hTarget

@@ -29,7 +29,8 @@ private def chain (X Y : Finset (Fin 2)) : ℝ :=
 /- The chain `h(01) ≤ h(0) + h(1 | 0)` balances without any other inequality. -/
 example : IsShannonFlowInequality (Pi.single {0, 1} 1) chain := by
   refine (isShannonFlowInequality_iff_excess_eq (fun B => ?_) ?_ (fun X Y => ?_)).mpr
-    ⟨0, 0, fun _ _ => le_rfl, fun _ _ => le_rfl, excess_eq_iff.mpr fun g hg => ?_⟩
+    ⟨0, 0, ⟨fun _ _ => le_rfl, fun _ _ => le_rfl, fun _ _ h => absurd rfl h,
+      fun _ _ h => absurd rfl h⟩, excess_eq_iff.mpr fun g hg => ?_⟩
   · rw [Pi.single_apply]
     split_ifs <;> first | exact zero_le_one | exact le_rfl
   · simp only [Pi.single_apply, Finset.sum_ite_eq', Finset.mem_univ, if_true]
@@ -43,7 +44,7 @@ example : IsShannonFlowInequality (Pi.single {0, 1} 1) chain := by
 /- With `V` as the only target, its excess is at least one and the others are nonnegative. -/
 example (w : Finset (Fin 2) → Finset (Fin 2) → ℝ) (hw : ∀ X Y, 0 ≤ w X Y) :
     IsShannonFlowInequality (Pi.single Finset.univ 1) w ↔
-      ∃ μ σ : Finset (Fin 2) → Finset (Fin 2) → ℝ, (∀ X Y, 0 ≤ μ X Y) ∧ (∀ X Y, 0 ≤ σ X Y) ∧
+      ∃ μ σ : Finset (Fin 2) → Finset (Fin 2) → ℝ, IsWitnessWeights μ σ ∧
         (∀ Z, Z ≠ ∅ → Z ≠ Finset.univ → 0 ≤ excess w μ σ Z) ∧ 1 ≤ excess w μ σ Finset.univ :=
   isShannonFlowInequality_single_iff_le_excess (by decide) hw
 

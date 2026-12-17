@@ -114,10 +114,15 @@ normal. Normal polymatroids on lattices, including distributive ones, are studie
 
 ## Shannon inequalities
 
-Let $V$ be finite. A linear inequality $\sum_{X \subseteq V} a_X h(X) \ge 0$ is a
-*Shannon inequality* if it holds for every polymatroid $h$ on $V$ (`IsShannonInequality`).
-Monotonicity and submodularity are the basic ones, and every conic combination of Shannon
-inequalities is a Shannon inequality (`IsShannonInequality.conic`).
+Let $V$ be finite. A linear inequality $\sum_{X \subseteq V} a_X h(X) \ge 0$ is a *Shannon
+inequality* if it holds for every polymatroid $h$ on $V$ (`IsShannonInequality`). The basic ones are
+
+- *monotonicity*: $h(Y) \ge h(X)$ for $X \subsetneq Y$, and
+- *submodularity*: $h(X) + h(Y) \ge h(X \cup Y) + h(X \cap Y)$ for $X \perp Y$, which means that
+  neither set contains the other.
+
+Every conic combination of Shannon inequalities is a Shannon inequality
+(`IsShannonInequality.conic`).
 
 > **Theorem** (`isShannonInequality_iff_exists_witness`). An inequality is a Shannon inequality if
 > and only if it is a conic combination of monotonicity and submodularity inequalities.
@@ -138,11 +143,12 @@ with weights $\lambda, w \ge 0$ and $\lVert \lambda \rVert_1 = \sum_Z \lambda_Z 
 | Term | Weight | Takes from | Gives to |
 | --- | --- | --- | --- |
 | conditional term $h(Y \mid X)$ | $w_{Y \mid X}$ | $X$ | $X \cup Y$ |
-| monotonicity $h(X \cup Y) \ge h(X)$ | $\mu_{X,Y}$ | $X \cup Y$ | $X$ |
-| submodularity of $X$ and $Y$ | $\sigma_{X,Y}$ | $X$ and $Y$ | $X \cup Y$ and $X \cap Y$ |
+| monotonicity $h(Y) \ge h(X)$, for $X \subsetneq Y$ | $\mu_{X,Y}$ | $Y$ | $X$ |
+| submodularity of $X$ and $Y$, for $X \perp Y$ | $\sigma_{X,Y}$ | $X$ and $Y$ | $X \cup Y$ and $X \cap Y$ |
 
-Let $\mathrm{excess}(Z)$ be the weight that $Z$ receives minus the weight that it gives away
-(`ShannonFlow.excess`).
+There are weights $\mu_{X,Y}$ only for $X \subsetneq Y$, and weights $\sigma_{X,Y}$ only for
+$X \perp Y$ (`IsWitnessWeights`). Let $\mathrm{excess}(Z)$ be the weight that $Z$ receives minus the
+weight that it gives away (`ShannonFlow.excess`).
 
 > **Theorem** (`isShannonFlowInequality_iff_excess_eq`). Let $\lambda, w \ge 0$ with
 > $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow inequality if and only if there are
