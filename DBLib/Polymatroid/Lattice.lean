@@ -16,7 +16,7 @@ import Mathlib.Order.Atoms
 
 /-!
 Polymatroids from lattices. Let `f` assign an element of a
-lattice to each element of the ground set. A monotone and
+lattice to each variable of the ground set. A monotone and
 submodular function `r` on the lattice with `r(⊥) = 0` gives
 the polymatroid `h(X) = r(⋁ i ∈ X, f i)`.
 

@@ -20,7 +20,7 @@ The step function `s_W` of a finite set `W` is zero on the
 subsets of `W` and one on every other set. The conic
 combinations of step functions are the normal polymatroids.
 
-A modular polymatroid sums nonnegative weights of elements.
+A modular polymatroid sums nonnegative weights of variables.
 On a finite ground set, these are the conic combinations of
 Dirac polymatroids, and they are normal.
 
@@ -30,7 +30,7 @@ is the step function of `V \ W`, so the normal polymatroids
 are also the conic combinations of hitting functions.
 
 Modular, normal and general polymatroids differ. Some normal
-polymatroid is not modular once `V` has two elements, and some
+polymatroid is not modular once `V` has two variables, and some
 polymatroid is not normal once `V` has three.
 
 Key declarations:
@@ -209,7 +209,7 @@ public theorem IsModular.isNormal [Finite V] {h : Polymatroid V} (hMod : h.IsMod
     h.IsNormal := by
   cases nonempty_fintype V
   obtain ⟨w, hw, rfl⟩ := hMod
-  -- The coefficient of `V \ {i}` is the weight of its only missing element.
+  -- The coefficient of `V \ {i}` is the weight of its only missing variable.
   refine ⟨Finset.univ.image Finset.univ.erase, fun W => ∑ i ∈ Finset.univ \ W, w i,
     fun W _ => Finset.sum_nonneg fun i _ => hw i, ?_⟩
   ext X
@@ -361,7 +361,7 @@ public theorem IsNormal.union_add_union_add_union_le {h : Polymatroid V} (hNorm 
   linarith [mul_le_mul_of_nonneg_left hStep (hc W hW)]
 
 /--
-With at least three elements, some polymatroid is not normal.
+With at least three variables, some polymatroid is not normal.
 The proof uses `X ↦ min |X| 2`.
 -/
 public theorem exists_not_isNormal [Fintype V] (hV : 3 ≤ Fintype.card V) :
@@ -378,7 +378,7 @@ public theorem exists_not_isNormal [Fintype V] (hV : 3 ≤ Fintype.card V) :
   norm_cast at hLe
 
 /--
-With at least two elements, some normal polymatroid is not
+With at least two variables, some normal polymatroid is not
 modular. The proof uses the step function of `∅`.
 -/
 public theorem exists_isNormal_not_isModular [Fintype V] (hV : 2 ≤ Fintype.card V) :

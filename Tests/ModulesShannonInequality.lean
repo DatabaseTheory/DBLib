@@ -68,7 +68,7 @@ example : ∃ μ σ : Finset (Fin 3) → Finset (Fin 3) → ℝ,
         ∑ X, ∑ Y, σ X Y * (h X + h Y - h (X ∪ Y) - h (X ∩ Y)) :=
   isShannonInequality_iff_exists_witness.mp (isShannonInequality_mono (by decide))
 
-/- A witness proves an inequality. Here one submodularity inequality has weight one. -/
+/- A witness proves an inequality. Here one submodularity inequality has unit weight. -/
 example : IsShannonInequality (fun X : Finset (Fin 2) =>
     if X = {0} then 1 else if X = {1} then 1 else if X = {0, 1} then -1 else 0) := by
   refine isShannonInequality_iff_exists_witness.mpr
