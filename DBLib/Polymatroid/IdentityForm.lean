@@ -13,8 +13,8 @@ import Mathlib.Tactic.Ring
 
 /-!
 The identity form of an integral Shannon-flow inequality. The
-targets `𝒵`, the sources `𝒟`, the monotonicity terms `ℳ` and the
-submodularity terms `𝒮` are bags, and
+targets `𝒵`, the source terms `𝒟`, the monotonicity terms `ℳ` and
+the submodularity terms `𝒮` are bags, and
 
 `∑ 𝒟 = ∑ 𝒵 + ∑ ℳ + ∑ 𝒮`
 
@@ -23,8 +23,8 @@ Counting the members of the bags gives the natural-number
 weights of `IsIntegralShannonFlow`.
 
 Bags are convenient when terms are used up one at a time. If
-`h(W)` is a source but not a target, then some other term of the
-identity cancels it. Proof sequences and the Reset Lemma both
+`h(W)` is a source term but not a target, then some other term of
+the identity cancels it. Proof sequences and the Reset Lemma both
 proceed by a case analysis on that term.
 
 Key declarations:
@@ -64,9 +64,9 @@ submodularity inequality of a pair `(X, Y)`.
   g p.1 + g p.2 - g (p.1 ∪ p.2) - g (p.1 ∩ p.2)
 
 /--
-The sources `𝒟` are the targets `𝒵` plus the monotonicity terms
-`ℳ` and the submodularity terms `𝒮`, as an identity between set
-functions that vanish on the empty set.
+The source terms `𝒟` are the targets `𝒵` plus the monotonicity
+terms `ℳ` and the submodularity terms `𝒮`, as an identity between
+set functions that vanish on the empty set.
 -/
 @[expose] public def Balanced (𝒵 : Multiset (Finset V)) (𝒟 : Multiset (CondTerm V))
     (ℳ 𝒮 : Multiset (Finset V × Finset V)) : Prop :=
@@ -88,7 +88,7 @@ private theorem exists_pos_of_sum_pos {α : Type*} {s : Multiset α} {f : α →
   rw [smul_zero] at hLe
   exact absurd h (not_lt.mpr hLe)
 
-/-- While a target remains, some source `h(W)` is unconditional. -/
+/-- While a target remains, some source term `h(W)` is unconditional. -/
 public theorem Balanced.exists_unconditional {𝒵 : Multiset (Finset V)}
     {𝒟 : Multiset (CondTerm V)} {ℳ 𝒮 : Multiset (Finset V × Finset V)}
     (hBal : Balanced 𝒵 𝒟 ℳ 𝒮) (h𝒵 : ∅ ∉ 𝒵) (h𝒵₀ : 𝒵 ≠ 0) :
@@ -133,11 +133,12 @@ public theorem Balanced.exists_unconditional {𝒵 : Multiset (Finset V)}
   · simp only [hX, false_and, if_false, sub_self, lt_self_iff_false] at hPos
 
 /--
-What cancels an unconditional source `h(W)` that is not a target:
+What cancels an unconditional source term `h(W)` that is not a
+target:
 
 * a monotonicity term of a pair `(X, Y)` with `X ∪ Y = W`,
 * a submodularity term of `W` and some set `J`, or
-* a source `h(Y | W)`.
+* a source term `h(Y | W)`.
 
 In each case the term is split off from its bag.
 -/

@@ -10,9 +10,9 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-Integral Shannon-flow inequalities are exactly the ones that
-have a proof sequence. Sources and targets are given as bags,
-and the weight of a term is the number of times it occurs.
+Integral Shannon-flow inequalities are exactly the ones that have
+a proof sequence. Source terms and targets are given as bags, and
+the weight of a term is the number of times it occurs.
 
 A proof sequence is built from a witness in rounds. Each round
 uses up one term of the identity, takes one or two steps, and
@@ -22,9 +22,9 @@ Conversely, each step of a proof sequence loses a sum of
 monotonicity and submodularity terms, and these losses add up to
 a witness.
 
-The empty set cannot be a target in the first direction. The
-flow balance equations do not mention it, while a proof sequence
-cannot produce `h(∅)` from an empty bag of sources.
+The empty set cannot be a target in the first direction. The flow
+balance equations do not mention it, while a proof sequence cannot
+produce `h(∅)` from an empty bag of source terms.
 
 Key declarations:
 
@@ -138,11 +138,11 @@ private theorem ProofStep.isProofSequence (s : ProofStep V) (C : Multiset (CondT
   rfl
 
 /-
-One round, starting from an unconditional source `h(W)` that is
-not a target. Something cancels `h(W)` in the identity, and it
+One round, starting from an unconditional source term `h(W)` that
+is not a target. Something cancels `h(W)` in the identity, and it
 tells which step to take:
 
-* a source `h(Y | W)`: compose it with `h(W)`;
+* a source term `h(Y | W)`: compose it with `h(W)`;
 * a monotonicity term from `W` to `X`: replace `h(W)` by `h(X)`;
 * a submodularity term of `W` and `J`: decompose `h(W)` into
   `h(W ∩ J) + h(W | W ∩ J)` and then condition on `J`.
@@ -188,7 +188,7 @@ private theorem Balanced.exists_round_aux {𝒵 : Multiset (Finset V)} {𝒟 : M
     · simp only [𝒟₁, ProofStep.produces, Multiset.card_add, Multiset.card_singleton,
         List.length_cons, List.length_nil]
       omega
-  · -- A conditional source `h(Y | W)` cancels `h(W)`.
+  · -- A conditional source term `h(Y | W)` cancels `h(W)`.
     refine ⟨[.composition W Y], 𝒟₁ + (ProofStep.composition W Y).produces, ℳ, 𝒮,
       List.cons_ne_nil _ _, Nat.le_succ 1, ?_, fun g hg => ?_, ?_⟩
     · have h := (ProofStep.composition W Y).isProofSequence 𝒟₁
@@ -205,9 +205,9 @@ private theorem Balanced.exists_round_aux {𝒵 : Multiset (Finset V)} {𝒟 : M
 
 /--
 One round of the proof sequence construction, in identity form.
-While some target is missing from the sources, there are one or
-two next steps. They lead to new sources `𝒟'` that balance the
-same targets. The quantity `|𝒟| + |ℳ| + 3 |𝒮|` goes down by at
+While some target is missing from the source terms, there are one
+or two next steps. They lead to new source terms `𝒟'` that balance
+the same targets. The quantity `|𝒟| + |ℳ| + 3 |𝒮|` goes down by at
 least one if there is one step, and by at least two if there are
 two.
 -/
@@ -217,7 +217,7 @@ public theorem Balanced.exists_round {𝒵 : Multiset (Finset V)} {𝒟 : Multis
     ∃ steps 𝒟' ℳ' 𝒮', steps ≠ [] ∧ steps.length ≤ 2 ∧ IsProofSequence steps 𝒟 𝒟' ∧
       Balanced 𝒵 𝒟' ℳ' 𝒮' ∧
       𝒟'.card + ℳ'.card + 3 * 𝒮'.card + steps.length ≤ 𝒟.card + ℳ.card + 3 * 𝒮.card := by
-  -- Set aside the targets that are already among the sources.
+  -- Set aside the targets that are already among the source terms.
   induction hn : 𝒵.card generalizing 𝒵 𝒟 with
   | zero =>
     rw [Multiset.card_eq_zero.mp hn, Multiset.map_zero] at hMissing
@@ -251,7 +251,7 @@ public theorem Balanced.exists_round {𝒵 : Multiset (Finset V)} {𝒟 : Multis
     rw [Multiset.card_cons]
     exact hBal.exists_round_aux hW fun h => hCommon ⟨W, h, hW𝒟⟩
 
-/- Repeat the rounds until every target is among the sources. -/
+/- Repeat the rounds until every target is among the source terms. -/
 private theorem Balanced.exists_proves (n : ℕ) : ∀ {𝒵 : Multiset (Finset V)}
     {𝒟 : Multiset (CondTerm V)} {ℳ 𝒮 : Multiset (Finset V × Finset V)}, Balanced 𝒵 𝒟 ℳ 𝒮 →
     ∅ ∉ 𝒵 → 𝒟.card + ℳ.card + 3 * 𝒮.card ≤ n →
@@ -280,13 +280,13 @@ variable {V : Type*} [DecidableEq V] [Fintype V]
 
 /--
 One round of the proof sequence construction. Suppose that some
-target is missing from the sources `𝒟` of an integral
-Shannon-flow inequality. Then there are one or two next steps,
-and they lead to sources `𝒟'` that form an integral Shannon-flow
-inequality with the same targets. The number of sources and
-monotonicity terms, plus three times the number of
-submodularity terms, goes down by at least one if there is one
-step, and by at least two if there are two.
+target is missing from the source terms `𝒟` of an integral
+Shannon-flow inequality. Then there are one or two next steps, and
+they lead to source terms `𝒟'` that form an integral Shannon-flow
+inequality with the same targets. The number of source terms and
+monotonicity terms, plus three times the number of submodularity
+terms, goes down by at least one if there is one step, and by at
+least two if there are two.
 -/
 public theorem IsIntegralShannonFlow.exists_round {𝒟 : Multiset (CondTerm V)}
     {𝒵 : Multiset (Finset V)} {μ σ : Finset V → Finset V → ℕ} (h𝒵 : ∅ ∉ 𝒵)
@@ -311,10 +311,10 @@ public theorem IsIntegralShannonFlow.exists_round {𝒟 : Multiset (CondTerm V)}
 
 /--
 Every integral Shannon-flow inequality has a proof sequence. The
-bags `𝒟` and `𝒵` list the sources and the targets, and the empty
-set is not a target. The number of steps is at most the number
-of sources and monotonicity terms, plus three times the number
-of submodularity terms.
+bags `𝒟` and `𝒵` list the source terms and the targets, and the
+empty set is not a target. The number of steps is at most the
+number of source terms and monotonicity terms, plus three times
+the number of submodularity terms.
 -/
 public theorem IsIntegralShannonFlow.exists_proves {𝒟 : Multiset (CondTerm V)}
     {𝒵 : Multiset (Finset V)} {μ σ : Finset V → Finset V → ℕ} (h𝒵 : ∅ ∉ 𝒵)
@@ -338,8 +338,8 @@ public theorem Proves.exists_isIntegralShannonFlow {steps : List (ProofStep V)}
   exact ⟨_, _, hBal.isIntegralShannonFlow h𝒵⟩
 
 /--
-For sources `𝒟` and nonempty targets `𝒵`, integral witnesses and
-proof sequences exist together.
+For source terms `𝒟` and nonempty targets `𝒵`, integral witnesses
+and proof sequences exist together.
 -/
 public theorem exists_isIntegralShannonFlow_iff_exists_proves {𝒟 : Multiset (CondTerm V)}
     {𝒵 : Multiset (Finset V)} (h𝒵₀ : 𝒵 ≠ 0) (h𝒵 : ∅ ∉ 𝒵) :
@@ -355,8 +355,8 @@ public theorem exists_isIntegralShannonFlow_iff_exists_proves {𝒟 : Multiset (
 /--
 Rational weights `lam` and `w`, with `lam` adding up to one and
 `lam ∅ = 0`, give a Shannon-flow inequality exactly when some
-positive multiple `N` of it has a proof sequence. The bags `𝒟`
-and `𝒵` contain each source and each target as often as the
+positive multiple `N` of it has a proof sequence. The bags `𝒟` and
+`𝒵` contain each source term and each target as often as the
 multiplied weights say.
 -/
 public theorem isShannonFlowInequality_iff_exists_proves {lam : Finset V → ℚ}

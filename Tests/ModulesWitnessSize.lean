@@ -14,7 +14,7 @@ import Mathlib.Tactic.NormNum
 /-!
 Ordinary-import clients of the bounds on integral witnesses. The
 system `x + y = y + z = x + z = 1` has no integral solution, but
-one of its multiples up to `3!` does. Over two elements, a
+one of its multiples up to `3!` does. Over two variables, a
 Shannon-flow inequality with denominator three becomes integral
 after multiplying by at most `3 * 3!`.
 -/
@@ -38,7 +38,7 @@ example : ∃ (d : ℕ) (y : Fin 3 → ℕ), 0 < d ∧ d ≤ 6 ∧ 2 ∣ d ∧
   have h₂ : (1 : ℤ) * y 0 + 1 * y 1 + 0 * y 2 = d := (Fin.sum_univ_three _).symm.trans (hy 2)
   omega
 
-/- Denominator three over two elements. -/
+/- Denominator three over two variables. -/
 example {lam : Finset (Fin 2) → ℚ} {w : Finset (Fin 2) → Finset (Fin 2) → ℚ}
     (hSF : IsShannonFlowInequality (fun B => (lam B : ℝ)) (fun X Y => (w X Y : ℝ)))
     (hlam : ∀ B, ∃ k : ℕ, (k : ℚ) = (3 : ℕ) * lam B)

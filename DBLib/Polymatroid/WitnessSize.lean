@@ -24,10 +24,10 @@ terms that are zero for every set function are not counted.
 
 The proof evaluates the flow balance equations at one set
 function, `g(X) = k (2 n + 1 - k) / 2` with `k = |X|`. It grows by
-at least one from a set to a larger one, and submodularity of
-two incomparable sets holds with a gap of at least one. So each
-unit of weight in the witness uses up at least one unit of the
-sources, and a source provides at most `g(V)`, which is `n + 1`
+at least one from a set to a larger one, and submodularity of two
+incomparable sets holds with a gap of at least one. So each unit
+of weight in the witness uses up at least one unit of the source
+terms, and a source term provides at most `g(V)`, which is `n + 1`
 choose `2`.
 
 As a consequence, the length of a proof sequence can be bounded
@@ -79,7 +79,7 @@ private theorem quadratic_le (X : Finset V) :
   rw [Nat.cast_choose_two, Nat.cast_add, Nat.cast_one, quadratic]
   linarith
 
-/- The value grows by at least one when an element is added. -/
+/- The value grows by at least one when a variable is added. -/
 private theorem one_le_monoVal_quadratic {X Y : Finset V} (h : ¬ Y ⊆ X) :
     1 ≤ quadratic (X ∪ Y) - quadratic X := by
   have hLt : X.card < (X ∪ Y).card := Finset.card_lt_card
@@ -225,8 +225,8 @@ public theorem IsShannonFlowInequality.exists_small_witness {lam : Finset V → 
 
 /--
 Every integral Shannon-flow inequality has a witness whose total
-weight is at most `n + 1` choose `2` times the number of sources,
-where `n` is the size of `V`. It is obtained from the given
+weight is at most `n + 1` choose `2` times the number of source
+terms, where `n` is the size of `V`. It is obtained from the given
 witness by dropping trivial terms.
 -/
 public theorem IsIntegralShannonFlow.exists_small_witness {lam : Finset V → ℕ}
@@ -257,9 +257,9 @@ public theorem IsIntegralShannonFlow.exists_small_witness {lam : Finset V → �
 
 /--
 Every integral Shannon-flow inequality has a proof sequence whose
-length depends only on the number of sources and on the size `n`
-of `V`. The number of steps per source is at most one plus three
-times `n + 1` choose `2`.
+length depends only on the number of source terms and on the size
+`n` of `V`. The number of steps per source term is at most one
+plus three times `n + 1` choose `2`.
 -/
 public theorem IsIntegralShannonFlow.exists_short_proof {𝒟 : Multiset (CondTerm V)}
     {𝒵 : Multiset (Finset V)} {μ σ : Finset V → Finset V → ℕ} (h𝒵 : ∅ ∉ 𝒵)
@@ -325,7 +325,7 @@ common denominator of them. Multiplying by some
 `N ≤ N₀ * (2 ^ n - 1)!` gives an integral Shannon-flow inequality,
 where `n` is the size of `V`. Its witness has at most `2 ^ n - 1`
 nonzero weights, and their total is at most `n + 1` choose `2`
-times the number of sources.
+times the number of source terms.
 -/
 public theorem IsShannonFlowInequality.exists_small_integral {lam : Finset V → ℚ}
     {w : Finset V → Finset V → ℚ}

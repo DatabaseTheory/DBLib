@@ -12,7 +12,7 @@ import Mathlib.Tactic.Linarith
 /-!
 Proof sequences. A bag of terms `h(Y | X)` is rewritten step by
 step, where each step replaces one or two terms by terms with no
-larger total value. If the sources of an inequality can be
+larger total value. If the source terms of an inequality can be
 rewritten into a bag that contains all of its targets, then the
 inequality holds for every polymatroid.
 
@@ -120,9 +120,9 @@ them by the terms that it produces.
       s.consumes ≤ 𝒟 ∧ IsProofSequence rest (𝒟 - s.consumes + s.produces) 𝒟'
 
 /--
-The steps prove the inequality with sources `𝒟` and targets `𝒵`:
-they turn `𝒟` into a bag that contains every target, as often as
-it occurs in `𝒵`.
+The steps prove the inequality with source terms `𝒟` and targets
+`𝒵`: they turn `𝒟` into a bag that contains every target, as often
+as it occurs in `𝒵`.
 -/
 @[expose] public def Proves (steps : List (ProofStep V)) (𝒟 : Multiset (CondTerm V))
     (𝒵 : Multiset (Finset V)) : Prop :=
@@ -143,8 +143,8 @@ public theorem IsProofSequence.sum_le {steps : List (ProofStep V)} {𝒟 𝒟' :
 
 /--
 Soundness. If a proof sequence exists, then every polymatroid
-satisfies the inequality: the targets have at most the total
-value of the sources.
+satisfies the inequality: the targets have at most the total value
+of the source terms.
 -/
 public theorem Proves.sum_le {steps : List (ProofStep V)} {𝒟 : Multiset (CondTerm V)}
     {𝒵 : Multiset (Finset V)} (hProves : Proves steps 𝒟 𝒵) (h : Polymatroid V) :
