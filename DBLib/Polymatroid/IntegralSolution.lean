@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
@@ -32,12 +33,17 @@ solution `x ≥ 0`, but none in natural numbers. It also shows that
 the bound `d ≤ m!` needs the assumption on the entries of `A`,
 since here `m! = 1`.
 
+A multiple of such an integral solution can be subtracted from
+`x` until one more entry is zero. Repeating this writes `x` as a
+combination of few integral solutions.
+
 Key declarations:
 
 * `Polymatroid.exists_basic_solution`
 * `Polymatroid.card_support_le_of_linearIndepOn`
 * `Polymatroid.exists_integral_multiple`
 * `Polymatroid.exists_nat_solution`
+* `Polymatroid.exists_nat_part`
 -/
 
 namespace Polymatroid
@@ -245,5 +251,51 @@ public theorem exists_nat_solution {K m ι : Type*} [Field K] [LinearOrder K]
   · refine (Finset.card_le_card fun j hj => ?_).trans (card_support_le_of_linearIndepOn hzInd)
     exact Finset.mem_filter.mpr
       ⟨Finset.mem_univ j, fun h => (Finset.mem_filter.mp hj).2 (hy₀ j h)⟩
+
+/--
+Taking out an integral part. Let `A` and `b` be as above, with
+`b ≠ 0`, and let `x` be a nonnegative solution of `A x = s b` with
+`s > 0`. Then some positive multiple `c y` of an integral solution
+`y` can be subtracted from `x`, so that the rest is nonnegative
+and has fewer nonzero entries. Here `A y = d b` with `d ≤ m!`.
+-/
+public theorem exists_nat_part {K m ι : Type*} [Field K] [LinearOrder K]
+    [IsStrictOrderedRing K] [Fintype m] [Fintype ι] {A : Matrix m ι ℤ}
+    (hA : ∀ i j, |A i j| ≤ 1) {b : m → ℤ} (hb : b ≠ 0) {x : ι → K} (hx : ∀ j, 0 ≤ x j)
+    {s : K} (hs : 0 < s) (hAx : ∀ i, ∑ j, (A i j : K) * x j = s * b i) :
+    ∃ (d : ℕ) (y : ι → ℕ) (c : K), 0 < d ∧ d ≤ (Fintype.card m)! ∧
+      (∀ i, ∑ j, A i j * (y j : ℤ) = d * b i) ∧ 0 < c ∧ (∀ j, c * y j ≤ x j) ∧
+      (Finset.univ.filter fun j => x j - c * y j ≠ 0).card <
+        (Finset.univ.filter fun j => x j ≠ 0).card := by
+  obtain ⟨d, y, hd, hdLe, hAy, _, hxy⟩ := exists_nat_solution hA (b := b) (x := fun j => x j / s)
+    (fun j => div_nonneg (hx j) hs.le) fun i => by
+      simp only [← mul_div_assoc, ← Finset.sum_div, hAx, mul_div_cancel_left₀ _ hs.ne']
+  have hPos : ∀ j, 0 < y j → 0 < x j := fun j hj => (hx j).lt_of_ne fun h =>
+    hj.ne' (hxy j (by rw [← h, zero_div]))
+  -- Some entry of `y` is nonzero, since `d b` is.
+  obtain ⟨j₀, hj₀⟩ : ∃ j, 0 < y j := by
+    by_contra h
+    simp only [not_exists, not_lt, Nat.le_zero] at h
+    refine hb (funext fun i => ?_)
+    have hi := hAy i
+    simp only [h, Nat.cast_zero, mul_zero, Finset.sum_const_zero] at hi
+    exact (mul_eq_zero.mp hi.symm).resolve_left (Nat.cast_ne_zero.mpr hd.ne')
+  -- Subtract as much as possible, until the first entry reaches zero.
+  obtain ⟨k, hk, hMin⟩ := (Finset.univ.filter fun j => 0 < y j).exists_min_image
+    (fun j => x j / y j) ⟨j₀, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hj₀⟩⟩
+  have hyk : 0 < y k := (Finset.mem_filter.mp hk).2
+  have hyk' : (0 : K) < y k := Nat.cast_pos.mpr hyk
+  refine ⟨d, y, x k / y k, hd, hdLe, hAy, div_pos (hPos k hyk) hyk', fun j => ?_, ?_⟩
+  · rcases Nat.eq_zero_or_pos (y j) with hj | hj
+    · rw [hj, Nat.cast_zero, mul_zero]
+      exact hx j
+    · exact (le_div_iff₀ (Nat.cast_pos.mpr hj)).mp
+        (hMin j (Finset.mem_filter.mpr ⟨Finset.mem_univ j, hj⟩))
+  · refine Finset.card_lt_card ⟨fun j hj => ?_, fun hSub => ?_⟩
+    · refine Finset.mem_filter.mpr ⟨Finset.mem_univ j, fun h => (Finset.mem_filter.mp hj).2 ?_⟩
+      rw [h, hxy j (by rw [h, zero_div]), Nat.cast_zero, mul_zero, sub_zero]
+    · refine (Finset.mem_filter.mp (hSub (Finset.mem_filter.mpr
+        ⟨Finset.mem_univ k, (hPos k hyk).ne'⟩))).2 ?_
+      rw [div_mul_cancel₀ _ hyk'.ne', sub_self]
 
 end Polymatroid

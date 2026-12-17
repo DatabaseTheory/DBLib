@@ -433,12 +433,14 @@ $n = \lvert V \rvert$.
 | integral, with witness $(\mathcal{M}, \mathcal{S})$ | $\lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 3 \lvert \mathcal{S} \rvert$ |
 | integral, in terms of $\mathcal{D}$ only | $\bigl(1 + 3 \binom{n+1}{2}\bigr) \lvert \mathcal{D} \rvert$ |
 | one target $B$, with $\lvert X \rvert \le 1$ for every source term | $14 \lvert B \rvert k (n + 1)$ |
-| general case: any integral inequality, with weighted steps | $72 n^4 8^n (1 + \log_2 \lvert \mathcal{Z} \rvert)$ |
+| integral, with weighted steps | $72 n^4 8^n (1 + \log_2 \lvert \mathcal{Z} \rvert)$ |
+| general case: any inequality, with weighted steps | $576 n^5 64^n$ |
 
 In the first two rows, the number of steps grows with the weights, since a source term occurs as
-often as its weight says. In the last two rows, the steps are weighted. In the third row, only the
-number $k$ of source terms with nonzero weight matters. In the last row, the number of steps grows
-only with the logarithm of the number of targets.
+often as its weight says. In the other rows, the steps are weighted. In the third row, only the
+number $k$ of source terms with nonzero weight matters. In the fourth row, the number of steps grows
+only with the logarithm of the number of targets. In the last row, it does not depend on the weights
+at all.
 
 The third row is based on [[8](#ref-8)], which shows that $O(k^2 n^2 + k n^3)$ steps are enough when
 $V$ is the only target.
@@ -553,7 +555,7 @@ routes are fewer and shorter.
 
 ### Heavy terms
 
-This section and the next two lead to the last row of the table, for arbitrary integral Shannon-flow
+This section and the next two lead to the fourth row of the table, for integral Shannon-flow
 inequalities. Let $(\mu, \sigma)$ be a witness of the inequality given by $\lambda$ and $w$, and fix
 a threshold $\theta \ge 0$. A term is *heavy* if its weight is at least $\theta$. Let
 $\mathcal{K}(\theta)$ be the collection of all sets $Z$ with a route from $\emptyset$ to $Z$ that
@@ -597,7 +599,7 @@ ones can be put back at the end.
 The two changes are from [[2](#ref-2)], which bounds the weight of the conditioned source terms by
 $n^3 \lVert \lambda \rVert_1$.
 
-### The general case
+### Integral inequalities with weighted steps
 
 Take an integral Shannon-flow inequality with source terms $\mathcal{D}$ and targets $\mathcal{Z}$,
 where $\emptyset$ is not a target. It has a weighted proof sequence with at most
@@ -629,6 +631,33 @@ This is based on [[2](#ref-2)], which also pushes weight to targets and submodul
 threshold that is halved. There, maximum flows find the paths, and the number of steps is
 $O(n^3 2^{6n} 3^n \log N)$ for a common denominator $N$ of all weights.
 
+### The general case
+
+Every Shannon-flow inequality with $\lambda_\emptyset = 0$ has a weighted proof sequence with at
+most
+
+$$576 n^5 64^n$$
+
+steps (`IsShannonFlowInequality.exists_short_weightedProves`). The weights $\lambda$ and $w$ can be
+any nonnegative real numbers, not only rational ones. So nonnegative weights with
+$\lVert \lambda \rVert_1 = 1$ and $\lambda_\emptyset = 0$ give a Shannon-flow inequality if and only
+if it has a weighted proof sequence of this length
+(`isShannonFlowInequality_iff_exists_short_weightedProves`).
+
+Apart from source terms that are not needed, the proof writes the inequality as a combination of at
+most $4 \cdot 4^n$ integral ones, each with at most $(2^n)!$ targets. The weights
+$(\lambda, w, \mu, \sigma)$ solve a linear system with one equation for each subset of $V$. By
+Cramer's rule, a multiple of a small integral solution can be subtracted from them until one more
+weight is zero (`exists_nat_part`). This is repeated until no target is left. Each integral
+inequality has a proof sequence from the section above, where
+$\log_2 ((2^n)!) \le n 2^n$.
+
+This is based on [[2](#ref-2)], which also bounds the common denominator by $(2^n)!$ with Cramer's
+rule. The result there is a proof sequence of length $O(n^4 2^{7n} 3^n)$ for one suitable
+inequality, chosen by an optimization problem. Here the bound holds for every inequality, because
+the weights are first split into integral parts. Repeatedly subtracting a small solution is how
+Carathéodory's theorem for cones is proved.
+
 ## Files
 
 - [Basic.lean](Basic.lean): the definition, conditional values and conic combinations.
@@ -649,8 +678,10 @@ $O(n^3 2^{6n} 3^n \log N)$ for a common denominator $N$ of all weights.
 - [ShortProofSequence.lean](ShortProofSequence.lean): short proof sequences for one target.
 - [HeavyTerm.lean](HeavyTerm.lean): heavy targets and submodularity terms that can be reached.
 - [SourceSize.lean](SourceSize.lean): how many source terms are needed.
-- [ScalingProofSequence.lean](ScalingProofSequence.lean): short proof sequences for arbitrary
-  integral inequalities.
+- [ScalingProofSequence.lean](ScalingProofSequence.lean): short proof sequences for integral
+  inequalities.
+- [GeneralProofSequence.lean](GeneralProofSequence.lean): short proof sequences for all Shannon-flow
+  inequalities.
 - [IntegralSolution.lean](IntegralSolution.lean): small integral solutions of linear systems.
 - [WitnessSize.lean](WitnessSize.lean): the size of a witness and the common denominator.
 - [Reset.lean](Reset.lean): the Reset Lemma.

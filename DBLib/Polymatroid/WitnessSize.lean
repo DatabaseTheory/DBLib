@@ -190,11 +190,11 @@ public theorem IsIntegralShannonFlow.exists_short_proof {𝒟 : Multiset (CondTe
 ------------------------------------------------------------
 
 omit [Fintype V] in
-/- One if the two sets are equal, and zero otherwise. -/
-private def indicator (Z W : Finset V) : ℤ := if W = Z then 1 else 0
+/-- One if the two sets are equal, and zero otherwise. -/
+@[expose] public def ShannonFlow.indicator (Z W : Finset V) : ℤ := if W = Z then 1 else 0
 
-/- The excess of `Z` as a linear function of the weights. -/
-private theorem excess_eq_sum (w μ σ : Finset V → Finset V → ℝ) (Z : Finset V) :
+/-- The excess of `Z` as a linear function of the weights. -/
+public theorem ShannonFlow.excess_eq_sum (w μ σ : Finset V → Finset V → ℝ) (Z : Finset V) :
     excess w μ σ Z =
       ∑ X, ∑ Y, w X Y * ((indicator Z (X ∪ Y) : ℝ) - indicator Z X) -
       ∑ X, ∑ Y, μ X Y * ((indicator Z Y : ℝ) - indicator Z X) -
@@ -204,15 +204,20 @@ private theorem excess_eq_sum (w μ σ : Finset V → Finset V → ℝ) (Z : Fin
   simp only [indicator, apply_ite (Int.cast : ℤ → ℝ), Int.cast_one, Int.cast_zero, mul_ite,
     mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
-/- The matrix of the flow balance equations. Its columns are the terms of a witness. -/
-private def balanceMatrix : Matrix {Z : Finset V // Z ≠ ∅}
-    ((Finset V × Finset V) ⊕ (Finset V × Finset V)) ℤ := fun Z =>
-  Sum.elim (fun p => indicator Z.val p.1 - indicator Z.val p.2)
-    fun p => indicator Z.val (p.1 ∪ p.2) + indicator Z.val (p.1 ∩ p.2) - indicator Z.val p.1 -
-      indicator Z.val p.2
+omit [Fintype V] in
+/--
+The matrix of the flow balance equations. It has one row for each
+set. The columns are the monotonicities, followed by the
+submodularities.
+-/
+@[expose] public def ShannonFlow.balanceMatrix :
+    Matrix (Finset V) ((Finset V × Finset V) ⊕ (Finset V × Finset V)) ℤ := fun Z =>
+  Sum.elim (fun p => indicator Z p.1 - indicator Z p.2)
+    fun p => indicator Z (p.1 ∪ p.2) + indicator Z (p.1 ∩ p.2) - indicator Z p.1 - indicator Z p.2
 
 omit [Fintype V] in
-private theorem abs_balanceMatrix_le (Z : {Z : Finset V // Z ≠ ∅})
+/-- Every entry of the matrix is `-1`, `0` or `1`. -/
+public theorem ShannonFlow.abs_balanceMatrix_le (Z : Finset V)
     (j : (Finset V × Finset V) ⊕ (Finset V × Finset V)) : |balanceMatrix Z j| ≤ 1 := by
   rcases j with ⟨X, Y⟩ | ⟨X, Y⟩
   · simp only [balanceMatrix, Sum.elim_inl, indicator]
@@ -223,11 +228,11 @@ private theorem abs_balanceMatrix_le (Z : {Z : Finset V // Z ≠ ∅})
       simp only [Finset.union_self, Finset.inter_self]
       split_ifs <;> decide
     · -- The union and the intersection differ, so each sign occurs at most once.
-      have h : ¬ (X ∪ Y = Z.val ∧ X ∩ Y = Z.val) := fun h => hXY <| by
+      have h : ¬ (X ∪ Y = Z ∧ X ∩ Y = Z) := fun h => hXY <| by
         have hSub : X ∪ Y ⊆ X ∩ Y := (h.1.trans h.2.symm).subset
         exact ((Finset.subset_union_left.trans hSub).trans Finset.inter_subset_right).antisymm
           ((Finset.subset_union_right.trans hSub).trans Finset.inter_subset_left)
-      have h' : ¬ (X = Z.val ∧ Y = Z.val) := fun h => hXY (h.1.trans h.2.symm)
+      have h' : ¬ (X = Z ∧ Y = Z) := fun h => hXY (h.1.trans h.2.symm)
       split_ifs <;> first | decide | exact absurd ⟨‹_›, ‹_›⟩ h | exact absurd ⟨‹_›, ‹_›⟩ h'
 
 /--
@@ -268,7 +273,7 @@ public theorem IsShannonFlowInequality.exists_small_integral {lam : Finset V →
     rintro (p | p)
     · exact mul_nonneg (Nat.cast_nonneg _) (hW.nonneg_mono p.1 p.2)
     · exact mul_nonneg (Nat.cast_nonneg _) (hW.nonneg_sub p.1 p.2)
-  have hAx : ∀ Z, ∑ j, (balanceMatrix Z j : ℚ) * x j = b Z := fun Z => by
+  have hAx : ∀ Z, ∑ j, (balanceMatrix Z.val j : ℚ) * x j = b Z := fun Z => by
     have h := hbal Z.val Z.property
     rw [excess_eq_sum] at h
     have h' : ∑ X, ∑ Y, w X Y * ((indicator Z.val (X ∪ Y) : ℚ) - indicator Z.val X) -
@@ -279,7 +284,9 @@ public theorem IsShannonFlowInequality.exists_small_integral {lam : Finset V →
       Fintype.sum_sum_type, Fintype.sum_prod_type, balanceMatrix, x, Sum.elim_inl, Sum.elim_inr,
       Int.cast_add, mul_sub, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun X _ => Finset.sum_congr rfl fun Y _ => by ring
-  obtain ⟨d, y, hd, hdLe, hAy, hCount, hyx⟩ := exists_nat_solution abs_balanceMatrix_le hx hAx
+  obtain ⟨d, y, hd, hdLe, hAy, hCount, hyx⟩ :=
+    exists_nat_solution (A := fun Z : {Z : Finset V // Z ≠ ∅} => balanceMatrix Z.val) (b := b)
+      (fun Z => abs_balanceMatrix_le Z.val) hx hAx
   have hRows : Fintype.card {Z : Finset V // Z ≠ ∅} = 2 ^ Fintype.card V - 1 := by
     rw [Fintype.card_subtype_compl, Fintype.card_finset, Fintype.card_subtype_eq]
   rw [hRows] at hdLe hCount
