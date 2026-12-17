@@ -390,7 +390,7 @@ public theorem IsRoutable.exists_few_routes [Fintype V] {w : Finset V → Finset
   -- Keep the total weight and the use of each source term, with few routes.
   let K := {p : Finset V × Finset V // w p.1 p.2 ≠ 0}
   let v : R₁ → (K → ℝ) × ℝ := fun r => (fun p => ((g r).count ⟨p.1.1, p.1.2⟩ : ℝ), 1)
-  obtain ⟨y, hy, hyEq, hyInd⟩ := exists_basic_solution v (x := fun r => f₀ r)
+  obtain ⟨y, hy, hyEq, hyInd, _⟩ := exists_basic_solution v (x := fun r => f₀ r)
     fun r => (hR₁ r r.2).2.le
   let J : Finset R₁ := Finset.univ.filter fun r => y r ≠ 0
   have hyJ : ∀ c : R₁ → ℝ, ∑ r ∈ J, y r * c r = ∑ r, y r * c r := fun c =>
