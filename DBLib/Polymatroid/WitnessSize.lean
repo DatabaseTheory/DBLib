@@ -16,11 +16,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-The size of a witness. Every Shannon-flow inequality has a
-witness `(μ, σ)` whose total weight is at most `n + 1` choose `2`
-times the total weight of the conditional terms, where `n` is the
-size of the ground set. In fact this holds for every witness, if
-terms that are zero for every set function are not counted.
+The size of a witness. Every witness `(μ, σ)` of a Shannon-flow
+inequality has total weight at most `n + 1` choose `2` times the
+total weight of the conditional terms, where `n` is the size of
+the ground set.
 
 The proof evaluates the flow balance equations at one set
 function, `g(X) = k (2 n + 1 - k) / 2` with `k = |X|`. It grows by
@@ -42,8 +41,7 @@ So `exists_nat_solution` applies, which uses Cramer's rule.
 Key declarations:
 
 * `Polymatroid.ShannonFlow.sum_witness_le`
-* `Polymatroid.IsShannonFlowInequality.exists_small_witness`
-* `Polymatroid.IsIntegralShannonFlow.exists_small_witness`
+* `Polymatroid.IsIntegralShannonFlow.sum_witness_le`
 * `Polymatroid.IsIntegralShannonFlow.exists_short_proof`
 * `Polymatroid.IsShannonFlowInequality.exists_small_integral`
 -/
@@ -79,22 +77,21 @@ private theorem quadratic_le (X : Finset V) :
   rw [Nat.cast_choose_two, Nat.cast_add, Nat.cast_one, quadratic]
   linarith
 
+omit [DecidableEq V] in
 /- The value grows by at least one when a variable is added. -/
-private theorem one_le_monoVal_quadratic {X Y : Finset V} (h : ¬ Y ⊆ X) :
-    1 ≤ quadratic (X ∪ Y) - quadratic X := by
-  have hLt : X.card < (X ∪ Y).card := Finset.card_lt_card
-    ⟨Finset.subset_union_left, fun hSub => h (Finset.subset_union_right.trans hSub)⟩
-  have h₁ : (X.card : ℝ) + 1 ≤ (X ∪ Y).card := by exact_mod_cast hLt
-  have h₂ : ((X ∪ Y).card : ℝ) ≤ Fintype.card V := Nat.cast_le.mpr (X ∪ Y).card_le_univ
+private theorem one_le_quadratic_sub {X Y : Finset V} (h : X ⊂ Y) :
+    1 ≤ quadratic Y - quadratic X := by
+  have h₁ : (X.card : ℝ) + 1 ≤ Y.card := by exact_mod_cast Finset.card_lt_card h
+  have h₂ : (Y.card : ℝ) ≤ Fintype.card V := Nat.cast_le.mpr Y.card_le_univ
   -- With `k < l ≤ n`, twice the difference is `(l - k) (2 n + 1 - k - l)`.
-  have h₃ := mul_le_mul (by linarith : (1 : ℝ) ≤ (X ∪ Y).card - X.card)
-    (by linarith : (2 : ℝ) ≤ 2 * Fintype.card V + 1 - X.card - (X ∪ Y).card) zero_le_two
+  have h₃ := mul_le_mul (by linarith : (1 : ℝ) ≤ Y.card - X.card)
+    (by linarith : (2 : ℝ) ≤ 2 * Fintype.card V + 1 - X.card - Y.card) zero_le_two
     (by linarith)
   unfold quadratic
   linarith
 
 /- The submodularity gap of incomparable sets is `|X \ Y| * |Y \ X|`. -/
-private theorem one_le_subVal_quadratic {X Y : Finset V} (hXY : ¬ X ⊆ Y) (hYX : ¬ Y ⊆ X) :
+private theorem one_le_quadratic_gap {X Y : Finset V} (hXY : ¬ X ⊆ Y) (hYX : ¬ Y ⊆ X) :
     1 ≤ quadratic X + quadratic Y - quadratic (X ∪ Y) - quadratic (X ∩ Y) := by
   have hLt : ∀ {A B : Finset V}, ¬ A ⊆ B → ((A ∩ B).card : ℝ) + 1 ≤ A.card := fun {A B} h => by
     have hCard : (A ∩ B).card < A.card := Finset.card_lt_card
@@ -116,34 +113,17 @@ private theorem one_le_subVal_quadratic {X Y : Finset V} (hXY : ¬ X ⊆ Y) (hYX
 -- Total Weight
 ------------------------------------------------------------
 
-omit [Fintype V] in
-/- Submodularity of comparable sets is an equation. -/
-private theorem gap_eq_zero (g : Finset V → ℝ) {X Y : Finset V} (h : ¬ (¬ X ⊆ Y ∧ ¬ Y ⊆ X)) :
-    g X + g Y - g (X ∪ Y) - g (X ∩ Y) = 0 := by
-  by_cases hXY : X ⊆ Y
-  · rw [Finset.union_eq_right.mpr hXY, Finset.inter_eq_left.mpr hXY]
-    ring
-  · have hYX : Y ⊆ X := by
-      by_contra hYX
-      exact h ⟨hXY, hYX⟩
-    rw [Finset.union_eq_left.mpr hYX, Finset.inter_eq_right.mpr hYX]
-    ring
-
 /--
 The total weight of a witness. Suppose that the weights `μ` and
 `σ` leave every nonempty set with nonnegative excess, as every
 witness of a Shannon-flow inequality does. Then the total weight
 of `μ` and `σ` is at most `n + 1` choose `2` times the total
 weight of the conditional terms, where `n` is the size of `V`.
-
-The sums leave out the pairs whose inequality is trivial, since
-their weights are arbitrary. These are the monotonicities with
-`Y ⊆ X` and the submodularities of comparable sets.
 -/
 public theorem ShannonFlow.sum_witness_le {w μ σ : Finset V → Finset V → ℝ}
-    (hw : ∀ X Y, 0 ≤ w X Y) (hμ : ∀ X Y, 0 ≤ μ X Y) (hσ : ∀ X Y, 0 ≤ σ X Y)
+    (hw : ∀ X Y, 0 ≤ w X Y) (hW : IsWitnessWeights μ σ)
     (hbal : ∀ Z, Z ≠ ∅ → 0 ≤ excess w μ σ Z) :
-    ∑ X, ∑ Y with ¬ Y ⊆ X, μ X Y + ∑ X, ∑ Y with ¬ X ⊆ Y ∧ ¬ Y ⊆ X, σ X Y ≤
+    ∑ X, ∑ Y, μ X Y + ∑ X, ∑ Y, σ X Y ≤
       (Fintype.card V + 1).choose 2 * ∑ X, ∑ Y, w X Y := by
   have hEmpty : quadratic (∅ : Finset V) = 0 := by
     rw [quadratic, Finset.card_empty, Nat.cast_zero, zero_mul, zero_div]
@@ -159,101 +139,33 @@ public theorem ShannonFlow.sum_witness_le {w μ σ : Finset V → Finset V → �
     rw [mul_comm]
     exact mul_le_mul_of_nonneg_right
       (by linarith [quadratic_le (X ∪ Y), quadratic_nonneg X]) (hw X Y)
-  have hMono : ∑ X, ∑ Y with ¬ Y ⊆ X, μ X Y ≤
-      ∑ X, ∑ Y, μ X Y * (quadratic (X ∪ Y) - quadratic X) := by
-    refine Finset.sum_le_sum fun X _ => ?_
-    rw [Finset.sum_filter]
-    refine Finset.sum_le_sum fun Y _ => ?_
-    split_ifs with h
-    · rw [Finset.union_eq_left.mpr h, sub_self, mul_zero]
-    · exact le_mul_of_one_le_right (hμ X Y) (one_le_monoVal_quadratic h)
-  have hSub : ∑ X, ∑ Y with ¬ X ⊆ Y ∧ ¬ Y ⊆ X, σ X Y ≤
+  have hMono : ∑ X, ∑ Y, μ X Y ≤ ∑ X, ∑ Y, μ X Y * (quadratic Y - quadratic X) := by
+    refine Finset.sum_le_sum fun X _ => Finset.sum_le_sum fun Y _ => ?_
+    by_cases h : μ X Y = 0
+    · rw [h, zero_mul]
+    · exact le_mul_of_one_le_right (hW.nonneg_mono X Y) (one_le_quadratic_sub (hW.ssubset X Y h))
+  have hSub : ∑ X, ∑ Y, σ X Y ≤
       ∑ X, ∑ Y, σ X Y * (quadratic X + quadratic Y - quadratic (X ∪ Y) - quadratic (X ∩ Y)) := by
-    refine Finset.sum_le_sum fun X _ => ?_
-    rw [Finset.sum_filter]
-    refine Finset.sum_le_sum fun Y _ => ?_
-    split_ifs with h
-    · exact le_mul_of_one_le_right (hσ X Y) (one_le_subVal_quadratic h.1 h.2)
-    · rw [gap_eq_zero quadratic h, mul_zero]
+    refine Finset.sum_le_sum fun X _ => Finset.sum_le_sum fun Y _ => ?_
+    by_cases h : σ X Y = 0
+    · rw [h, zero_mul]
+    · exact le_mul_of_one_le_right (hW.nonneg_sub X Y)
+        (one_le_quadratic_gap (hW.incomparable X Y h).1 (hW.incomparable X Y h).2)
   linarith
 
-/- Dropping the trivial terms does not change the excess of a nonempty set. -/
-private theorem excess_drop_trivial (w μ σ : Finset V → Finset V → ℝ) {Z : Finset V}
-    (hZ : Z ≠ ∅) :
-    excess w (fun X Y => if ¬ Y ⊆ X then μ X Y else 0)
-      (fun X Y => if ¬ X ⊆ Y ∧ ¬ Y ⊆ X then σ X Y else 0) Z = excess w μ σ Z := by
-  refine (excess_eq_iff (lam := excess w μ σ)).mpr (fun g hg => ?_) Z hZ
-  rw [sum_excess_mul]
-  congr 1
-  · congr 1
-    refine Finset.sum_congr rfl fun X _ => Finset.sum_congr rfl fun Y _ => ?_
-    split_ifs with h
-    · rw [Finset.union_eq_left.mpr h, sub_self, mul_zero, mul_zero]
-    · rfl
-  · refine Finset.sum_congr rfl fun X _ => Finset.sum_congr rfl fun Y _ => ?_
-    split_ifs with h
-    · rfl
-    · rw [gap_eq_zero g h, mul_zero, mul_zero]
-
 /--
-Every Shannon-flow inequality has a witness whose total weight is
-at most `n + 1` choose `2` times the total weight of the
-conditional terms, where `n` is the size of `V`.
+The witness of an integral Shannon-flow inequality has total
+weight at most `n + 1` choose `2` times the number of source
+terms, where `n` is the size of `V`.
 -/
-public theorem IsShannonFlowInequality.exists_small_witness {lam : Finset V → ℝ}
-    {w : Finset V → Finset V → ℝ} (hSF : IsShannonFlowInequality lam w) :
-    ∃ μ σ : Finset V → Finset V → ℝ, (∀ X Y, 0 ≤ μ X Y) ∧ (∀ X Y, 0 ≤ σ X Y) ∧
-      (∀ Z, Z ≠ ∅ → excess w μ σ Z = lam Z) ∧
-      ∑ X, ∑ Y, μ X Y + ∑ X, ∑ Y, σ X Y ≤
-        (Fintype.card V + 1).choose 2 * ∑ X, ∑ Y, w X Y := by
-  obtain ⟨μ, σ, hμ, hσ, hbal⟩ := (isShannonFlowInequality_iff_excess_eq hSF.target_nonneg
-    hSF.target_sum hSF.cond_nonneg).mp hSF
-  refine ⟨fun X Y => if ¬ Y ⊆ X then μ X Y else 0,
-    fun X Y => if ¬ X ⊆ Y ∧ ¬ Y ⊆ X then σ X Y else 0, fun X Y => ?_, fun X Y => ?_,
-    fun Z hZ => (excess_drop_trivial w μ σ hZ).trans (hbal Z hZ), ?_⟩
-  · dsimp only
-    split_ifs
-    · exact le_rfl
-    · exact hμ X Y
-  · dsimp only
-    split_ifs
-    · exact hσ X Y
-    · exact le_rfl
-  · simp only [← Finset.sum_filter]
-    exact sum_witness_le hSF.cond_nonneg hμ hσ fun Z hZ =>
-      (hSF.target_nonneg Z).trans (hbal Z hZ).ge
-
-/--
-Every integral Shannon-flow inequality has a witness whose total
-weight is at most `n + 1` choose `2` times the number of source
-terms, where `n` is the size of `V`. It is obtained from the given
-witness by dropping trivial terms.
--/
-public theorem IsIntegralShannonFlow.exists_small_witness {lam : Finset V → ℕ}
+public theorem IsIntegralShannonFlow.sum_witness_le {lam : Finset V → ℕ}
     {w μ σ : Finset V → Finset V → ℕ} (hInt : IsIntegralShannonFlow lam w μ σ) :
-    ∃ μ' σ', IsIntegralShannonFlow lam w μ' σ' ∧ (∀ X Y, μ' X Y ≤ μ X Y) ∧
-      (∀ X Y, σ' X Y ≤ σ X Y) ∧
-      ∑ X, ∑ Y, μ' X Y + ∑ X, ∑ Y, σ' X Y ≤
-        (Fintype.card V + 1).choose 2 * ∑ X, ∑ Y, w X Y := by
-  refine ⟨fun X Y => if ¬ Y ⊆ X then μ X Y else 0,
-    fun X Y => if ¬ X ⊆ Y ∧ ¬ Y ⊆ X then σ X Y else 0, ⟨hInt.target_pos, fun Z hZ => ?_⟩,
-    fun X Y => ?_, fun X Y => ?_, ?_⟩
-  · simp only [apply_ite (Nat.cast : ℕ → ℝ), Nat.cast_zero]
-    rw [excess_drop_trivial _ _ _ hZ]
-    exact hInt.excess_eq Z hZ
-  · dsimp only
-    split_ifs
-    · exact Nat.zero_le _
-    · exact le_rfl
-  · dsimp only
-    split_ifs
-    · exact le_rfl
-    · exact Nat.zero_le _
-  · have h := sum_witness_le (fun X Y => Nat.cast_nonneg (w X Y))
-      (fun X Y => Nat.cast_nonneg (μ X Y)) (fun X Y => Nat.cast_nonneg (σ X Y))
-      fun Z hZ => (Nat.cast_nonneg (lam Z)).trans (hInt.excess_eq Z hZ).ge
-    simp only [← Finset.sum_filter]
-    exact_mod_cast h
+    ∑ X, ∑ Y, μ X Y + ∑ X, ∑ Y, σ X Y ≤
+      (Fintype.card V + 1).choose 2 * ∑ X, ∑ Y, w X Y := by
+  have h := ShannonFlow.sum_witness_le (fun X Y => Nat.cast_nonneg (w X Y))
+    (hInt.witness.map Nat.cast_zero Nat.mono_cast)
+    fun Z hZ => (Nat.cast_nonneg (lam Z)).trans (hInt.excess_eq Z hZ).ge
+  exact_mod_cast h
 
 /--
 Every integral Shannon-flow inequality has a proof sequence whose
@@ -266,8 +178,8 @@ public theorem IsIntegralShannonFlow.exists_short_proof {𝒟 : Multiset (CondTe
     (hInt : IsIntegralShannonFlow (fun B => 𝒵.count B) (fun X Y => 𝒟.count ⟨X, Y⟩) μ σ) :
     ∃ steps, Proves steps 𝒟 𝒵 ∧
       steps.length ≤ (1 + 3 * (Fintype.card V + 1).choose 2) * 𝒟.card := by
-  obtain ⟨μ', σ', hInt', _, _, hSize⟩ := hInt.exists_small_witness
-  obtain ⟨steps, hSteps, hLen⟩ := hInt'.exists_proves h𝒵
+  have hSize := hInt.sum_witness_le
+  obtain ⟨steps, hSteps, hLen⟩ := hInt.exists_proves h𝒵
   refine ⟨steps, hSteps, hLen.trans ?_⟩
   rw [sum_count_term] at hSize
   rw [add_mul, one_mul, mul_assoc]
@@ -285,7 +197,7 @@ omit [Fintype V] in
 public theorem ShannonFlow.excess_eq_sum (w μ σ : Finset V → Finset V → ℝ) (Z : Finset V) :
     excess w μ σ Z =
       ∑ X, ∑ Y, w X Y * ((indicator Z (X ∪ Y) : ℝ) - indicator Z X) -
-      ∑ X, ∑ Y, μ X Y * ((indicator Z (X ∪ Y) : ℝ) - indicator Z X) -
+      ∑ X, ∑ Y, μ X Y * ((indicator Z Y : ℝ) - indicator Z X) -
       ∑ X, ∑ Y, σ X Y * ((indicator Z X : ℝ) + indicator Z Y - indicator Z (X ∪ Y) -
         indicator Z (X ∩ Y)) := by
   rw [← sum_excess_mul w μ σ fun W => (indicator Z W : ℝ)]
@@ -300,7 +212,7 @@ submodularities.
 -/
 @[expose] public def ShannonFlow.balanceMatrix :
     Matrix (Finset V) ((Finset V × Finset V) ⊕ (Finset V × Finset V)) ℤ := fun Z =>
-  Sum.elim (fun p => indicator Z p.1 - indicator Z (p.1 ∪ p.2))
+  Sum.elim (fun p => indicator Z p.1 - indicator Z p.2)
     fun p => indicator Z (p.1 ∪ p.2) + indicator Z (p.1 ∩ p.2) - indicator Z p.1 - indicator Z p.2
 
 omit [Fintype V] in
@@ -349,7 +261,7 @@ public theorem IsShannonFlowInequality.exists_small_integral {lam : Finset V →
   choose lam₀ hlam₀ using hlam
   choose w₀ hw₀ using hw
   have hsum : ∑ B, lam B = 1 := by exact_mod_cast hSF.target_sum
-  obtain ⟨μ, σ, hμ, hσ, hbal⟩ := (isShannonFlowInequality_iff_exists_rat_excess_eq
+  obtain ⟨μ, σ, hW, hbal⟩ := (isShannonFlowInequality_iff_exists_rat_excess_eq
     (fun B => Rat.cast_nonneg.mp (hSF.target_nonneg B)) hsum
     fun X Y => Rat.cast_nonneg.mp (hSF.cond_nonneg X Y)).mp hSF
   -- The balance equations, multiplied by `N₀`, have integer data.
@@ -359,20 +271,20 @@ public theorem IsShannonFlowInequality.exists_small_integral {lam : Finset V →
     lam₀ Z.1 - ∑ X, ∑ Y, (w₀ X Y : ℤ) * (indicator Z.1 (X ∪ Y) - indicator Z.1 X)
   have hx : ∀ j, 0 ≤ x j := by
     rintro (p | p)
-    · exact mul_nonneg (Nat.cast_nonneg _) (hμ p.1 p.2)
-    · exact mul_nonneg (Nat.cast_nonneg _) (hσ p.1 p.2)
+    · exact mul_nonneg (Nat.cast_nonneg _) (hW.nonneg_mono p.1 p.2)
+    · exact mul_nonneg (Nat.cast_nonneg _) (hW.nonneg_sub p.1 p.2)
   have hAx : ∀ Z, ∑ j, (balanceMatrix Z.1 j : ℚ) * x j = b Z := fun Z => by
     have h := hbal Z.1 Z.2
     rw [excess_eq_sum] at h
     have h' : ∑ X, ∑ Y, w X Y * ((indicator Z.1 (X ∪ Y) : ℚ) - indicator Z.1 X) -
-        ∑ X, ∑ Y, μ X Y * ((indicator Z.1 (X ∪ Y) : ℚ) - indicator Z.1 X) -
+        ∑ X, ∑ Y, μ X Y * ((indicator Z.1 Y : ℚ) - indicator Z.1 X) -
         ∑ X, ∑ Y, σ X Y * ((indicator Z.1 X : ℚ) + indicator Z.1 Y - indicator Z.1 (X ∪ Y) -
           indicator Z.1 (X ∩ Y)) = lam Z.1 := by exact_mod_cast h
     simp only [b, Int.cast_sub, Int.cast_sum, Int.cast_mul, Int.cast_natCast, hlam₀, hw₀, ← h',
       Fintype.sum_sum_type, Fintype.sum_prod_type, balanceMatrix, x, Sum.elim_inl, Sum.elim_inr,
       Int.cast_add, mul_sub, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun X _ => Finset.sum_congr rfl fun Y _ => by ring
-  obtain ⟨d, y, hd, hdLe, hAy, hCount, -⟩ :=
+  obtain ⟨d, y, hd, hdLe, hAy, hCount, hyx⟩ :=
     exists_nat_solution (A := fun Z : {Z : Finset V // Z ≠ ∅} => balanceMatrix Z.1) (b := b)
       (fun Z => abs_balanceMatrix_le Z.1) hx hAx
   have hRows : Fintype.card {Z : Finset V // Z ≠ ∅} = 2 ^ Fintype.card V - 1 := by
@@ -383,13 +295,18 @@ public theorem IsShannonFlowInequality.exists_small_integral {lam : Finset V →
     ring
   have hInt : IsIntegralShannonFlow (fun B => d * lam₀ B) (fun X Y => d * w₀ X Y)
       (fun X Y => y (Sum.inl (X, Y))) (fun X Y => y (Sum.inr (X, Y))) := by
-    refine ⟨?_, fun Z hZ => ?_⟩
+    refine ⟨?_, ⟨fun _ _ => Nat.zero_le _, fun _ _ => Nat.zero_le _, fun X Y h => ?_,
+      fun X Y h => ?_⟩, fun Z hZ => ?_⟩
     · rw [sum_targets_eq hsum hN]
       exact Nat.mul_pos hN₀ hd
+    · refine hW.ssubset X Y fun h₀ => h (hyx _ ?_)
+      simp only [x, Sum.elim_inl, h₀, mul_zero]
+    · refine hW.incomparable X Y fun h₀ => h (hyx _ ?_)
+      simp only [x, Sum.elim_inr, h₀, mul_zero]
     · have h := hAy ⟨Z, hZ⟩
       rw [excess_eq_sum]
       have h' : ∑ X, ∑ Y, ((d * w₀ X Y : ℕ) : ℤ) * (indicator Z (X ∪ Y) - indicator Z X) -
-          ∑ X, ∑ Y, (y (Sum.inl (X, Y)) : ℤ) * (indicator Z (X ∪ Y) - indicator Z X) -
+          ∑ X, ∑ Y, (y (Sum.inl (X, Y)) : ℤ) * (indicator Z Y - indicator Z X) -
           ∑ X, ∑ Y, (y (Sum.inr (X, Y)) : ℤ) * (indicator Z X + indicator Z Y -
             indicator Z (X ∪ Y) - indicator Z (X ∩ Y)) = ((d * lam₀ Z : ℕ) : ℤ) := by
         simp only [Fintype.sum_sum_type, Fintype.sum_prod_type, balanceMatrix, Sum.elim_inl,
@@ -397,8 +314,8 @@ public theorem IsShannonFlowInequality.exists_small_integral {lam : Finset V →
         have h₁ : ∑ X, ∑ Y, ((d * w₀ X Y : ℕ) : ℤ) * (indicator Z (X ∪ Y) - indicator Z X) =
             d * ∑ X, ∑ Y, (w₀ X Y : ℤ) * (indicator Z (X ∪ Y) - indicator Z X) := by
           simp only [Nat.cast_mul, mul_assoc, Finset.mul_sum]
-        have h₂ : ∑ X, ∑ Y, (indicator Z X - indicator Z (X ∪ Y)) * (y (Sum.inl (X, Y)) : ℤ) =
-            -∑ X, ∑ Y, (y (Sum.inl (X, Y)) : ℤ) * (indicator Z (X ∪ Y) - indicator Z X) := by
+        have h₂ : ∑ X, ∑ Y, (indicator Z X - indicator Z Y) * (y (Sum.inl (X, Y)) : ℤ) =
+            -∑ X, ∑ Y, (y (Sum.inl (X, Y)) : ℤ) * (indicator Z Y - indicator Z X) := by
           simp only [← Finset.sum_neg_distrib]
           exact Finset.sum_congr rfl fun X _ => Finset.sum_congr rfl fun Y _ => by ring
         have h₃ : ∑ X, ∑ Y, (indicator Z (X ∪ Y) + indicator Z (X ∩ Y) - indicator Z X -
@@ -411,20 +328,10 @@ public theorem IsShannonFlowInequality.exists_small_integral {lam : Finset V →
         rw [h₁, Nat.cast_mul]
         linarith
       exact_mod_cast h'
-  obtain ⟨μ', σ', hInt', hμ', hσ', hSize⟩ := hInt.exists_small_witness
-  refine ⟨N₀ * d, _, _, μ', σ', Nat.mul_pos hN₀ hd, Nat.mul_le_mul_left N₀ hdLe, hN,
-    fun X Y => ?_, hInt', ?_, hSize⟩
+  refine ⟨N₀ * d, _, _, _, _, Nat.mul_pos hN₀ hd, Nat.mul_le_mul_left N₀ hdLe, hN,
+    fun X Y => ?_, hInt, ?_, hInt.sum_witness_le⟩
   · rw [Nat.cast_mul, hw₀, Nat.cast_mul]
     ring
-  · refine le_trans ?_ hCount
-    simp only [Finset.card_filter, Fintype.sum_sum_type]
-    refine add_le_add (Finset.sum_le_sum fun ⟨X, Y⟩ _ => ?_)
-      (Finset.sum_le_sum fun ⟨X, Y⟩ _ => ?_)
-    · have h := hμ' X Y
-      dsimp only
-      split_ifs <;> omega
-    · have h := hσ' X Y
-      dsimp only
-      split_ifs <;> omega
+  · simpa only [Finset.card_filter, Fintype.sum_sum_type] using hCount
 
 end Polymatroid

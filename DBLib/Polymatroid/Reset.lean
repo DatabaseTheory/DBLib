@@ -141,9 +141,12 @@ public theorem IsIntegralShannonFlow.reset [Fintype V] {𝒟 : Multiset (CondTer
         𝒟.card + ∑ X, ∑ Y, μ X Y + 2 * ∑ X, ∑ Y, σ X Y := by
   obtain ⟨ℳ, 𝒮, hBal, hℳ, h𝒮⟩ := hInt.exists_balanced
   obtain ⟨𝒵', 𝒟', ℳ', 𝒮', h, h𝒵, h𝒟, h𝒵Card, h𝒮Le, hCard⟩ := hBal.reset hW
-  refine ⟨𝒟', 𝒵', fun X Y => ℳ'.count (X, Y), fun X Y => 𝒮'.count (X, Y), h𝒟, h𝒵, h𝒵Card,
-    h.isIntegralShannonFlow, ?_⟩
-  rw [sum_count_pair, sum_count_pair, ← hℳ, ← h𝒮]
-  exact ⟨h𝒮Le, hCard⟩
+  rw [← hℳ, ← h𝒮]
+  by_cases h𝒵₀ : 𝒵' = 0
+  · refine ⟨𝒟', 𝒵', fun _ _ => 0, fun _ _ => 0, h𝒟, h𝒵, h𝒵Card, fun h => absurd h𝒵₀ h, ?_⟩
+    simp only [Finset.sum_const_zero]
+    omega
+  · obtain ⟨μ', σ', hInt', _, hμ, hσ⟩ := h.isIntegralShannonFlow h𝒵₀
+    exact ⟨𝒟', 𝒵', μ', σ', h𝒟, h𝒵, h𝒵Card, fun _ => hInt', hσ.trans h𝒮Le, by omega⟩
 
 end Polymatroid

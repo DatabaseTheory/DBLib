@@ -114,10 +114,15 @@ normal. Normal polymatroids on lattices, including distributive ones, are studie
 
 ## Shannon inequalities
 
-Let $V$ be finite. A linear inequality $\sum_{X \subseteq V} a_X h(X) \ge 0$ is a
-*Shannon inequality* if it holds for every polymatroid $h$ on $V$ (`IsShannonInequality`).
-Monotonicity and submodularity are the basic ones, and every conic combination of Shannon
-inequalities is a Shannon inequality (`IsShannonInequality.conic`).
+Let $V$ be finite. A linear inequality $\sum_{X \subseteq V} a_X h(X) \ge 0$ is a *Shannon
+inequality* if it holds for every polymatroid $h$ on $V$ (`IsShannonInequality`). The basic ones are
+
+- *monotonicity*: $h(Y) \ge h(X)$ for $X \subsetneq Y$, and
+- *submodularity*: $h(X) + h(Y) \ge h(X \cup Y) + h(X \cap Y)$ for $X \perp Y$, which means that
+  neither set contains the other.
+
+Every conic combination of Shannon inequalities is a Shannon inequality
+(`IsShannonInequality.conic`).
 
 > **Theorem** (`isShannonInequality_iff_exists_witness`). An inequality is a Shannon inequality if
 > and only if it is a conic combination of monotonicity and submodularity inequalities.
@@ -140,11 +145,12 @@ with weights $\lambda, w \ge 0$ and $\lVert \lambda \rVert_1 = \sum_Z \lambda_Z 
 | Term | Weight | Takes from | Gives to |
 | --- | --- | --- | --- |
 | conditional term $h(Y \mid X)$ | $w_{Y \mid X}$ | $X$ | $X \cup Y$ |
-| monotonicity $h(X \cup Y) \ge h(X)$ | $\mu_{X,Y}$ | $X \cup Y$ | $X$ |
-| submodularity of $X$ and $Y$ | $\sigma_{X,Y}$ | $X$ and $Y$ | $X \cup Y$ and $X \cap Y$ |
+| monotonicity $h(Y) \ge h(X)$, for $X \subsetneq Y$ | $\mu_{X,Y}$ | $Y$ | $X$ |
+| submodularity of $X$ and $Y$, for $X \perp Y$ | $\sigma_{X,Y}$ | $X$ and $Y$ | $X \cup Y$ and $X \cap Y$ |
 
-Let $\mathrm{excess}(Z)$ be the weight that $Z$ receives minus the weight that it gives away
-(`ShannonFlow.excess`).
+There are weights $\mu_{X,Y}$ only for $X \subsetneq Y$, and weights $\sigma_{X,Y}$ only for
+$X \perp Y$ (`IsWitnessWeights`). Let $\mathrm{excess}(Z)$ be the weight that $Z$ receives minus the
+weight that it gives away (`ShannonFlow.excess`).
 
 > **Theorem** (`isShannonFlowInequality_iff_excess_eq`). Let $\lambda, w \ge 0$ with
 > $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow inequality if and only if there are
@@ -159,8 +165,8 @@ These equations compare the coefficients of each $h(Z)$ in the following identit
 the *identity form* of the inequality:
 
 $$\sum_{Z} \lambda_Z h(Z) = \sum_{X, Y} w_{Y \mid X} h(Y \mid X) -
-\sum_{X, Y} \mu_{X,Y} h(Y \mid X) -
-\sum_{X, Y} \sigma_{X,Y} \bigl( h(X) + h(Y) - h(X \cup Y) - h(X \cap Y) \bigr)$$
+\sum_{X \subsetneq Y} \mu_{X,Y} \bigl( h(Y) - h(X) \bigr) -
+\sum_{X \perp Y} \sigma_{X,Y} \bigl( h(X) + h(Y) - h(X \cup Y) - h(X \cap Y) \bigr)$$
 
 > **Theorem** (`isShannonFlowInequality_iff_exists_identity`). Let $\lambda, w \ge 0$ with
 > $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow inequality if and only if, for some
@@ -221,8 +227,8 @@ once:
 | --- | --- | --- |
 | $\mathcal{Z}$ | targets $h(Z)$ | $\lambda_Z$ |
 | $\mathcal{D}$ | source terms $h(Y \mid X)$ | $w_{Y \mid X}$ |
-| $\mathcal{M}$ | monotonicity terms | $\mu_{X,Y}$ |
-| $\mathcal{S}$ | submodularity terms | $\sigma_{X,Y}$ |
+| $\mathcal{M}$ | monotonicity terms, with $X \subsetneq Y$ | $\mu_{X,Y}$ |
+| $\mathcal{S}$ | submodularity terms, with $X \perp Y$ | $\sigma_{X,Y}$ |
 
 We write $\lvert \mathcal{Z} \rvert$ for the number of members of $\mathcal{Z}$, counted with
 repetition, and similarly for the other bags.
@@ -230,7 +236,7 @@ repetition, and similarly for the other bags.
 With bags, the identity form reads
 
 $$\sum_{Z \in \mathcal{Z}} h(Z) = \sum_{(Y \mid X) \in \mathcal{D}} h(Y \mid X) -
-\sum_{(X, Y) \in \mathcal{M}} h(Y \mid X) -
+\sum_{(X, Y) \in \mathcal{M}} \bigl( h(Y) - h(X) \bigr) -
 \sum_{(X, Y) \in \mathcal{S}} \bigl( h(X) + h(Y) - h(X \cup Y) - h(X \cap Y) \bigr)$$
 
 for every set function $h$ with $h(\emptyset) = 0$ (`Balanced`).
@@ -251,17 +257,13 @@ in the integral form (`sum_targets_eq`).
 
 Let $n = \lvert V \rvert$.
 
-> **Theorem** (`IsShannonFlowInequality.exists_small_witness`). Every Shannon-flow inequality has a
-> witness $(\mu, \sigma)$ with
+> **Theorem** (`ShannonFlow.sum_witness_le`). Every witness $(\mu, \sigma)$ of a Shannon-flow
+> inequality satisfies
 >
 > $$\lVert \mu \rVert_1 + \lVert \sigma \rVert_1 \le \binom{n+1}{2} \lVert w \rVert_1$$
 
-In fact every witness satisfies this bound, once we leave out the terms that are zero for every
-polymatroid: the monotonicities with $Y \subseteq X$, and the submodularities with $X \subseteq Y$
-or $Y \subseteq X$ (`ShannonFlow.sum_witness_le`).
-
-> **Theorem** (`IsIntegralShannonFlow.exists_small_witness`). Every integral Shannon-flow inequality
-> has a witness with
+> **Theorem** (`IsIntegralShannonFlow.sum_witness_le`). Every witness $(\mathcal{M}, \mathcal{S})$
+> of an integral Shannon-flow inequality satisfies
 >
 > $$\lvert \mathcal{M} \rvert + \lvert \mathcal{S} \rvert
 > \le \binom{n+1}{2} \lvert \mathcal{D} \rvert$$
@@ -582,9 +584,10 @@ The proof first changes the identity form in two ways:
 - If more than $\lvert \mathcal{Z} \rvert$ source terms $h(Y)$ contain a variable $v$, keep
   $\lvert \mathcal{Z} \rvert$ of them and condition the other source terms on $v$. So few source
   terms are unconditional.
-- A monotonicity term that goes down from $X \cup Y$ to $X \ne \emptyset$ gives up $Y$ early. Some
-  other term uses $h(X)$, and it can use $h(X \cup Y)$ instead. Then $Y$ is given up later.
-  Repeating this, every monotonicity term goes down to $\emptyset$ (`Balanced.exists_postponed`).
+- A monotonicity term that goes down from $Y$ to $X \ne \emptyset$ gives up $Y \setminus X$ early.
+  Some other term uses $h(X)$, and it can use $h(Y)$ instead. Then $Y \setminus X$ is given up
+  later. Repeating this, every monotonicity term goes down to $\emptyset$
+  (`Balanced.exists_postponed`).
 
 Evaluating the new identity at $h(X) = \lvert X \rvert - n$ for $X \ne \emptyset$ gives the bound.
 Both changes only condition source terms on larger sets and make targets larger, so the original

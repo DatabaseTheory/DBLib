@@ -63,17 +63,17 @@ example (a : Fin 2 → (Fin 3 → ℚ) →ₗ[ℚ] ℚ) (c : (Fin 3 → ℚ) →
 
 /- The witness of a monotonicity inequality is an identity between all set functions. -/
 example : ∃ μ σ : Finset (Fin 3) → Finset (Fin 3) → ℝ,
-    (∀ X Y, 0 ≤ μ X Y) ∧ (∀ X Y, 0 ≤ σ X Y) ∧ ∀ h : Finset (Fin 3) → ℝ,
+    IsWitnessWeights μ σ ∧ ∀ h : Finset (Fin 3) → ℝ,
       ∑ X, (Pi.single {0, 1} 1 - Pi.single {0} 1 : Finset (Fin 3) → ℝ) X * (h X - h ∅) =
-        ∑ X, ∑ Y, μ X Y * (h (X ∪ Y) - h X) +
+        ∑ X, ∑ Y, μ X Y * (h Y - h X) +
         ∑ X, ∑ Y, σ X Y * (h X + h Y - h (X ∪ Y) - h (X ∩ Y)) :=
   isShannonInequality_iff_exists_witness.mp (isShannonInequality_mono (by decide))
 
 /- With rational coefficients, the weights are rational and the identity is still about real `h`. -/
 example (X Y : Finset (Fin 3)) (hXY : X ⊆ Y) : ∃ μ σ : Finset (Fin 3) → Finset (Fin 3) → ℚ,
-    (∀ X Y, 0 ≤ μ X Y) ∧ (∀ X Y, 0 ≤ σ X Y) ∧ ∀ h : Finset (Fin 3) → ℝ,
+    IsWitnessWeights μ σ ∧ ∀ h : Finset (Fin 3) → ℝ,
       ∑ Z, (((if Z = Y then 1 else 0) - (if Z = X then 1 else 0) : ℚ) : ℝ) * (h Z - h ∅) =
-        ∑ X, ∑ Y, (μ X Y : ℝ) * (h (X ∪ Y) - h X) +
+        ∑ X, ∑ Y, (μ X Y : ℝ) * (h Y - h X) +
         ∑ X, ∑ Y, (σ X Y : ℝ) * (h X + h Y - h (X ∪ Y) - h (X ∩ Y)) := by
   refine isShannonInequality_iff_exists_rat_witness.mp ?_
   convert isShannonInequality_mono hXY using 1
@@ -86,12 +86,17 @@ example : IsShannonInequality (fun X : Finset (Fin 2) =>
     if X = {0} then 1 else if X = {1} then 1 else if X = {0, 1} then -1 else 0) := by
   refine isShannonInequality_iff_exists_witness.mpr
     ⟨fun _ _ => 0, fun X Y => if X = {0} then if Y = {1} then 1 else 0 else 0,
-      fun _ _ => le_rfl, fun X Y => ?_, fun h => ?_⟩
+      ⟨fun _ _ => le_rfl, fun X Y => ?_, fun _ _ h => absurd rfl h, fun X Y h => ?_⟩, fun h => ?_⟩
   · dsimp only
     split_ifs
     · exact zero_le_one
     · exact le_rfl
     · exact le_rfl
+  · split_ifs at h with hX hY
+    · rw [hX, hY]
+      decide
+    · exact absurd rfl h
+    · exact absurd rfl h
   · have huniv : (Finset.univ : Finset (Finset (Fin 2))) = {∅, {0}, {1}, {0, 1}} := by decide
     have h₁ : ({0} : Finset (Fin 2)) ≠ {1} := by decide
     have h₂ : ({0, 1} : Finset (Fin 2)) ≠ {0} := by decide

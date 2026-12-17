@@ -89,7 +89,7 @@ targets, where `n` is the size of `V`. Then one of these holds:
   be reached.
 -/
 public theorem exists_heavy_target_or_submodularity [Fintype V] {lam : Finset V → ℝ}
-    {w μ σ : Finset V → Finset V → ℝ} (hμ : ∀ X Y, 0 ≤ μ X Y) (hσ : ∀ X Y, 0 ≤ σ X Y)
+    {w μ σ : Finset V → Finset V → ℝ} (hW : IsWitnessWeights μ σ)
     (hbal : ∀ Z, Z ≠ ∅ → excess w μ σ Z = lam Z) {θ : ℝ} (hθ : 0 ≤ θ)
     (hlt : 3 * 4 ^ Fintype.card V * θ < ∑ B, lam B) :
     (∃ B, IsHeavilyReachable w θ B ∧ θ ≤ lam B) ∨
@@ -123,16 +123,18 @@ public theorem exists_heavy_target_or_submodularity [Fintype V] {lam : Finset V 
           linarith
       · rw [hg₁ hX, hg₁ fun h => hX (h.of_subset Finset.subset_union_left)]
         linarith
-  have hMono : 0 ≤ ∑ X, ∑ Y, μ X Y * (g (X ∪ Y) - g X) :=
+  have hMono : 0 ≤ ∑ X, ∑ Y, μ X Y * (g Y - g X) :=
     Finset.sum_nonneg fun X _ => Finset.sum_nonneg fun Y _ => by
-      refine mul_nonneg (hμ X Y) ?_
-      by_cases hX : IsHeavilyReachable w θ X
-      · rw [hg₀ hX, sub_zero]
-        by_cases hXY : IsHeavilyReachable w θ (X ∪ Y)
-        · exact (hg₀ hXY).ge
-        · rw [hg₁ hXY]
-          exact zero_le_one
-      · rw [hg₁ hX, hg₁ fun h => hX (h.of_subset Finset.subset_union_left), sub_self]
+      by_cases hμ : μ X Y = 0
+      · rw [hμ, zero_mul]
+      refine mul_nonneg (hW.nonneg_mono X Y) ?_
+      by_cases hY : IsHeavilyReachable w θ Y
+      · rw [hg₀ hY, hg₀ (hY.of_subset (hW.ssubset X Y hμ).subset), sub_self]
+      · rw [hg₁ hY]
+        by_cases hX : IsHeavilyReachable w θ X
+        · rw [hg₀ hX]
+          linarith
+        · rw [hg₁ hX, sub_self]
   -- Submodularity fails only if `I` and `J` can be reached and `I ∪ J` cannot.
   have hSubmod : ∑ _I : Finset V, ∑ _J : Finset V, -θ ≤
       ∑ I, ∑ J, σ I J * (g I + g J - g (I ∪ J) - g (I ∩ J)) :=
@@ -155,7 +157,7 @@ public theorem exists_heavy_target_or_submodularity [Fintype V] {lam : Finset V 
         · rw [hg₁ hJ]
           by_cases hInter : IsHeavilyReachable w θ (I ∩ J)
           · rw [hg₀ hInter]
-            linarith [hσ I J]
+            linarith [hW.nonneg_sub I J]
           · rw [hg₁ hInter]
             linarith
   -- So the targets weigh at most `(2 ^ n + 2 * 4 ^ n) * θ`.

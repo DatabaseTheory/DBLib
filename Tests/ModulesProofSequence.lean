@@ -82,17 +82,11 @@ example : ∃ steps', Proves steps' sources {{0, 1, 2}, {1, 2, 3}} ∧ steps'.le
   obtain ⟨μ, σ, hInt⟩ := proves_path.exists_isIntegralShannonFlow (by decide)
   exact hInt.exists_short_proof (by decide)
 
-/- A trivial monotonicity can have any weight, so the bound does not count it. -/
-example (c : ℝ) {Z : Finset (Fin 2)} (hZ : Z ≠ ∅) : ShannonFlow.excess (fun _ _ => 0)
-    (fun X Y => if X = {0} then if Y = {0} then c else 0 else 0) (fun _ _ => 0) Z = 0 := by
-  refine (ShannonFlow.excess_eq_iff (lam := fun _ => 0)).mpr (fun g _ => ?_) Z hZ
-  have h : ∀ X Y : Finset (Fin 2), (if X = {0} then if Y = {0} then c else 0 else 0) *
-      (g (X ∪ Y) - g X) = 0 := fun X Y => by
-    split_ifs with hX hY
-    · rw [hX, hY, Finset.union_self, sub_self, mul_zero]
-    · exact zero_mul _
-    · exact zero_mul _
-  simp only [h, zero_mul, Finset.sum_const_zero, sub_self]
+/- A monotonicity of a set with itself says nothing, so a witness cannot use it. -/
+example {μ σ : Finset (Fin 2) → Finset (Fin 2) → ℕ} (hW : IsWitnessWeights μ σ)
+    (X : Finset (Fin 2)) : μ X X = 0 := by
+  by_contra h
+  exact (hW.ssubset X X h).ne rfl
 
 /- The Reset Lemma also lowers the bound with the factor three. -/
 example {𝒟 : Multiset (CondTerm (Fin 4))} {𝒵 : Multiset (Finset (Fin 4))}
@@ -129,7 +123,8 @@ example (steps' : List (ProofStep (Fin 1))) : ¬ Proves steps' 0 {∅} := by
 /- The flow balance equations do not notice the empty target. -/
 example : IsIntegralShannonFlow (fun B => ({∅} : Multiset (Finset (Fin 1))).count B)
     (fun X Y => (0 : Multiset (CondTerm (Fin 1))).count ⟨X, Y⟩) (fun _ _ => 0) (fun _ _ => 0) := by
-  refine ⟨by decide, fun Z hZ => ?_⟩
+  refine ⟨by decide, ⟨fun _ _ => le_rfl, fun _ _ => le_rfl, fun _ _ h => absurd rfl h,
+    fun _ _ h => absurd rfl h⟩, fun Z hZ => ?_⟩
   rw [Multiset.count_singleton, if_neg hZ]
   simp only [ShannonFlow.excess, Multiset.count_zero, Nat.cast_zero, Finset.sum_const_zero,
     sub_zero, add_zero]
@@ -145,8 +140,7 @@ run_meta do
       `Polymatroid.exists_isIntegralShannonFlow_iff_exists_proves,
       `Polymatroid.isShannonFlowInequality_iff_exists_proves,
       `Polymatroid.ShannonFlow.sum_witness_le,
-      `Polymatroid.IsShannonFlowInequality.exists_small_witness,
-      `Polymatroid.IsIntegralShannonFlow.exists_small_witness,
+      `Polymatroid.IsIntegralShannonFlow.sum_witness_le,
       `Polymatroid.IsIntegralShannonFlow.exists_short_proof,
       `Polymatroid.Balanced.reset, `Polymatroid.IsIntegralShannonFlow.reset] do
     unless env.contains n do

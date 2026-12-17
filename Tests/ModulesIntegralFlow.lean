@@ -38,7 +38,8 @@ private theorem doubled : IsIntegralShannonFlow
     (fun _ _ => 0)
     (fun X Y => one {0} {1} X Y + one {0, 1} {1, 2} X Y + one {0} {2} X Y +
       one {0, 2} {1, 2} X Y) := by
-  refine ⟨by decide, excess_eq_iff.mpr fun g hg => ?_⟩
+  refine ⟨by decide, ⟨fun _ _ => Nat.zero_le _, fun _ _ => Nat.zero_le _,
+    fun _ _ h => absurd rfl h, by decide +kernel⟩, excess_eq_iff.mpr fun g hg => ?_⟩
   simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, add_mul, mul_assoc,
     zero_mul, Finset.sum_add_distrib, ← Finset.mul_sum, sum_one_mul, Finset.sum_const_zero,
     apply_ite (Nat.cast : ℕ → ℝ), ite_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true,

@@ -33,6 +33,21 @@ private theorem one_nonneg (A B X Y : Finset (Fin 3)) : 0 ≤ one A B X Y := by
   unfold one
   split_ifs <;> norm_num
 
+private theorem eq_of_one_ne_zero {A B X Y : Finset (Fin 3)} (h : one A B X Y ≠ 0) :
+    X = A ∧ Y = B := by
+  unfold one at h
+  split_ifs at h with hX hY
+  · exact ⟨hX, hY⟩
+  · exact absurd rfl h
+  · exact absurd rfl h
+
+/- Monotonicity from `1` to the empty set, and submodularity of `01` and `12`. -/
+private theorem witness : IsWitnessWeights (one ∅ {1}) (one {0, 1} {1, 2}) := by
+  refine ⟨one_nonneg _ _, one_nonneg _ _, fun X Y h => ?_, fun X Y h => ?_⟩
+  all_goals
+    obtain ⟨rfl, rfl⟩ := eq_of_one_ne_zero h
+    decide
+
 private theorem sum_one (A B : Finset (Fin 3)) (f : Finset (Fin 3) → Finset (Fin 3) → ℝ) :
     ∑ X, ∑ Y, one A B X Y * f X Y = f A B := by
   simp only [one, ite_mul, one_mul, zero_mul, Finset.sum_ite_irrel, Finset.sum_const_zero,
@@ -56,8 +71,7 @@ example : (∃ B, IsHeavilyReachable weights (1 / 200) B ∧
       1 / 200 ≤ if B = ({0, 1, 2} : Finset (Fin 3)) then (1 : ℝ) else 0) ∨
     ∃ I J, IsHeavilyReachable weights (1 / 200) I ∧ IsHeavilyReachable weights (1 / 200) J ∧
       ¬ IsHeavilyReachable weights (1 / 200) (I ∪ J) ∧ 1 / 200 ≤ one {0, 1} {1, 2} I J := by
-  refine exists_heavy_target_or_submodularity (one_nonneg _ _) (one_nonneg _ _) excess_eq
-    (by norm_num) ?_
+  refine exists_heavy_target_or_submodularity witness excess_eq (by norm_num) ?_
   rw [Finset.sum_ite_eq', if_pos (Finset.mem_univ _), Fintype.card_fin]
   norm_num
 

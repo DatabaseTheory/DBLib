@@ -61,10 +61,18 @@ private def monoPart {K : Type*} (x : Index V → K) (X Y : Finset V) : K :=
 private def subPart {K : Type*} (x : Index V → K) (X Y : Finset V) : K :=
   x (.inr (.inr (.inr (X, Y))))
 
+omit [DecidableEq V] [Fintype V] in
+/- Weights that are zero wherever those of a witness are zero again form a witness. -/
+private theorem witness_of_zero {K : Type*} [Zero K] [LE K] {x : Index V → ℝ} {y : Index V → K}
+    (hW : IsWitnessWeights (monoPart x) (subPart x)) (hy : ∀ j, 0 ≤ y j)
+    (hxy : ∀ j, x j = 0 → y j = 0) : IsWitnessWeights (monoPart y) (subPart y) :=
+  ⟨fun _ _ => hy _, fun _ _ => hy _, fun X Y h => hW.ssubset X Y fun h₀ => h (hxy _ h₀),
+    fun X Y h => hW.incomparable X Y fun h₀ => h (hxy _ h₀)⟩
+
 /- Row `Z` is the excess of `Z` minus its weight as a target. -/
 private def flowMatrix : Matrix (Finset V) (Index V) ℤ := fun Z =>
   Sum.elim (fun B => -indicator Z B)
-    (Sum.elim (fun p => -balanceMatrix Z (.inl p)) (balanceMatrix Z))
+    (Sum.elim (fun p => indicator Z (p.1 ∪ p.2) - indicator Z p.1) (balanceMatrix Z))
 
 /- The right-hand side. The empty set gives away the weight that the targets receive. -/
 private def demand (Z : Finset V) : ℤ := if Z = ∅ then -1 else 0
@@ -74,8 +82,8 @@ private theorem abs_flowMatrix_le (Z : Finset V) (j : Index V) : |flowMatrix Z j
   rcases j with B | p | p
   · simp only [flowMatrix, Sum.elim_inl, indicator]
     split_ifs <;> decide
-  · simp only [flowMatrix, Sum.elim_inl, Sum.elim_inr, abs_neg]
-    exact abs_balanceMatrix_le Z _
+  · simp only [flowMatrix, Sum.elim_inl, Sum.elim_inr, indicator]
+    split_ifs <;> decide
   · exact abs_balanceMatrix_le Z _
 
 private theorem sum_flowMatrix (x : Index V → ℝ) (Z : Finset V) :
@@ -113,6 +121,7 @@ private theorem log_le {d n : ℕ} (hd : d ≤ (2 ^ n)!) : Nat.log 2 d ≤ n * 2
 /- An integral solution has a short proof sequence. -/
 private theorem exists_integral_proof {y : Index V → ℕ} {d : ℕ} (hd : 0 < d)
     (hdLe : d ≤ (2 ^ Fintype.card V)!) (hEmpty : targetPart y ∅ = 0)
+    (hW : IsWitnessWeights (monoPart y) (subPart y))
     (hy : ∀ Z, ∑ j, flowMatrix Z j * (y j : ℤ) = d * demand Z) :
     ∃ steps, WeightedProves steps (sourcePart fun j => (y j : ℝ)) (targetPart fun j => (y j : ℝ)) ∧
       steps.length ≤ 72 * Fintype.card V ^ 4 * 8 ^ Fintype.card V *
@@ -124,7 +133,7 @@ private theorem exists_integral_proof {y : Index V → ℕ} {d : ℕ} (hd : 0 < 
     simp only [targetPart] at h ⊢
     exact_mod_cast h
   have hInt : IsIntegralShannonFlow (targetPart y) (sourcePart y) (monoPart y) (subPart y) := by
-    refine ⟨hSum ▸ hd, fun Z hZ => ?_⟩
+    refine ⟨hSum ▸ hd, hW, fun Z hZ => ?_⟩
     have h := (sum_flowMatrix _ Z).symm.trans (hy' Z)
     rw [demand, if_neg hZ, Int.cast_zero, mul_zero] at h
     exact sub_eq_zero.mp h
@@ -134,7 +143,8 @@ private theorem exists_integral_proof {y : Index V → ℕ} {d : ℕ} (hd : 0 < 
 
 /- Integral inequalities are taken out until no target is left. -/
 private theorem exists_steps {x : Index V → ℝ} (hx : ∀ j, 0 ≤ x j) (hEmpty : targetPart x ∅ = 0)
-    {s : ℝ} (hBal : ∀ Z, ∑ j, (flowMatrix Z j : ℝ) * x j = s * demand Z) :
+    (hW : IsWitnessWeights (monoPart x) (subPart x)) {s : ℝ}
+    (hBal : ∀ Z, ∑ j, (flowMatrix Z j : ℝ) * x j = s * demand Z) :
     ∃ steps, WeightedProves steps (sourcePart x) (targetPart x) ∧
       steps.length ≤ (Finset.univ.filter fun j => x j ≠ 0).card *
         (72 * Fintype.card V ^ 4 * 8 ^ Fintype.card V *
@@ -156,16 +166,20 @@ private theorem exists_steps {x : Index V → ℝ} (hx : ∀ j, 0 ≤ x j) (hEmp
     obtain ⟨d, y, c, hd, hdLe, hy, hc, hLe, hCard⟩ :=
       exists_nat_part abs_flowMatrix_le hDemand hx hs hBal
     rw [Fintype.card_finset] at hdLe
-    have hEmpty' : targetPart y ∅ = 0 := by
-      have h := hLe (.inl ∅)
-      rw [show x (.inl ∅) = 0 from hEmpty] at h
+    have hxy : ∀ j, x j = 0 → y j = 0 := fun j hj => by
+      have h := hLe j
+      rw [hj] at h
       have h' := nonpos_of_mul_nonpos_right h hc
       exact_mod_cast h'.antisymm (Nat.cast_nonneg _)
-    obtain ⟨steps₁, hSteps₁, hLen₁⟩ := exists_integral_proof hd hdLe hEmpty' hy
+    have hEmpty' : targetPart y ∅ = 0 := hxy _ hEmpty
+    obtain ⟨steps₁, hSteps₁, hLen₁⟩ := exists_integral_proof hd hdLe hEmpty'
+      (witness_of_zero hW (fun _ => Nat.zero_le _) hxy) hy
     obtain ⟨steps₂, hSteps₂, hLen₂⟩ := ih _ (hk ▸ hCard) (x := fun j => x j - c * y j)
       (s := s - c * d) (fun j => sub_nonneg.mpr (hLe j))
       (by simp only [targetPart] at hEmpty hEmpty' ⊢
           rw [hEmpty, hEmpty', Nat.cast_zero, mul_zero, sub_zero])
+      (witness_of_zero hW (fun j => sub_nonneg.mpr (hLe j)) fun j hj => by
+        rw [hj, hxy j hj, Nat.cast_zero, mul_zero, sub_zero])
       (fun Z => by
         have hy' : ∑ j, (flowMatrix Z j : ℝ) * (y j : ℝ) = (d : ℝ) * demand Z := by
           exact_mod_cast congrArg (Int.cast : ℤ → ℝ) (hy Z)
@@ -198,13 +212,14 @@ public theorem IsShannonFlowInequality.exists_short_weightedProves {lam : Finset
     {w : Finset V → Finset V → ℝ} (hSF : IsShannonFlowInequality lam w) (hEmpty : lam ∅ = 0) :
     ∃ steps, WeightedProves steps w lam ∧
       steps.length ≤ 576 * Fintype.card V ^ 5 * 64 ^ Fintype.card V := by
-  obtain ⟨μ, σ, hμ, hσ, hbal⟩ := (isShannonFlowInequality_iff_excess_eq hSF.target_nonneg
+  obtain ⟨μ, σ, hW, hbal⟩ := (isShannonFlowInequality_iff_excess_eq hSF.target_nonneg
     hSF.target_sum hSF.cond_nonneg).mp hSF
   let x : Index V → ℝ := Sum.elim lam (Sum.elim (fun p => w p.1 p.2)
     (Sum.elim (fun p => μ p.1 p.2) fun p => σ p.1 p.2))
   have hx : ∀ j, 0 ≤ x j := by
     rintro (B | p | p | p)
-    exacts [hSF.target_nonneg B, hSF.cond_nonneg p.1 p.2, hμ p.1 p.2, hσ p.1 p.2]
+    exacts [hSF.target_nonneg B, hSF.cond_nonneg p.1 p.2, hW.nonneg_mono p.1 p.2,
+      hW.nonneg_sub p.1 p.2]
   have hBal : ∀ Z, ∑ j, (flowMatrix Z j : ℝ) * x j = 1 * demand Z := fun Z => by
     rw [sum_flowMatrix, one_mul, demand]
     change excess w μ σ Z - lam Z = _
@@ -217,7 +232,7 @@ public theorem IsShannonFlowInequality.exists_short_weightedProves {lam : Finset
       rw [hZ, if_pos rfl, Int.cast_neg, Int.cast_one]
       linarith
     · rw [if_neg hZ, hbal Z hZ, sub_self, Int.cast_zero]
-  obtain ⟨steps, hSteps, hLen⟩ := exists_steps hx hEmpty hBal
+  obtain ⟨steps, hSteps, hLen⟩ := exists_steps hx hEmpty hW hBal
   refine ⟨steps, hSteps, hLen.trans ?_⟩
   set n := Fintype.card V
   have hCard : (Finset.univ.filter fun j => x j ≠ 0).card ≤ 4 * 4 ^ n := by

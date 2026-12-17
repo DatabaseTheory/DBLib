@@ -52,7 +52,10 @@ variable {V : Type*} [DecidableEq V]
 @[expose] public def condVal (g : Finset V → ℝ) (t : CondTerm V) : ℝ :=
   g (t.given ∪ t.target) - g t.given
 
-/-- The value `g(X ∪ Y) - g(X)` of the monotonicity inequality of a pair `(X, Y)`. -/
+/--
+The value `g(X ∪ Y) - g(X)` of the monotonicity inequality of a
+pair `(X, Y)`. If `X ⊂ Y`, this is `g(Y) - g(X)`.
+-/
 @[expose] public def monoVal (g : Finset V → ℝ) (p : Finset V × Finset V) : ℝ :=
   g (p.1 ∪ p.2) - g p.1
 
@@ -66,7 +69,9 @@ submodularity inequality of a pair `(X, Y)`.
 /--
 The source terms `𝒟` are the targets `𝒵` plus the monotonicity
 terms `ℳ` and the submodularity terms `𝒮`, as an identity between
-set functions that vanish on the empty set.
+set functions that vanish on the empty set. The pairs in `ℳ` and
+`𝒮` are arbitrary, which is convenient when terms are rewritten.
+`Balanced.isIntegralShannonFlow` turns them into a witness.
 -/
 @[expose] public def Balanced (𝒵 : Multiset (Finset V)) (𝒟 : Multiset (CondTerm V))
     (ℳ 𝒮 : Multiset (Finset V × Finset V)) : Prop :=
@@ -260,14 +265,20 @@ public theorem sum_count_term_mul (𝒟 : Multiset (CondTerm V)) (f : Finset V �
     ∑ X, ∑ Y, (𝒟.count ⟨X, Y⟩ : ℝ) * f X Y = (𝒟.map fun t => f t.given t.target).sum := by
   simp only [← count_map_pair, sum_count_pair_mul, Multiset.map_map, Function.comp_def]
 
-/- The identity between bags is the flow balance of their counts. -/
+/-
+The identity between bags is the flow balance of their counts, if
+`X ⊆ Y` for all pairs in `ℳ`.
+-/
 private theorem balanced_iff {𝒵 : Multiset (Finset V)} {𝒟 : Multiset (CondTerm V)}
-    {ℳ 𝒮 : Multiset (Finset V × Finset V)} :
+    {ℳ 𝒮 : Multiset (Finset V × Finset V)} (hℳ : ∀ p ∈ ℳ, p.1 ⊆ p.2) :
     Balanced 𝒵 𝒟 ℳ 𝒮 ↔ ∀ Z, Z ≠ ∅ → excess (fun X Y => (𝒟.count ⟨X, Y⟩ : ℝ))
       (fun X Y => (ℳ.count (X, Y) : ℝ)) (fun X Y => (𝒮.count (X, Y) : ℝ)) Z = 𝒵.count Z := by
   rw [excess_eq_iff (lam := fun Z => (𝒵.count Z : ℝ))]
   simp only [sum_count_mul, sum_count_pair_mul, sum_count_term_mul]
   refine forall₂_congr fun g _ => ?_
+  have hMono : (ℳ.map fun p => g p.2 - g p.1) = ℳ.map (monoVal g) :=
+    Multiset.map_congr rfl fun p hp => by rw [monoVal, Finset.union_eq_right.mpr (hℳ p hp)]
+  rw [hMono]
   change (𝒟.map (condVal g)).sum = _ ↔
     _ = (𝒟.map (condVal g)).sum - (ℳ.map (monoVal g)).sum - (𝒮.map (subVal g)).sum
   constructor <;> intro h <;> linarith
@@ -284,16 +295,65 @@ public theorem sum_count_term (𝒟 : Multiset (CondTerm V)) :
   simpa only [count_map_pair, Multiset.card_map] using
     sum_count_pair (𝒟.map fun t => (t.given, t.target))
 
-/-- Counting turns a balanced identity into an integral Shannon-flow inequality. -/
+/- Members of value zero can be dropped from a sum. -/
+private theorem sum_map_filter {α : Type*} (s : Multiset α) (P : α → Prop) [DecidablePred P]
+    {f : α → ℝ} (hf : ∀ a, ¬ P a → f a = 0) : ((s.filter P).map f).sum = (s.map f).sum := by
+  conv_rhs => rw [← Multiset.filter_add_not P s, Multiset.map_add, Multiset.sum_add]
+  have h : ((s.filter fun a => ¬ P a).map f).sum = 0 := Multiset.sum_eq_zero fun r hr => by
+    obtain ⟨a, ha, rfl⟩ := Multiset.mem_map.mp hr
+    exact hf a (Multiset.mem_filter.mp ha).2
+  rw [h, add_zero]
+
+/--
+Counting turns a balanced identity into an integral Shannon-flow
+inequality. A pair `(X, Y)` in `ℳ` becomes the monotonicity
+`h(X ∪ Y) ≥ h(X)`, and the terms that are zero for every set
+function are dropped. So the witness is not larger than the bags,
+and a submodularity does not occur more often than in `𝒮`.
+-/
 public theorem Balanced.isIntegralShannonFlow {𝒵 : Multiset (Finset V)}
     {𝒟 : Multiset (CondTerm V)} {ℳ 𝒮 : Multiset (Finset V × Finset V)}
     (hBal : Balanced 𝒵 𝒟 ℳ 𝒮) (h𝒵 : 𝒵 ≠ 0) :
-    IsIntegralShannonFlow (fun B => 𝒵.count B) (fun X Y => 𝒟.count ⟨X, Y⟩)
-      (fun X Y => ℳ.count (X, Y)) (fun X Y => 𝒮.count (X, Y)) := by
-  refine ⟨?_, balanced_iff.mp hBal⟩
-  obtain ⟨B, hB⟩ := Multiset.exists_mem_of_ne_zero h𝒵
-  exact (Multiset.count_pos.mpr hB).trans_le
-    (Finset.single_le_sum (f := fun B => 𝒵.count B) (fun _ _ => Nat.zero_le _) (Finset.mem_univ B))
+    ∃ μ σ, IsIntegralShannonFlow (fun B => 𝒵.count B) (fun X Y => 𝒟.count ⟨X, Y⟩) μ σ ∧
+      (∀ X Y, σ X Y ≤ 𝒮.count (X, Y)) ∧
+      ∑ X, ∑ Y, μ X Y ≤ ℳ.card ∧ ∑ X, ∑ Y, σ X Y ≤ 𝒮.card := by
+  let ℳ' := (ℳ.filter fun p => ¬ p.2 ⊆ p.1).map fun p => (p.1, p.1 ∪ p.2)
+  let 𝒮' := 𝒮.filter fun p => ¬ p.1 ⊆ p.2 ∧ ¬ p.2 ⊆ p.1
+  have hℳ' : ∀ p ∈ ℳ', p.1 ⊂ p.2 := fun p hp => by
+    obtain ⟨q, hq, rfl⟩ := Multiset.mem_map.mp hp
+    exact ⟨Finset.subset_union_left, fun h =>
+      (Multiset.mem_filter.mp hq).2 (Finset.subset_union_right.trans h)⟩
+  have hBal' : Balanced 𝒵 𝒟 ℳ' 𝒮' := fun g hg => by
+    have h₁ : (ℳ'.map (monoVal g)).sum = (ℳ.map (monoVal g)).sum := by
+      rw [← sum_map_filter ℳ (fun p => ¬ p.2 ⊆ p.1) fun p hp => by
+        rw [monoVal, Finset.union_eq_left.mpr (not_not.mp hp), sub_self]]
+      simp only [ℳ', Multiset.map_map, Function.comp_def, monoVal,
+        Finset.subset_union_left, Finset.union_eq_right.mpr]
+    have h₂ : (𝒮'.map (subVal g)).sum = (𝒮.map (subVal g)).sum :=
+      sum_map_filter 𝒮 _ fun p hp => by
+        by_cases h : p.1 ⊆ p.2
+        · rw [subVal, Finset.union_eq_right.mpr h, Finset.inter_eq_left.mpr h]
+          ring
+        · have h' : p.2 ⊆ p.1 := by
+            by_contra h'
+            exact hp ⟨h, h'⟩
+          rw [subVal, Finset.union_eq_left.mpr h', Finset.inter_eq_right.mpr h']
+          ring
+    rw [h₁, h₂]
+    exact hBal g hg
+  refine ⟨fun X Y => ℳ'.count (X, Y), fun X Y => 𝒮'.count (X, Y), ⟨?_, ?_, ?_⟩,
+    fun X Y => Multiset.count_le_of_le _ (Multiset.filter_le _ _), ?_, ?_⟩
+  · obtain ⟨B, hB⟩ := Multiset.exists_mem_of_ne_zero h𝒵
+    exact (Multiset.count_pos.mpr hB).trans_le (Finset.single_le_sum
+      (f := fun B => 𝒵.count B) (fun _ _ => Nat.zero_le _) (Finset.mem_univ B))
+  · exact ⟨fun _ _ => Nat.zero_le _, fun _ _ => Nat.zero_le _,
+      fun X Y h => hℳ' (X, Y) (Multiset.count_ne_zero.mp h),
+      fun X Y h => (Multiset.mem_filter.mp (Multiset.count_ne_zero.mp h)).2⟩
+  · exact (balanced_iff fun p hp => (hℳ' p hp).subset).mp hBal'
+  · rw [sum_count_pair, Multiset.card_map]
+    exact Multiset.card_le_card (Multiset.filter_le _ _)
+  · rw [sum_count_pair]
+    exact Multiset.card_le_card (Multiset.filter_le _ _)
 
 /-- The weights `μ` and `σ` of an integral Shannon-flow inequality as bags. -/
 public theorem IsIntegralShannonFlow.exists_balanced {𝒟 : Multiset (CondTerm V)}
@@ -302,7 +362,10 @@ public theorem IsIntegralShannonFlow.exists_balanced {𝒟 : Multiset (CondTerm 
     ∃ ℳ 𝒮, Balanced 𝒵 𝒟 ℳ 𝒮 ∧ ℳ.card = ∑ X, ∑ Y, μ X Y ∧ 𝒮.card = ∑ X, ∑ Y, σ X Y := by
   obtain ⟨ℳ, hℳ, hℳCard⟩ := exists_count_eq fun p : Finset V × Finset V => μ p.1 p.2
   obtain ⟨𝒮, h𝒮, h𝒮Card⟩ := exists_count_eq fun p : Finset V × Finset V => σ p.1 p.2
-  refine ⟨ℳ, 𝒮, balanced_iff.mpr ?_, ?_, ?_⟩
+  refine ⟨ℳ, 𝒮, (balanced_iff fun p hp => ?_).mpr ?_, ?_, ?_⟩
+  · refine (hInt.witness.ssubset p.1 p.2 ?_).subset
+    rw [← hℳ]
+    exact Multiset.count_ne_zero.mpr hp
   · simpa only [hℳ, h𝒮] using hInt.excess_eq
   · rw [hℳCard, Fintype.sum_prod_type]
   · rw [h𝒮Card, Fintype.sum_prod_type]
