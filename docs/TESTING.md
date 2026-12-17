@@ -39,7 +39,7 @@ commands. Names beginning with `Executable` refer to examples of computations in
 | `ExecutableRelCalcToRelAlgPadding`, `ExecutableRelCalcToRelAlgAtoms` | Range guards, repeated variables, relation atoms and equality. |
 | `ExecutableRelCalcToRelAlg`, `ExecutableRelCalcToRelAlgCorrectness`, `ExecutableRelCalcToRelAlgEvaluation` | Translated algebra syntax, domains under binders, checked queries and their denotations. |
 | `ModulesCodd` | Expressive equivalence at a fixed heading, visibility of declarations and selected axiom checks. |
-| `ModulesPolymatroid` | Conditioning, step and modular functions, the two-element case of normality, lattice ranks and selected axiom checks. |
+| `ModulesPolymatroid` | Conditioning, step and modular functions, the two-variable case of normality, lattice ranks and selected axiom checks. |
 | `ModulesShannonInequality` | The triangle inequality, a linear inequality that is not a Shannon inequality, Farkas' lemma over the rationals, witnesses with real and rational weights and selected axiom checks. |
 | `ModulesShannonFlow` | A flow balanced by hand, the triangle inequality from Shearer's lemma, weights that are not an edge cover and selected axiom checks. |
 | `ModulesIntegralFlow` | An integral inequality obtained by doubling a fractional witness and selected axiom checks. |

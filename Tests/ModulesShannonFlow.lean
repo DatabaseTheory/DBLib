@@ -14,7 +14,7 @@ import Mathlib.Tactic.Linarith
 Ordinary-import clients of Shannon-flow inequalities and
 Shearer's lemma. A flow with a conditional term is balanced by
 hand, the triangle inequality follows from Shearer's lemma, and
-weights that leave an element uncovered are rejected.
+weights that leave a variable uncovered are rejected.
 -/
 
 /- Regression modules intentionally export nothing. -/
@@ -22,7 +22,7 @@ set_option linter.privateModule false
 
 open Polymatroid ShannonFlow
 
-/- The terms `h(0)` and `h(1 | 0)`, each with weight one. -/
+/- The terms `h(0)` and `h(1 | 0)`, each with unit weight. -/
 private def chain (X Y : Finset (Fin 2)) : ℝ :=
   (if X = ∅ then if Y = {0} then 1 else 0 else 0) + if X = {0} then if Y = {1} then 1 else 0 else 0
 
