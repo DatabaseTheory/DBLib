@@ -5,7 +5,7 @@ Authors: Hung Q. Ngo
 -/
 module
 
-public import DBLib.Polymatroid.Examples
+public import DBLib.Polymatroid.Instances
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Order.Grade
 public import Mathlib.Order.ModularLattice
@@ -15,13 +15,19 @@ import Mathlib.Data.Nat.SuccPred
 import Mathlib.Order.Atoms
 
 /-!
-Polymatroids from lattices. Let `f` assign an element of a
-lattice to each variable of the ground set. A monotone and
-submodular function `r` on the lattice with `r(⊥) = 0` gives
-the polymatroid `h(X) = r(⋁ i ∈ X, f i)`.
+Polymatroids from lattices. Let `L` be a lattice with least element
+`⊥`, and let `f : V → L` be a function. It extends to finite sets
+`X ⊆ V` by `F(X) = ⋁ i ∈ X, f i`. Let `r : L → ℝ` satisfy
+
+* `r(⊥) = 0`,
+* `r(a) ≤ r(b)` if `a ≤ b`, and
+* `r(a ⊔ b) + r(a ⊓ b) ≤ r(a) + r(b)`.
+
+Then the composition `r ∘ F`, which maps `X` to `r(F(X))`, is a
+polymatroid on `V`.
 
 The rank function of an upper semimodular lattice is such a
-function. Modular, distributive and geometric lattices are
+function `r`. Modular, distributive and geometric lattices are
 upper semimodular. Mathlib calls the rank `grade` and upper
 semimodular lattices `IsUpperModularLattice`.
 
@@ -94,8 +100,9 @@ namespace Polymatroid
 variable {V L : Type*} [DecidableEq V] [Lattice L] [OrderBot L]
 
 /--
-The polymatroid `h(X) = r(⋁ i ∈ X, f i)` of a monotone and
-submodular function `r` on a lattice, with `r(⊥) = 0`.
+The polymatroid `r ∘ F` on `V`, where `F(X) = ⋁ i ∈ X, f i` extends
+`f : V → L` to finite sets, and `r : L → ℝ` is monotone and
+submodular with `r(⊥) = 0`.
 -/
 @[expose] public def ofLattice (r : L → ℝ) (hBot : r ⊥ = 0) (hMono : Monotone r)
     (hSub : ∀ a b, r (a ⊔ b) + r (a ⊓ b) ≤ r a + r b) (f : V → L) : Polymatroid V where
@@ -109,8 +116,9 @@ submodular function `r` on a lattice, with `r(⊥) = 0`.
     exact (add_le_add_right (hMono hInter) _).trans (hSub _ _)
 
 /--
-The polymatroid `h(X) = r(⋁ i ∈ X, f i)` of the rank function
-`r` of an upper semimodular lattice.
+The polymatroid `r ∘ F` on `V`, where `F(X) = ⋁ i ∈ X, f i` extends
+`f : V → L` to finite sets, and `r` is the rank function of the
+upper semimodular lattice `L`.
 -/
 @[expose] public def latticeRank [IsUpperModularLattice L] [GradeMinOrder ℕ L] (f : V → L) :
     Polymatroid V :=

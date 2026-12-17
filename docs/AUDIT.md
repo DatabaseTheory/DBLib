@@ -50,7 +50,7 @@ Codd's theorem combines their existence results at a fixed heading.
 The polymatroid theory does not depend on databases.
 
 - [ ] [Polymatroid/Basic.lean](../DBLib/Polymatroid/Basic.lean)
-- [ ] [Polymatroid/Examples.lean](../DBLib/Polymatroid/Examples.lean)
+- [ ] [Polymatroid/Instances.lean](../DBLib/Polymatroid/Instances.lean)
 - [ ] [Polymatroid/Lattice.lean](../DBLib/Polymatroid/Lattice.lean)
 - [ ] [Polymatroid/ShannonInequality.lean](../DBLib/Polymatroid/ShannonInequality.lean)
 - [ ] [Polymatroid/Farkas.lean](../DBLib/Polymatroid/Farkas.lean)

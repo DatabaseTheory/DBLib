@@ -409,7 +409,7 @@ under [The size of a witness](#the-size-of-a-witness).
 ## Files
 
 - [Basic.lean](Basic.lean): the definition, conditional values and conic combinations.
-- [Examples.lean](Examples.lean): the examples, and normal and modular polymatroids.
+- [Instances.lean](Instances.lean): well-known polymatroids, including normal and modular ones.
 - [Lattice.lean](Lattice.lean): rank functions of semimodular and distributive lattices.
 - [ShannonInequality.lean](ShannonInequality.lean): Shannon inequalities.
 - [Farkas.lean](Farkas.lean): Farkas' lemma and witnesses of Shannon inequalities.
