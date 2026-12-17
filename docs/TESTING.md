@@ -48,7 +48,7 @@ commands. Names beginning with `Executable` refer to examples of computations in
 | `ModulesRoute` | Lists of source terms that are or are not routes, weight one routed to a variable, missing capacity, the steps that follow a route and selected axiom checks. |
 | `ModulesShortProofSequence` | The triangle inequality with an arbitrary real weight and a fixed number of steps, a source term with two variables in `X` and selected axiom checks. |
 | `ModulesHeavyTerm` | Sets that can or cannot be reached by heavy source terms, a heavy target or submodularity term for a given witness and selected axiom checks. |
-| `ModulesSourceSize` | A witness whose monotonicity is postponed until it goes down to the empty set and a selected axiom check. |
+| `ModulesSourceSize` | A witness whose monotonicity is postponed until it goes down to the empty set, an inequality with many unneeded source terms and selected axiom checks. |
 | `ModulesWitnessSize` | A linear system without integral solutions, a bound on the common denominator and selected axiom checks. |
 
 ## Writing tests
