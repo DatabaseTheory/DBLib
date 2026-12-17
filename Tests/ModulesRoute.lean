@@ -54,8 +54,8 @@ private def weights (X Y : Finset (Fin 3)) : ℝ :=
     if X = {0} then if Y = {2} then 1 else 0 else 0
 
 /- They bound `h(012)`, so unit weight can be routed to `2`. -/
-private theorem isRoutable_weights : IsRoutable weights ∅ {2} := by
-  refine isRoutable_of_card_le_one (B := {0, 1, 2}) (fun X Y => ?_) (fun X Y hXY => ?_)
+private theorem isUnitRoutable_weights : IsUnitRoutable weights ∅ {2} := by
+  refine isUnitRoutable_of_card_le_one (B := {0, 1, 2}) (fun X Y => ?_) (fun X Y hXY => ?_)
     (fun h => ?_) (by decide) ∅
   · exact add_nonneg (by split_ifs <;> norm_num) (by split_ifs <;> norm_num)
   · by_contra hCard
@@ -88,7 +88,7 @@ example : ∃ (R : Finset (List (CondTerm (Fin 3)))) (f : List (CondTerm (Fin 3)
         | exact absurd h₂ (hMem.1 h₁)
         | exact absurd ‹Y = {2}› (hMem.2 ‹X = {0}›)
         | exact add_zero 0
-  obtain ⟨R, f, hR, hSum, _, hCard⟩ := isRoutable_weights.exists_few_routes
+  obtain ⟨R, f, hR, hSum, _, hCard⟩ := isUnitRoutable_weights.exists_few_routes
   refine ⟨R, f, fun r hr => ⟨(hR r hr).1, (hR r hr).2.2.trans ?_⟩, hSum, hCard.trans ?_⟩
   · refine (Finset.card_le_card (t := {∅, {0}}) fun X hMem => ?_).trans (by decide)
     obtain ⟨Y, hY⟩ := (Finset.mem_filter.mp hMem).2
@@ -98,7 +98,7 @@ example : ∃ (R : Finset (List (CondTerm (Fin 3)))) (f : List (CondTerm (Fin 3)
   · exact Nat.succ_le_succ ((Finset.card_le_card fun p hp =>
       hX p.1 p.2 (Finset.mem_filter.mp hp).2).trans (by decide))
 
-/- Ten steps reach `2` and leave both source terms conditioned on it. -/
+/- Ten steps reach `2` and leave both source terms lifted to it. -/
 example : ∃ steps, steps.length = 10 ∧ IsProofSequence (V := Fin 3) steps
     {⟨∅, ∅⟩, ⟨∅, {0, 1}⟩, ⟨{0}, {2}⟩} {⟨∅, {2}⟩, ⟨{2}, {0, 1}⟩, ⟨{0, 2}, {2}⟩} := by
   have hr : IsRoute (V := Fin 3) ∅ ∅ [⟨∅, {0, 1}⟩, ⟨{0}, {2}⟩] {2} := by
@@ -116,7 +116,7 @@ example (h : Polymatroid (Fin 3))
   le_add_sum_cond_union hLe {1} h
 
 /- Without source terms, nothing can be routed to a variable outside the starting set. -/
-example : ¬ IsRoutable (V := Fin 3) (fun _ _ => 0) ∅ {2} := by
+example : ¬ IsUnitRoutable (V := Fin 3) (fun _ _ => 0) ∅ {2} := by
   rintro ⟨R, f, hR, hSum, hCap⟩
   have hZero : ∀ r ∈ R, f r = 0 := by
     intro r hr
@@ -137,8 +137,8 @@ example : ¬ IsRoutable (V := Fin 3) (fun _ _ => 0) ∅ {2} := by
 /- Selected results rely on standard axioms only. -/
 run_meta do
   let env ← Lean.getEnv
-  for n in [`Polymatroid.IsRoutable.mono, `Polymatroid.isRoutable_of_card_le_one,
-      `Polymatroid.IsRoutable.exists_few_routes, `Polymatroid.le_add_sum_cond_union,
+  for n in [`Polymatroid.IsUnitRoutable.mono, `Polymatroid.isUnitRoutable_of_card_le_one,
+      `Polymatroid.IsUnitRoutable.exists_few_routes, `Polymatroid.le_add_sum_cond_union,
       `Polymatroid.IsRoute.exists_pass] do
     unless env.contains n do
       throwError "missing: {n}"

@@ -410,10 +410,10 @@ $n = \lvert V \rvert$.
 | general case: any inequality, with weighted steps | $576 n^5 64^n$ |
 
 In the first two rows, the number of steps grows with the weights, since a source term occurs as
-often as its weight says. In the other rows, the steps are weighted. In the third row, only the
-number $k$ of source terms with nonzero weight matters. In the fourth row, the number of steps grows
-only with the logarithm of the number of targets. In the last row, it does not depend on the weights
-at all.
+often as its weight says. In the other rows, the steps are weighted. In the third row,
+$k = \lVert w \rVert_0$ is the number of source terms with nonzero weight. In the fourth row, the
+number of steps grows only with the logarithm of the number of targets. In the last row, it does not
+depend on the weights at all.
 
 The rows are based on these papers:
 
@@ -458,7 +458,7 @@ route if $Z \subseteq T$.
 
 For example, $h(AB), h(C \mid A)$ is a route from $\emptyset$ to $C$.
 
-We say that unit weight can be *routed* from $T$ to $Z$ (`IsRoutable`) if there are routes
+We say that unit weight can be *routed* from $T$ to $Z$ (`IsUnitRoutable`) if there are routes
 $r_1, \dots, r_\ell$ from $T$ to $Z$ with weights $f_1, \dots, f_\ell \ge 0$ such that:
 
 - The weights add up to one: $\sum_i f_i = 1$.
@@ -467,18 +467,18 @@ $r_1, \dots, r_\ell$ from $T$ to $Z$ with weights $f_1, \dots, f_\ell \ge 0$ suc
 
 If a route uses a source term several times, then its weight counts that many times.
 
-> **Theorem** (`isRoutable_of_card_le_one`). Let $w \ge 0$. Suppose that $\lvert X \rvert \le 1$ for
-> every source term with nonzero weight, and that
+> **Theorem** (`isUnitRoutable_of_card_le_one`). Let $w \ge 0$. Suppose that $\lvert X \rvert \le 1$
+> for every source term with nonzero weight, and that
 >
 > $$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
 >
 > holds for every polymatroid. Then unit weight can be routed from any $T$ to every variable of $B$.
 
-Let $k$ be the number of source terms with nonzero weight, and let $p$ be the number of different
-sets $X$ in them.
+Let $k = \lVert w \rVert_0$ and
+$p = \lvert \lbrace X \mid w_{Y \mid X} \ne 0 \text{ for some } Y \rbrace \rvert$.
 
-> **Theorem** (`IsRoutable.exists_few_routes`). If unit weight can be routed from $T$ to $Z$, then
-> at most $k + 1$ routes are needed, and each of them uses at most $p$ source terms.
+> **Theorem** (`IsUnitRoutable.exists_few_routes`). If unit weight can be routed from $T$ to $Z$,
+> then at most $k + 1$ routes are needed, and each of them uses at most $p$ source terms.
 
 The number of routes comes from Carathéodory's theorem for cones (`exists_basic_solution`), applied
 to the total weight and the use of each of the $k$ source terms. The routes are short because we can
@@ -488,15 +488,21 @@ Routing weight to each variable separately is based on the network flows in [[8]
 
 ### Following a route
 
-For a list $r$ of source terms and a set $S$, let $\mathcal{D}(r, S)$ be the bag that contains
-$h(S)$ and, for each source term $h(Y \mid X)$ in $r$, the term $h(Y \mid S \cup X)$.
+For a set $S$, the $S$-lift of a term $h(Y \mid X)$ is $h(Y \mid S \cup X)$ (`CondTerm.lift`). For a
+list $r$ of source terms, the bag $\mathcal{D}(r, S)$ of $S$-lifted terms consists of $h(S)$ and the
+$S$-lifts of all source terms in $r$.
 
 > **Lemma** (`IsRoute.exists_pass`). If $r$ is a route from $T$ to $Z$ that uses $q$ source terms,
-> then there is a proof sequence with $5q$ steps from $\mathcal{D}(r, T)$ to
+> then there is a proof sequence of $5q$ steps converting $\mathcal{D}(r, T)$ to
 > $\mathcal{D}(r, T \cup Z)$.
 
-The proof sequence follows the route forward to reach $Z$, and then backward to restore the source
-terms. So they can be used again, now from the larger starting set $T \cup Z$.
+The proof sequence first follows the route from $T$ to $Z$, which uses up the $T$-lifts of the source
+terms in $r$. It then goes through $r$ in reverse order and gets each source term back as a
+$(T \cup Z)$-lift. The details are in the proof, in [RoutePass.lean](RoutePass.lean).
+
+We start with $T = \emptyset$, where the $T$-lifts are the source terms themselves. After following a
+route to $Z$, we have $h(T \cup Z)$ and the $(T \cup Z)$-lifts, so we can follow the next route from
+$T \cup Z$.
 
 In this way we can move from the inequality
 
@@ -507,8 +513,12 @@ to the same inequality with $T \cup Z$ in place of $T$.
 > **Lemma** (`le_add_sum_cond_union`). If the inequality with $T = \emptyset$ holds for every
 > polymatroid, then so does the one for every other $T$.
 
-This holds because the function $Z \mapsto h(Z \mid T)$ is again a polymatroid, the *contraction* of
-$h$ by $T$ (`contract`), and we can apply the first inequality to it.
+The function $Z \mapsto h(Z \mid T)$ is again a polymatroid, the *contraction* of $h$ by $T$
+(`contract`). Applying the inequality with $T = \emptyset$ to the contraction gives
+
+$$h(B \mid T) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid T \cup X)$$
+
+Adding $h(T)$ to both sides proves the lemma, since $h(B) \le h(T \cup B) = h(T) + h(B \mid T)$.
 
 Going forward along a route and then backward is the idea of the construction in [[8](#ref-8)].
 
@@ -516,15 +526,15 @@ Going forward along a route and then backward is the idea of the construction in
 
 Let $B \ne \emptyset$ be the only target, let $w \ge 0$ be real weights, and let $k$ and $p$ be as
 above. Suppose that unit weight can be routed from $T$ to $Z$. Then one *round* moves from the
-inequality for $T$ to the one for $T \cup Z$ (`IsRoutable.exists_round`). It starts with $h(T)$ and
-the source terms conditioned on $T$, and it ends with $h(T \cup Z)$ and the source terms conditioned
-on $T \cup Z$, with the same weights (`conditionedWeights`). Each route is followed with its own
-weight, and submodularity conditions the weight that no route uses.
+inequality for $T$ to the one for $T \cup Z$ (`IsUnitRoutable.exists_round`). It starts with $h(T)$
+and the $T$-lifts of the source terms. It ends with $h(T \cup Z)$ and the $(T \cup Z)$-lifts, with
+the same weights (`liftedWeights`). Each route is followed with its own weight, and submodularity
+lifts the weight that no route uses.
 
 Starting from $T = \emptyset$, we reach $B$ one variable at a time.
 
-> **Theorem** (`exists_weightedProves_of_isRoutable`). Let $t_1, \dots, t_m$ be a list that contains
-> every variable of $B$, such that unit weight can be routed from
+> **Theorem** (`exists_weightedProves_of_isUnitRoutable`). Let $t_1, \dots, t_m$ be a list that
+> contains every variable of $B$, such that unit weight can be routed from
 > $\lbrace t_1, \dots, t_{i-1} \rbrace$ to $t_i$ for every $i$. Then the inequality
 >
 > $$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
@@ -533,13 +543,16 @@ Starting from $T = \emptyset$, we reach $B$ one variable at a time.
 
 The list may contain variables outside $B$.
 
-> **Corollary** (`exists_weightedProves_of_card_le_one`). Suppose that $\lvert X \rvert \le 1$ for
-> every source term with nonzero weight, and that the inequality holds for every polymatroid. Then
-> it has a weighted proof sequence with at most
+> **Corollary** (`exists_weightedProves_of_card_le_one`). Let $B \ne \emptyset$ and $w \ge 0$.
+> Suppose that $\lvert X \rvert \le 1$ for every source term with nonzero weight, and that
+>
+> $$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
+>
+> holds for every polymatroid. Then this inequality has a weighted proof sequence with at most
 >
 > $$14 \lvert B \rvert k (n + 1)$$
 >
-> steps, where $n = \lvert V \rvert$.
+> steps, where $k = \lVert w \rVert_0$ and $n = \lvert V \rvert$.
 
 This is $O(k n^2)$, whatever the weights are. It follows from the theorem because every order of $B$
 works, and $p \le n + 1$.
@@ -562,9 +575,21 @@ uses only heavy source terms (`IsHeavilyReachable`).
 > - Some $I, J \in \mathcal{K}(\theta)$ with $I \cup J \notin \mathcal{K}(\theta)$ have a heavy
 >   submodularity term: $\sigma_{I,J} \ge \theta$.
 
-The proof evaluates the identity form at the function that is $0$ on $\mathcal{K}(\theta)$ and $1$
-on every other set. The collection of reachable sets and these two cases are from [[2](#ref-2)].
-There, every term with positive weight counts. The threshold is added here.
+For the proof, let $g(Z) = 0$ if $Z \in \mathcal{K}(\theta)$, and $g(Z) = 1$ otherwise. Recall
+that the identity form holds for every set function that is $0$ at $\emptyset$, so we can replace
+$h$ by $g$ in it. Only two kinds of terms then make the right-hand side larger:
+
+- source terms $h(Y \mid X)$ with $X \in \mathcal{K}(\theta)$ and
+  $X \cup Y \notin \mathcal{K}(\theta)$, which are never heavy, and
+- submodularity terms of $I, J \in \mathcal{K}(\theta)$ with
+  $I \cup J \notin \mathcal{K}(\theta)$.
+
+If none of these submodularity terms is heavy, then the right-hand side is small. The left-hand side
+is the total weight of the targets outside $\mathcal{K}(\theta)$, so this weight is small too. Since
+$\lVert \lambda \rVert_1$ is large, some target in $\mathcal{K}(\theta)$ must be heavy.
+
+The collection of reachable sets and the two cases of the lemma are from [[2](#ref-2)]. There, every
+term with positive weight counts. The threshold is added here.
 
 ### The number of source terms
 
@@ -581,20 +606,20 @@ An integral Shannon-flow inequality may have many more source terms than its tar
 
 The proof first changes the identity form in two ways:
 
-- If more than $\lvert \mathcal{Z} \rvert$ source terms $h(Y)$ contain a variable $v$, keep
-  $\lvert \mathcal{Z} \rvert$ of them and condition the other source terms on $v$. So few source
-  terms are unconditional.
-- A monotonicity term that goes down from $Y$ to $X \ne \emptyset$ gives up $Y \setminus X$ early.
-  Some other term uses $h(X)$, and it can use $h(Y)$ instead. Then $Y \setminus X$ is given up
-  later. Repeating this, every monotonicity term goes down to $\emptyset$
-  (`Balanced.exists_postponed`).
+- *Conditioning on a variable.* If more than $\lvert \mathcal{Z} \rvert$ source terms $h(Y)$ contain
+  a variable $v$, keep $\lvert \mathcal{Z} \rvert$ of them and condition the other source terms on
+  $v$. So few source terms are unconditional.
+- *Postponing monotonicity.* A monotonicity term that goes down from $Y$ to $X \ne \emptyset$ gives
+  up $Y \setminus X$ early. Some other term uses $h(X)$, and it can use $h(Y)$ instead. Then
+  $Y \setminus X$ is given up later. Repeating this, every monotonicity term goes down to
+  $\emptyset$ (`Balanced.exists_postponed`).
 
 Evaluating the new identity at $h(X) = \lvert X \rvert - n$ for $X \ne \emptyset$ gives the bound.
 Both changes only condition source terms on larger sets and make targets larger, so the original
 ones can be put back at the end.
 
-The two changes are from [[2](#ref-2)], which bounds the weight of the conditioned source terms by
-$n^3 \lVert \lambda \rVert_1$.
+Conditioning on a variable and postponing monotonicity are both from [[2](#ref-2)]. There, the weight
+of the source terms after these changes is at most $n^3 \lVert \lambda \rVert_1$.
 
 ### Integral inequalities with weighted steps
 

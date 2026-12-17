@@ -29,7 +29,7 @@ as the one with `T = ∅` does.
 Key declarations:
 
 * `Polymatroid.le_add_sum_cond_union`
-* `Polymatroid.CondTerm.conditionOn`
+* `Polymatroid.CondTerm.lift`
 * `Polymatroid.IsRoute.exists_pass`
 -/
 
@@ -38,13 +38,13 @@ namespace Polymatroid
 variable {V : Type*} [DecidableEq V]
 
 ------------------------------------------------------------
--- Conditioning on a Set
+-- Lifting to a Set
 ------------------------------------------------------------
 
 /--
 If the source terms bound `h(B)` for every polymatroid, then for
-every set `T`, the term `h(T)` and the source terms conditioned on
-`T` bound `h(B)`, and even `h(T ∪ B)`.
+every set `T`, the term `h(T)` and the `T`-lifts of the source
+terms bound `h(B)`, and even `h(T ∪ B)`.
 -/
 public theorem le_add_sum_cond_union [Fintype V] {w : Finset V → Finset V → ℝ} {B : Finset V}
     (hLe : ∀ h : Polymatroid V, h B ≤ ∑ X, ∑ Y, w X Y * h.cond Y X) (T : Finset V)
@@ -53,8 +53,8 @@ public theorem le_add_sum_cond_union [Fintype V] {w : Finset V → Finset V → 
   simp only [contract_cond] at hContract
   linarith
 
-/-- The term `h(Y | T ∪ X)` obtained from the term `h(Y | X)`. -/
-@[expose] public def CondTerm.conditionOn (T : Finset V) (s : CondTerm V) : CondTerm V :=
+/-- The `T`-lift of the term `h(Y | X)` is the term `h(Y | T ∪ X)`. -/
+@[expose] public def CondTerm.lift (T : Finset V) (s : CondTerm V) : CondTerm V :=
   ⟨T ∪ s.given, s.target⟩
 
 ------------------------------------------------------------
@@ -64,15 +64,15 @@ public theorem le_add_sum_cond_union [Fintype V] {w : Finset V → Finset V → 
 /--
 Let the source terms in `r` lead from `S` to `Z`, where `T ⊆ S` is
 the starting set. Then `5 * r.length` steps turn `h(S)` into
-`h(S ∪ Z)`, and each source term conditioned on `T` into the same
-one conditioned on `T ∪ Z`.
+`h(S ∪ Z)`, and the `T`-lift of each source term into its
+`(T ∪ Z)`-lift.
 -/
 public theorem IsRoute.exists_pass {T S Z : Finset V} {r : List (CondTerm V)}
     (hr : IsRoute T S r Z) (hTS : T ⊆ S) :
     ∃ steps, steps.length = 5 * r.length ∧
       IsProofSequence steps
-        ((⟨∅, S⟩ : CondTerm V) ::ₘ ↑(r.map (CondTerm.conditionOn T)))
-        ((⟨∅, S ∪ Z⟩ : CondTerm V) ::ₘ ↑(r.map (CondTerm.conditionOn (T ∪ Z)))) := by
+        ((⟨∅, S⟩ : CondTerm V) ::ₘ ↑(r.map (CondTerm.lift T)))
+        ((⟨∅, S ∪ Z⟩ : CondTerm V) ::ₘ ↑(r.map (CondTerm.lift (T ∪ Z)))) := by
   induction r generalizing S with
   | nil => exact ⟨[], rfl, by rw [Finset.union_eq_left.mpr hr]; rfl⟩
   | cons s rest ih =>
@@ -83,8 +83,8 @@ public theorem IsRoute.exists_pass {T S Z : Finset V} {r : List (CondTerm V)}
     have hP : T ∪ X ∪ Z = T ∪ Z ∪ X := Finset.union_right_comm T X Z
     have hY : T ∪ X ∪ Y ∪ Z = T ∪ Z ∪ X ∪ Y := by rw [Finset.union_right_comm _ Y Z, hP]
     have hSZ : T ∪ Z ∪ X ∪ S = S ∪ Z := by rw [← hP, Finset.union_right_comm, hS]
-    let D : Multiset (CondTerm V) := ↑(rest.map (CondTerm.conditionOn T))
-    let D' : Multiset (CondTerm V) := ↑(rest.map (CondTerm.conditionOn (T ∪ Z)))
+    let D : Multiset (CondTerm V) := ↑(rest.map (CondTerm.lift T))
+    let D' : Multiset (CondTerm V) := ↑(rest.map (CondTerm.lift (T ∪ Z)))
     -- Forward: go down from `S` to what the source term needs, then use the source term.
     have h₁ := (ProofStep.decomposition (T ∪ X) S).isProofSequence ({⟨T ∪ X, Y⟩} + D)
     have h₂ := (ProofStep.composition (T ∪ X) Y).isProofSequence ({⟨T ∪ X, S⟩} + D)
@@ -99,15 +99,15 @@ public theorem IsRoute.exists_pass {T S Z : Finset V} {r : List (CondTerm V)}
       ← Multiset.singleton_add] at h₁ h₂ h₃ h₄ h₅ h₆
     have h := ((((h₁.append_of_eq h₂ (by abel)).append_of_eq h₃ (by abel)).append_of_eq h₄
       (by abel)).append_of_eq h₅ (by abel)).append_of_eq h₆ (by abel)
-    have hStart : (⟨∅, S⟩ : CondTerm V) ::ₘ ↑((⟨X, Y⟩ :: rest).map (CondTerm.conditionOn T)) =
+    have hStart : (⟨∅, S⟩ : CondTerm V) ::ₘ ↑((⟨X, Y⟩ :: rest).map (CondTerm.lift T)) =
         {⟨T ∪ X, Y⟩} + D + {⟨∅, S⟩} := by
-      simp only [List.map_cons, CondTerm.conditionOn, ← Multiset.cons_coe,
+      simp only [List.map_cons, CondTerm.lift, ← Multiset.cons_coe,
         ← Multiset.singleton_add, D]
       abel
     have hEnd : (⟨∅, S ∪ Z⟩ : CondTerm V) ::ₘ
-        ↑((⟨X, Y⟩ :: rest).map (CondTerm.conditionOn (T ∪ Z))) =
+        ↑((⟨X, Y⟩ :: rest).map (CondTerm.lift (T ∪ Z))) =
         {⟨T ∪ Z ∪ X, Y⟩} + D' + {⟨∅, S ∪ Z⟩} := by
-      simp only [List.map_cons, CondTerm.conditionOn, ← Multiset.cons_coe,
+      simp only [List.map_cons, CondTerm.lift, ← Multiset.cons_coe,
         ← Multiset.singleton_add, D']
       abel
     rw [hStart, hEnd]

@@ -37,9 +37,9 @@ they are short. This does not depend on the weights.
 Key declarations:
 
 * `Polymatroid.IsRoute`
-* `Polymatroid.IsRoutable`
-* `Polymatroid.isRoutable_of_card_le_one`
-* `Polymatroid.IsRoutable.exists_few_routes`
+* `Polymatroid.IsUnitRoutable`
+* `Polymatroid.isUnitRoutable_of_card_le_one`
+* `Polymatroid.IsUnitRoutable.exists_few_routes`
 -/
 
 namespace Polymatroid
@@ -62,12 +62,12 @@ current set. A route from `T` to `Z` has `S = T`.
   | S, s :: rest, Z => s.given ⊆ S ∧ IsRoute T (T ∪ s.given ∪ s.target) rest Z
 
 /--
-Weight one can be routed from `T` to `Z` within the weights `w` of
+Unit weight can be routed from `T` to `Z` within the weights `w` of
 the source terms. There are finitely many routes with nonnegative
 weights `f` that add up to one, and together they use each source
 term `h(Y | X)` for at most its weight `w X Y`.
 -/
-@[expose] public def IsRoutable (w : Finset V → Finset V → ℝ) (T Z : Finset V) : Prop :=
+@[expose] public def IsUnitRoutable (w : Finset V → Finset V → ℝ) (T Z : Finset V) : Prop :=
   ∃ (R : Finset (List (CondTerm V))) (f : List (CondTerm V) → ℝ),
     (∀ r ∈ R, IsRoute T T r Z ∧ 0 ≤ f r) ∧ ∑ r ∈ R, f r = 1 ∧
       ∀ X Y, ∑ r ∈ R, f r * r.count ⟨X, Y⟩ ≤ w X Y
@@ -82,8 +82,8 @@ public theorem IsRoute.mono {T T' S S' Z : Finset V} {r : List (CondTerm V)}
       (Finset.union_subset_union_left hT))⟩
 
 /-- What can be routed from `T` can be routed from a larger starting set. -/
-public theorem IsRoutable.mono {w : Finset V → Finset V → ℝ} {T T' Z : Finset V}
-    (h : IsRoutable w T Z) (hT : T ⊆ T') : IsRoutable w T' Z := by
+public theorem IsUnitRoutable.mono {w : Finset V → Finset V → ℝ} {T T' Z : Finset V}
+    (h : IsUnitRoutable w T Z) (hT : T ⊆ T') : IsUnitRoutable w T' Z := by
   obtain ⟨R, f, hR, hSum, hCap⟩ := h
   exact ⟨R, f, fun r hr => ⟨(hR r hr).1.mono hT hT, (hR r hr).2⟩, hSum, hCap⟩
 
@@ -271,12 +271,12 @@ variable in `X`, and that `h(B) ≤ ∑ X, ∑ Y, w X Y * h(Y | X)` holds
 for every polymatroid. Then unit weight can be routed from any
 starting set to every variable of `B`.
 -/
-public theorem isRoutable_of_card_le_one [Fintype V] {w : Finset V → Finset V → ℝ} {B : Finset V}
-    (hw : ∀ X Y, 0 ≤ w X Y) (hCard : ∀ X Y, w X Y ≠ 0 → X.card ≤ 1)
+public theorem isUnitRoutable_of_card_le_one [Fintype V] {w : Finset V → Finset V → ℝ}
+    {B : Finset V} (hw : ∀ X Y, 0 ≤ w X Y) (hCard : ∀ X Y, w X Y ≠ 0 → X.card ≤ 1)
     (hLe : ∀ h : Polymatroid V, h B ≤ ∑ X, ∑ Y, w X Y * h.cond Y X) {t : V} (ht : t ∈ B)
-    (T : Finset V) : IsRoutable w T {t} := by
+    (T : Finset V) : IsUnitRoutable w T {t} := by
   classical
-  refine IsRoutable.mono ?_ (Finset.empty_subset T)
+  refine IsUnitRoutable.mono ?_ (Finset.empty_subset T)
   let N := {r : List (CondTerm V) // r.Nodup}
   let P := Finset V × Finset V
   let R : Finset N := Finset.univ.filter fun r => IsRoute ∅ ∅ r.1 {t}
@@ -357,8 +357,8 @@ short routes is enough. The number of routes is at most one plus
 the number of source terms with nonzero weight. The length of each
 route is at most the number of sets `X` in these source terms.
 -/
-public theorem IsRoutable.exists_few_routes [Fintype V] {w : Finset V → Finset V → ℝ}
-    {T Z : Finset V} (h : IsRoutable w T Z) :
+public theorem IsUnitRoutable.exists_few_routes [Fintype V] {w : Finset V → Finset V → ℝ}
+    {T Z : Finset V} (h : IsUnitRoutable w T Z) :
     ∃ (R : Finset (List (CondTerm V))) (f : List (CondTerm V) → ℝ),
       (∀ r ∈ R, IsRoute T T r Z ∧ 0 < f r ∧
         r.length ≤ (Finset.univ.filter fun X => ∃ Y, w X Y ≠ 0).card) ∧

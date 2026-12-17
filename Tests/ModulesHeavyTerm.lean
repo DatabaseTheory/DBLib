@@ -26,7 +26,7 @@ set_option linter.privateModule false
 
 open Polymatroid
 
-/- Weight one on the pair `(A, B)`, and zero on all others. -/
+/- Unit weight on the pair `(A, B)`, and zero on all others. -/
 private def one (A B X Y : Finset (Fin 3)) : ℝ := if X = A then if Y = B then 1 else 0 else 0
 
 private theorem one_nonneg (A B X Y : Finset (Fin 3)) : 0 ≤ one A B X Y := by
