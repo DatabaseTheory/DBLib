@@ -60,13 +60,13 @@ private theorem isUnitRoutable_weights : IsUnitRoutable weights ∅ {2} := by
   · exact add_nonneg (by split_ifs <;> norm_num) (by split_ifs <;> norm_num)
   · by_contra hCard
     refine hXY ?_
-    rw [weights, if_neg, if_neg, add_zero]
+    rw [weights, ite_eq_right, ite_eq_right, add_zero]
     · rintro rfl
       exact hCard (by decide)
     · rintro rfl
       exact hCard (by decide)
   · simp only [weights, add_mul, ite_mul, one_mul, zero_mul, Finset.sum_add_distrib,
-      Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true,
+      Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
       h.cond_empty]
     have hComp := h.composition {0, 1} {2}
     have hAnti := h.cond_anti_mono {2} (show ({0} : Finset (Fin 3)) ⊆ {0, 1} by decide)
@@ -106,8 +106,7 @@ example : ∃ steps, steps.length = 10 ∧ IsProofSequence (V := Fin 3) steps
     decide
   obtain ⟨steps, hLen, hSeq⟩ := hr.exists_pass (Finset.Subset.refl ∅)
   refine ⟨steps, hLen, ?_⟩
-  convert hSeq using 1
-  decide +kernel
+  convert hSeq using 1 <;> decide +kernel
 
 /- Conditioning a valid inequality on `1` gives a valid inequality. -/
 example (h : Polymatroid (Fin 3))

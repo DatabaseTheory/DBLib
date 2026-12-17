@@ -56,12 +56,12 @@ private theorem exists_rat_excess_eq {a : Finset V → ℚ}
   have h₃ : ∑ X, a X * ((Pi.single Z 1 : Finset V → ℚ) X - (Pi.single Z 1 : Finset V → ℚ) ∅) =
       a Z := by
     simp only [Pi.single_eq_of_ne hZ.symm, sub_zero, Pi.single_apply, mul_ite, mul_one, mul_zero,
-      Finset.sum_ite_eq', Finset.mem_univ, if_true]
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   have h₄ : ∑ X, excess 0 (fun X Y => (μ X Y : ℝ)) (fun X Y => (σ X Y : ℝ)) X *
       ((Pi.single Z 1 : Finset V → ℚ) X : ℝ) =
       excess 0 (fun X Y => (μ X Y : ℝ)) (fun X Y => (σ X Y : ℝ)) Z := by
     simp only [Pi.single_apply, apply_ite (Rat.cast : ℚ → ℝ), Rat.cast_one, Rat.cast_zero,
-      mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+      mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   rw [h₃] at h₁
   have h₅ := congrArg (Rat.cast : ℚ → ℝ) h₁
   push_cast at h₅

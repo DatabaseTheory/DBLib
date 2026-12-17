@@ -127,13 +127,13 @@ public theorem farkas_iff_mem_hull {K E ι : Type*} [Field K] [LinearOrder K]
   constructor
   · intro h
     obtain ⟨w, hw, hc⟩ := farkas s a c h
-    have hSum : c = ∑ i ∈ s.attach, (⟨w i, hw i i.2⟩ : {r : K // 0 ≤ r}) • a i := by
+    have hSum : c = ∑ i ∈ s.attach, (⟨w i, hw i i.property⟩ : Nonneg K) • a i := by
       ext x
       rw [hc x, LinearMap.sum_apply, ← Finset.sum_attach]
       rfl
     rw [hSum]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _
-      (Submodule.subset_span (Set.mem_image_of_mem a i.2))
+      (Submodule.subset_span (Set.mem_image_of_mem a i.property))
   · -- Nonnegativity at `x` passes from the `a i` to their conic combinations.
     intro hMem x hx
     induction hMem using Submodule.span_induction with
@@ -142,7 +142,7 @@ public theorem farkas_iff_mem_hull {K E ι : Type*} [Field K] [LinearOrder K]
       exact hx i hi
     | zero => exact le_rfl
     | add f g _ _ hf hg => exact add_nonneg hf hg
-    | smul r f _ hf => exact mul_nonneg r.2 hf
+    | smul r f _ hf => exact mul_nonneg r.val_nonneg hf
 
 section
 
@@ -211,23 +211,22 @@ public theorem exists_witness {K : Type*} [Field K] [LinearOrder K] [IsStrictOrd
   refine ⟨fun X Y => if X ⊂ Y then w (Sum.inl (X, Y)) else 0,
     fun X Y => if ¬ X ⊆ Y ∧ ¬ Y ⊆ X then w (Sum.inr (X, Y)) else 0,
     ⟨fun X Y => ?_, fun X Y => ?_, fun X Y h => ?_, fun X Y h => ?_⟩, fun h => ?_⟩
-  · dsimp only
-    split_ifs with hXY
+  · split_ifs with hXY
     · exact hw _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hXY⟩)
     · exact le_rfl
-  · dsimp only
-    split_ifs with hXY
+  · split_ifs with hXY
     · exact hw _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hXY⟩)
     · exact le_rfl
   · by_contra hXY
-    exact h (if_neg hXY)
+    exact h (ite_eq_right hXY)
   · by_contra hXY
-    exact h (if_neg hXY)
+    exact h (ite_eq_right hXY)
   · have hh := hc h
     simp only [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul, s, Finset.sum_filter,
-      Fintype.sum_sum_type, Fintype.sum_prod_type, Sum.elim_inl, Sum.elim_inr] at hh
+      Fintype.sum_sum_type, Fintype.sum_prod_type, Sum.elim_inl, Sum.elim_inr, f, e,
+      LinearMap.sub_apply, LinearMap.add_apply, LinearMap.proj_apply] at hh
     simp only [ite_mul, zero_mul]
-    convert hh
+    convert hh <;> congr
 
 /-- Applying a monotone function that keeps zero, such as a cast, to all weights. -/
 public theorem IsWitnessWeights.map {V K L : Type*} [Zero K] [Preorder K] [Zero L]

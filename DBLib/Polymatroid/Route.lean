@@ -8,14 +8,14 @@ module
 public import DBLib.Polymatroid.ProofSequence
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 import DBLib.Polymatroid.Farkas
 import DBLib.Polymatroid.IdentityForm
 import DBLib.Polymatroid.IntegralSolution
 import DBLib.Polymatroid.Lattice
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fintype.List
-import Mathlib.Data.NNReal.Basic
+import Mathlib.Basic.NNReal.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.LinearAlgebra.Pi
@@ -166,15 +166,15 @@ private theorem exists_dist [Finite V] {ℓ : Finset V → Finset V → ℝ} (h�
   classical
   cases nonempty_fintype V
   let R : Finset {r : List (CondTerm V) // r.Nodup} :=
-    Finset.univ.filter fun r => IsRoute ∅ ∅ r.1 {v}
-  have hMem : ∀ r, r ∈ R ↔ IsRoute ∅ ∅ r.1 {v} := fun r => by
+    Finset.univ.filter fun r => IsRoute ∅ ∅ r.val {v}
+  have hMem : ∀ r, r ∈ R ↔ IsRoute ∅ ∅ r.val {v} := fun r => by
     simp only [R, Finset.mem_filter, Finset.mem_univ, true_and]
-  by_cases hShort : ∃ r ∈ R, len ℓ r.1 < z
+  by_cases hShort : ∃ r ∈ R, len ℓ r.val < z
   · obtain ⟨r₀, hr₀, hlt⟩ := hShort
-    obtain ⟨r, hr, hMin⟩ := R.exists_min_image (fun r => len ℓ r.1) ⟨r₀, hr₀⟩
-    exact ⟨len ℓ r.1, len_nonneg hℓ _, (hMin r₀ hr₀).trans hlt.le,
+    obtain ⟨r, hr, hMin⟩ := R.exists_min_image (fun r => len ℓ r.val) ⟨r₀, hr₀⟩
+    exact ⟨len ℓ r.val, len_nonneg hℓ _, (hMin r₀ hr₀).trans hlt.le,
       fun r' hNodup hr' => hMin ⟨r', hNodup⟩ ((hMem _).mpr hr'),
-      .inr ⟨r.1, r.2, (hMem r).mp hr, rfl⟩⟩
+      .inr ⟨r.val, r.property, (hMem r).mp hr, rfl⟩⟩
   · refine ⟨z, hz, le_rfl, fun r hNodup hr => ?_, .inl rfl⟩
     exact not_lt.mp fun hlt => hShort ⟨⟨r, hNodup⟩, (hMem _).mpr hr, hlt⟩
 
@@ -279,8 +279,8 @@ public theorem isUnitRoutable_of_card_le_one [Fintype V] {w : Finset V → Finse
   refine IsUnitRoutable.mono ?_ (Finset.empty_subset T)
   let N := {r : List (CondTerm V) // r.Nodup}
   let P := Finset V × Finset V
-  let R : Finset N := Finset.univ.filter fun r => IsRoute ∅ ∅ r.1 {t}
-  have hR : ∀ r, r ∈ R ↔ IsRoute ∅ ∅ r.1 {t} := fun r => by
+  let R : Finset N := Finset.univ.filter fun r => IsRoute ∅ ∅ r.val {t}
+  have hR : ∀ r, r ∈ R ↔ IsRoute ∅ ∅ r.val {t} := fun r => by
     simp only [R, Finset.mem_filter, Finset.mem_univ, true_and]
   -- A point is a length for each source term, together with a number `z`.
   let E := (P → ℝ) × ℝ
@@ -289,9 +289,9 @@ public theorem isUnitRoutable_of_card_le_one [Fintype V] {w : Finset V → Finse
   have hCoord : ∀ p x, coord p x = x.1 p := fun _ _ => rfl
   have hNum : ∀ x, num x = x.2 := fun _ => rfl
   let route : N → E →ₗ[ℝ] ℝ := fun r =>
-    ∑ p : P, (r.1.count ⟨p.1, p.2⟩ : ℝ) • coord p - num
+    ∑ p : P, (r.val.count ⟨p.1, p.2⟩ : ℝ) • coord p - num
   let total : E →ₗ[ℝ] ℝ := ∑ p : P, w p.1 p.2 • coord p - num
-  have hRoute : ∀ r x, route r x = ∑ p : P, (r.1.count ⟨p.1, p.2⟩ : ℝ) * x.1 p - x.2 :=
+  have hRoute : ∀ r x, route r x = ∑ p : P, (r.val.count ⟨p.1, p.2⟩ : ℝ) * x.1 p - x.2 :=
     fun r x => by
       simp only [route, LinearMap.sub_apply, LinearMap.sum_apply, LinearMap.smul_apply, hCoord,
         hNum, smul_eq_mul]
@@ -309,7 +309,7 @@ public theorem isUnitRoutable_of_card_le_one [Fintype V] {w : Finset V → Finse
         hx (.inl ⟨r, hNodup⟩) (Finset.inl_mem_disjSum.mpr ((hR _).mpr hr))
       rw [hRoute, sub_nonneg, Fintype.sum_prod_type] at h
       refine h.trans_eq ?_
-      simpa only [Multiset.coe_count, Multiset.map_coe, Multiset.sum_coe] using
+      simpa only [Multiset.coe_count, Multiset.map_coe, Multiset.sum_coe, len] using
         sum_count_term_mul (r : Multiset (CondTerm V)) fun X Y => x.1 (X, Y))
   simp only [Finset.sum_disjSum, Sum.elim_inl, Sum.elim_inr, hTotal, hRoute, hCoord] at hEq
   refine ⟨R.map ⟨Subtype.val, Subtype.val_injective⟩,
@@ -317,8 +317,8 @@ public theorem isUnitRoutable_of_card_le_one [Fintype V] {w : Finset V → Finse
   · intro r hr
     obtain ⟨r', hr', rfl⟩ := Finset.mem_map.mp hr
     refine ⟨(hR r').mp hr', ?_⟩
-    change 0 ≤ if hr : r'.1.Nodup then c (.inl ⟨r'.1, hr⟩) else 0
-    rw [dif_pos r'.2]
+    change 0 ≤ if hr : r'.val.Nodup then c (.inl ⟨r'.val, hr⟩) else 0
+    rw [dite_eq_left r'.property]
     exact hc _ (Finset.inl_mem_disjSum.mpr hr')
   · -- Compare the coefficients of `z`.
     have h := hEq (0, 1)
@@ -326,7 +326,7 @@ public theorem isUnitRoutable_of_card_le_one [Fintype V] {w : Finset V → Finse
       Finset.sum_neg_distrib, add_zero, neg_inj] at h
     rw [Finset.sum_map]
     refine (Finset.sum_congr rfl fun r _ => ?_).trans h.symm
-    exact dif_pos r.2
+    exact dite_eq_left r.property
   · -- Compare the coefficients of the length of `h(Y | X)`.
     intro X Y
     have h := hEq (Pi.single (X, Y) 1, 0)
@@ -337,7 +337,7 @@ public theorem isUnitRoutable_of_card_le_one [Fintype V] {w : Finset V → Finse
     rw [Finset.sum_map, h]
     refine (Finset.sum_congr rfl fun r _ => ?_).trans_le (le_add_of_nonneg_right
       (hc (.inr (X, Y)) (Finset.inr_mem_disjSum.mpr (Finset.mem_univ _))))
-    exact congrArg (· * _) (dif_pos r.2)
+    exact congrArg (· * _) (dite_eq_left r.property)
 
 ------------------------------------------------------------
 -- Few Short Routes
@@ -389,9 +389,9 @@ public theorem IsUnitRoutable.exists_few_routes [Fintype V] {w : Finset V → Fi
   choose! g hgSub hgRoute hgNodup using fun r hr => (hR₁ r hr).1.exists_short
   -- Keep the total weight and the use of each source term, with few routes.
   let K := {p : Finset V × Finset V // w p.1 p.2 ≠ 0}
-  let v : R₁ → (K → ℝ) × ℝ := fun r => (fun p => ((g r).count ⟨p.1.1, p.1.2⟩ : ℝ), 1)
+  let v : R₁ → (K → ℝ) × ℝ := fun r => (fun p => ((g r).count ⟨p.val.1, p.val.2⟩ : ℝ), 1)
   obtain ⟨y, hy, hyEq, hyInd, _⟩ := exists_basic_solution v (x := fun r => f₀ r)
-    fun r => (hR₁ r r.2).2.le
+    fun r => (hR₁ r r.property).2.le
   let J : Finset R₁ := Finset.univ.filter fun r => y r ≠ 0
   have hyJ : ∀ c : R₁ → ℝ, ∑ r ∈ J, y r * c r = ∑ r, y r * c r := fun c =>
     Finset.sum_subset (Finset.subset_univ _) fun r _ hr => by
@@ -421,15 +421,16 @@ public theorem IsUnitRoutable.exists_few_routes [Fintype V] {w : Finset V → Fi
     exact Finset.sum_congr rfl fun r hr => by rw [(Finset.mem_filter.mp hr).2]
   refine ⟨J.image fun r : R₁ => g r, f, fun l hl => ?_, ?_, fun X Y => ?_, ?_⟩
   · obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hl
-    refine ⟨hgRoute r r.2, ?_, ?_⟩
+    refine ⟨hgRoute r r.property, ?_, ?_⟩
     · have hyr : 0 < y r := (hy r).lt_of_ne' (Finset.mem_filter.mp hr).2
       exact hyr.trans_le (Finset.single_le_sum (f := y) (fun r _ => hy r)
         (Finset.mem_filter.mpr ⟨hr, rfl⟩))
-    · rw [← List.length_map (f := CondTerm.given), ← List.toFinset_card_of_nodup (hgNodup r r.2)]
+    · rw [← List.length_map (f := CondTerm.given),
+        ← List.toFinset_card_of_nodup (hgNodup r r.property)]
       refine Finset.card_le_card fun X hX => ?_
       obtain ⟨s, hs, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hX)
       exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, s.target,
-        hUse r r.2 s ((hgSub r r.2).subset hs)⟩
+        hUse r r.property s ((hgSub r r.property).subset hs)⟩
   · have h := hMerge fun _ => 1
     simp only [mul_one] at h
     have h₁ := hSum₁ fun _ => 1
@@ -441,7 +442,7 @@ public theorem IsUnitRoutable.exists_few_routes [Fintype V] {w : Finset V → Fi
       rw [hXY]
       refine (Finset.sum_eq_zero fun r _ => ?_).le
       rw [List.count_eq_zero.mpr fun hMem =>
-        hUse r r.2 ⟨X, Y⟩ ((hgSub r r.2).subset hMem) hXY, Nat.cast_zero, mul_zero]
+        hUse r r.property ⟨X, Y⟩ ((hgSub r r.property).subset hMem) hXY, Nat.cast_zero, mul_zero]
     · rw [hyCount X Y hXY]
       have hAll := hSum₁ fun r => (r.count ⟨X, Y⟩ : ℝ)
       calc ∑ r ∈ R₁, f₀ r * ((g r).count ⟨X, Y⟩ : ℝ)

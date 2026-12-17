@@ -8,13 +8,15 @@ permissions:
 
 jobs:
   docs:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       MATHLIB_NO_CACHE_ON_UPDATE: "1"
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Install Lean
         uses: leanprover/lean-action@v1
@@ -23,11 +25,14 @@ jobs:
           build: "false"
           test: "false"
           lint: "false"
-          use-mathlib-cache: "true"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
 
-      - name: Generate API documentation
-        working-directory: docs/docbuild
-        run: lake build +DBLib.Core.Instance:docs
+      - name: Fetch Mathlib dependencies
+        run: python3 .github/scripts/toolchain.py cache
+
+      - name: Generate and check API documentation
+        run: python3 docs/docbuild/build.py
 
       - name: Upload API documentation
         uses: actions/upload-artifact@v4

@@ -125,7 +125,7 @@ example : IsIntegralShannonFlow (fun B => ({∅} : Multiset (Finset (Fin 1))).co
     (fun X Y => (0 : Multiset (CondTerm (Fin 1))).count ⟨X, Y⟩) (fun _ _ => 0) (fun _ _ => 0) := by
   refine ⟨by decide, ⟨fun _ _ => le_rfl, fun _ _ => le_rfl, fun _ _ h => absurd rfl h,
     fun _ _ h => absurd rfl h⟩, fun Z hZ => ?_⟩
-  rw [Multiset.count_singleton, if_neg hZ]
+  rw [Multiset.count_singleton, ite_eq_right hZ]
   simp only [ShannonFlow.excess, Multiset.count_zero, Nat.cast_zero, Finset.sum_const_zero,
     sub_zero, add_zero]
 

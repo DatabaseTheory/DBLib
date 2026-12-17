@@ -2,27 +2,32 @@
 
 **Formalizing the foundations of data management in Lean.**
 
-DBLib is a library of the concepts, definitions, theorems, and proofs of database theory, formalized
-in the [Lean](https://lean-lang.org) proof assistant. It aims to be an ever-growing, formally
-verified textbook of the field, and a foundation on which researchers can formalize new results.
+DBLib is an evolving library of the concepts, definitions, theorems, and proofs of database
+theory, formalized in the [Lean](https://lean-lang.org) proof assistant. It aims to be an
+ever-growing, formally verified textbook of the field, and a foundation on which researchers
+can formalize new results.
 
-### 📖 [Read the DBLib Manifesto](MANIFESTO.md)
+### [Website](https://databasetheory.github.io/DBLib/) · [Manifesto](MANIFESTO.md)
 
 The manifesto explains why we are building DBLib, what it will cover, how it is governed, and how
 the database theory community can take part.
 
-## Status
-
-DBLib is under active development. Its first milestone is a proof of
-[Codd's theorem](DBLib/Equiv/Codd.lean): relational algebra and active-domain relational calculus
-define the same functions on named, sorted finite relations. The next targets are conjunctive
-queries and Datalog.
+## Directory layout
 
 | Directory | Contents |
 | --- | --- |
 | [`DBLib/`](DBLib) | The mathematical library. |
 | [`Tests/`](Tests) | Tests of the public interfaces and examples. |
-| [`docs/`](docs/README.md) | Contributor guides, testing and API documentation. |
+| [`docs/`](docs/) | Contributor guides, testing and API documentation. |
+
+## Reading the library
+
+Each module introduces its subject and main results. Declaration docstrings describe individual
+definitions and theorems. For an example that brings several subjects together, start with
+[Codd's theorem](DBLib/Equiv/Codd.lean) and follow its imports to the two translations.
+
+The [documentation build guide](docs/docbuild/README.md) explains how to generate searchable
+HTML documentation locally.
 
 ## Build
 
@@ -49,6 +54,11 @@ unclear definitions, and [Discussions](https://github.com/DatabaseTheory/DBLib/d
 questions and ideas. Read the [requirements](docs/REQUIREMENTS.md) before opening a pull request.
 Contributors are expected to follow the [conventions](docs/CONVENTIONS.md) for writing and
 organizing Lean code.
+
+The [testing guide](docs/TESTING.md) explains how to write tests and run the
+[contribution checks](docs/TESTING.md#contribution-checks) locally.
+The [maintenance guide](docs/MAINTENANCE.md) covers repository access, pull request
+review, continuous integration, dependency updates and website deployment.
 
 ## License
 

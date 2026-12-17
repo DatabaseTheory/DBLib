@@ -100,10 +100,10 @@ public theorem Balanced.exists_unconditional {𝒵 : Multiset (Finset V)}
     ∃ W, W ≠ ∅ ∧ (⟨∅, W⟩ : CondTerm V) ∈ 𝒟 := by
   -- Evaluate the identity at the function that is one on every nonempty set.
   let g : Finset V → ℝ := fun X => if X = ∅ then 0 else 1
-  have hg := hBal g (if_pos rfl)
+  have hg := hBal g (ite_eq_left rfl)
   have hTarget : (𝒵.map g).sum = 𝒵.card := by
-    rw [Multiset.map_congr rfl fun B hB => if_neg fun h : B = ∅ => h𝒵 (h ▸ hB), Multiset.map_const',
-      Multiset.sum_replicate, nsmul_eq_mul, mul_one]
+    rw [Multiset.map_congr rfl fun B hB => ite_eq_right fun h : B = ∅ => h𝒵 (h ▸ hB),
+      Multiset.map_const', Multiset.sum_replicate, nsmul_eq_mul, mul_one]
   have hCard : (0 : ℝ) < 𝒵.card := Nat.cast_pos.mpr (Multiset.card_pos.mpr h𝒵₀)
   have hMono : 0 ≤ (ℳ.map (monoVal g)).sum := by
     refine Multiset.sum_nonneg fun r hr => ?_
@@ -120,22 +120,22 @@ public theorem Balanced.exists_unconditional {𝒵 : Multiset (Finset V)}
     simp only [subVal, g, Finset.union_eq_empty]
     by_cases hX : X = ∅
     · by_cases hY : Y = ∅
-      · simp only [hX, hY, Finset.empty_inter, and_self, if_true]
+      · simp only [hX, hY, Finset.empty_inter, and_self, ite_true]
         linarith
-      · simp only [hX, hY, Finset.empty_inter, and_false, if_true, if_false]
+      · simp only [hX, hY, Finset.empty_inter, and_false, ite_true, ite_false]
         linarith
     · by_cases hY : Y = ∅
-      · simp only [hX, hY, Finset.inter_empty, and_true, if_true, if_false]
+      · simp only [hX, hY, Finset.inter_empty, and_true, ite_true, ite_false]
         linarith
-      · simp only [hX, hY, and_false, if_false]
+      · simp only [hX, hY, and_false, ite_false]
         split_ifs <;> linarith
   obtain ⟨⟨X, Y⟩, hMem, hPos⟩ := exists_pos_of_sum_pos (s := 𝒟) (f := condVal g) (by linarith)
   simp only [condVal, g, Finset.union_eq_empty] at hPos
   by_cases hX : X = ∅
   · subst hX
     refine ⟨Y, fun hY => ?_, hMem⟩
-    simp only [hY, and_self, if_true, sub_self, lt_self_iff_false] at hPos
-  · simp only [hX, false_and, if_false, sub_self, lt_self_iff_false] at hPos
+    simp only [hY, and_self, ite_true, sub_self, lt_self_iff_false] at hPos
+  · simp only [hX, false_and, ite_false, sub_self, lt_self_iff_false] at hPos
 
 /--
 What cancels an unconditional source term `h(W)` that is not a
@@ -219,7 +219,7 @@ private theorem sum_count_mul {α : Type*} [DecidableEq α] [Fintype α] (s : Mu
   | cons b s ih =>
     simp only [Multiset.count_cons, Nat.cast_add, add_mul, Finset.sum_add_distrib, ih,
       Multiset.map_cons, Multiset.sum_cons, apply_ite (Nat.cast : ℕ → ℝ), Nat.cast_one,
-      Nat.cast_zero, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+      Nat.cast_zero, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     exact add_comm _ _
 
 /-- There is a bag in which each `a` occurs `f a` times. -/
@@ -227,7 +227,7 @@ public theorem exists_count_eq {α : Type*} [DecidableEq α] [Fintype α] (f : �
     ∃ s : Multiset α, (∀ a, s.count a = f a) ∧ s.card = ∑ a, f a := by
   refine ⟨∑ a, Multiset.replicate (f a) a, fun a => ?_, ?_⟩
   · simp only [Multiset.count_sum', Multiset.count_replicate, Finset.sum_ite_eq',
-      Finset.mem_univ, if_true]
+      Finset.mem_univ, ite_true]
   · simp only [Multiset.card_sum, Multiset.card_replicate]
 
 section
@@ -329,6 +329,7 @@ public theorem Balanced.isIntegralShannonFlow {𝒵 : Multiset (Finset V)}
         rw [monoVal, Finset.union_eq_left.mpr (not_not.mp hp), sub_self]]
       simp only [ℳ', Multiset.map_map, Function.comp_def, monoVal,
         Finset.subset_union_left, Finset.union_eq_right.mpr]
+      rfl
     have h₂ : (𝒮'.map (subVal g)).sum = (𝒮.map (subVal g)).sum :=
       sum_map_filter 𝒮 _ fun p hp => by
         by_cases h : p.1 ⊆ p.2

@@ -43,7 +43,7 @@ The coefficients `a` give a Shannon inequality when
 private theorem sum_single_mul (h : Polymatroid V) (Y : Finset V) :
     ∑ X, (Pi.single Y 1 : Finset V → ℝ) X * h X = h Y := by
   simp only [Pi.single_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
-    if_true]
+    ite_true]
 
 /-- Monotonicity: `h(Y) - h(X) ≥ 0` when `X ⊆ Y`. -/
 public theorem isShannonInequality_mono {X Y : Finset V} (hXY : X ⊆ Y) :

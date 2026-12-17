@@ -33,7 +33,7 @@ private def weightsOn (E : Finset (Finset (Fin 3) × Finset (Fin 3))) (c : ℝ)
 private theorem mem_of_weightsOn_ne {E : Finset (Finset (Fin 3) × Finset (Fin 3))} {c : ℝ}
     {X Y : Finset (Fin 3)} (h : weightsOn E c X Y ≠ 0) : (X, Y) ∈ E := by
   by_contra hMem
-  exact h (if_neg hMem)
+  exact h (ite_eq_right hMem)
 
 private theorem weightsOn_nonneg (E : Finset (Finset (Fin 3) × Finset (Fin 3))) {c : ℝ}
     (hc : 0 ≤ c) (X Y : Finset (Fin 3)) : 0 ≤ weightsOn E c X Y := by
@@ -89,7 +89,7 @@ private theorem isUnitRoutable_chain {T X : Finset (Fin 3)} {t : Fin 3} (hX : X 
   · rw [Finset.sum_singleton, one_mul, List.count_singleton]
     split_ifs with h
     · obtain ⟨rfl, rfl⟩ := CondTerm.mk.inj (beq_iff_eq.mp h)
-      rw [weightsOn, if_pos hMem, Nat.cast_one]
+      rw [weightsOn, ite_eq_left hMem, Nat.cast_one]
     · rw [Nat.cast_zero]
       exact weightsOn_nonneg chain zero_le_one A C
 

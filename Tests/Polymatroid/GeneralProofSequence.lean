@@ -9,7 +9,7 @@ import DBLib.Polymatroid.GeneralProofSequence
 import DBLib.Polymatroid.IntegralSolution
 import Lean
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -42,18 +42,17 @@ private theorem split_inequality {t : ℝ} (h₀ : 0 ≤ t) (h₁ : t ≤ 1) :
       ∑ B, (if B = {0, 1} then t else if B = {0} then 1 - t else 0) * g B =
         t * g {0, 1} + (1 - t) * g {0} := fun g => by
     rw [Finset.sum_eq_add_of_mem _ _ (Finset.mem_univ _) (Finset.mem_univ _) hNe fun B _ hB => by
-      rw [if_neg hB.1, if_neg hB.2, zero_mul], if_pos rfl, if_neg hNe.symm, if_pos rfl]
+      rw [ite_eq_right hB.1, ite_eq_right hB.2, zero_mul],
+      ite_eq_left rfl, ite_eq_right hNe.symm, ite_eq_left rfl]
   refine ⟨fun B => ?_, ?_, fun X Y => ?_, fun h => ?_⟩
-  · dsimp only
-    split_ifs <;> linarith
+  · split_ifs <;> linarith
   · have h := hSum fun _ => 1
     simp only [mul_one] at h
     rw [h]
     ring
-  · dsimp only
-    split_ifs <;> norm_num
+  · split_ifs <;> norm_num
   · rw [hSum]
-    simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true,
+    simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
       Finset.sum_ite_irrel, Finset.sum_const_zero, h.cond_empty]
     have hMono := h.mono (show ({0} : Finset (Fin 2)) ⊆ {0, 1} by decide)
     nlinarith [mul_le_mul_of_nonneg_left hMono (sub_nonneg.mpr h₁)]
@@ -65,7 +64,7 @@ example : ∃ steps : List (WeightedStep (Fin 2)), WeightedProves steps
     steps.length ≤ 576 * 2 ^ 5 * 64 ^ 2 := by
   have h : √2 ≤ 2 := Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩
   exact (split_inequality (by positivity) (by linarith)).exists_short_weightedProves
-    (by rw [if_neg (by decide), if_neg (by decide)])
+    (by rw [ite_eq_right (by decide), ite_eq_right (by decide)])
 
 /- A multiple of `(1, 0)` or of `(0, 1)` can be subtracted from `(√2, 1)`. -/
 example : ∃ (y : Fin 2 → ℕ) (c : ℝ), y 0 + y 1 = 1 ∧ 0 < c ∧ c * y 0 ≤ √2 ∧ c * y 1 ≤ 1 := by

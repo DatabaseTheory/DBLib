@@ -339,7 +339,7 @@ private theorem Balanced.exists_sequence {𝒵 : Multiset (Finset V)} {𝒟 : Mu
     rfl
   have hn : 0 < Fintype.card V := by
     obtain ⟨B, hB⟩ := Multiset.exists_mem_of_ne_zero h𝒵₀
-    obtain ⟨v, _⟩ := Finset.nonempty_iff_ne_empty.mpr fun h : B = ∅ => h𝒵 (h ▸ hB)
+    obtain ⟨v, _⟩ := Finset.ne_empty_iff_nonempty.mp fun h : B = ∅ => h𝒵 (h ▸ hB)
     exact Fintype.card_pos_iff.mpr ⟨v⟩
   set n := Fintype.card V
   -- Set aside the source terms that are not needed.

@@ -62,8 +62,8 @@ private theorem count_singleton_eq_unit (s : CondTerm V) (X Y : Finset V) :
     ((({s} : Multiset (CondTerm V)).count ⟨X, Y⟩ : ℕ) : ℝ) = unit s X Y := by
   rw [Multiset.count_singleton, unit]
   by_cases h : s = ⟨X, Y⟩
-  · rw [if_pos h, if_pos h.symm, Nat.cast_one]
-  · rw [if_neg h, if_neg (Ne.symm h), Nat.cast_zero]
+  · rw [ite_eq_left h, ite_eq_left h.symm, Nat.cast_one]
+  · rw [ite_eq_right h, ite_eq_right (Ne.symm h), Nat.cast_zero]
 
 /- Sequences indexed by a finite set can be added. -/
 private theorem exists_sum_sequence {ι : Type*} (s : Finset ι) {L : ℕ}
@@ -115,7 +115,7 @@ private theorem liftedWeights_eq (w : Finset V → Finset V → ℝ) (T X Y : Fi
   · refine Finset.sum_congr rfl fun A _ => ?_
     simp only [CondTerm.lift, hUnit]
     split_ifs
-    · simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    · simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     · simp only [mul_zero, Finset.sum_const_zero]
 
 /- The occurrences of a term in the bag of a route, with one summand for each source term. -/
@@ -290,7 +290,7 @@ private theorem IsUnitRoutable.exists_start {w : Finset V → Finset V → ℝ} 
   have hUnit : (unit ⟨∅, ∅⟩ X Y : ℝ) = if X = ∅ ∧ Y = ∅ then 1 else 0 := by
     simp only [unit, CondTerm.mk.injEq, eq_comm]
   rw [hSum, one_mul, add_comm (w X Y), hUnit]
-  simp only [liftedWeights, Finset.empty_union, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+  simp only [liftedWeights, Finset.empty_union, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /- Something can be routed only if some source term has nonzero weight. -/
 private theorem IsUnitRoutable.card_pos {w : Finset V → Finset V → ℝ} {Z : Finset V}
@@ -299,7 +299,7 @@ private theorem IsUnitRoutable.card_pos {w : Finset V → Finset V → ℝ} {Z :
       0 < (Finset.univ.filter fun p : Finset V × Finset V => w p.1 p.2 ≠ 0).card := by
   obtain ⟨R, f, hR, hSum, _⟩ := h.exists_few_routes
   obtain ⟨r, hr⟩ : R.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     exact zero_ne_one hSum
   obtain ⟨hRoute, _, hLen⟩ := hR r hr

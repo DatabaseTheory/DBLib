@@ -100,8 +100,8 @@ public theorem exists_heavy_target_or_submodularity [Fintype V] {lam : Finset V 
   obtain ⟨hTarget, hSub⟩ := not_or.mp hNone
   -- The function that is zero on the sets that can be reached and one on the others.
   let g : Finset V → ℝ := fun Z => if IsHeavilyReachable w θ Z then 0 else 1
-  have hg₀ : ∀ {Z}, IsHeavilyReachable w θ Z → g Z = 0 := fun h => if_pos h
-  have hg₁ : ∀ {Z}, ¬ IsHeavilyReachable w θ Z → g Z = 1 := fun h => if_neg h
+  have hg₀ : ∀ {Z}, IsHeavilyReachable w θ Z → g Z = 0 := fun h => ite_eq_left h
+  have hg₁ : ∀ {Z}, ¬ IsHeavilyReachable w θ Z → g Z = 1 := fun h => ite_eq_right h
   have hid := excess_eq_iff.mp hbal g (hg₀ (isHeavilyReachable_empty w θ))
   -- A target loses less than `θ` if it can be reached, and nothing otherwise.
   have hlam : ∑ B, (lam B - θ) ≤ ∑ B, lam B * g B := Finset.sum_le_sum fun B _ => by

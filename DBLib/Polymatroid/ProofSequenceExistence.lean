@@ -89,8 +89,8 @@ private theorem Proves.exists_balanced {steps : List (ProofStep V)} {𝒟 : Mult
     have hSplit := congrArg (fun E => (E.map (condVal g)).sum) (tsub_add_cancel_of_le h𝒵)
     simp only [Multiset.map_add, Multiset.sum_add, Multiset.map_map, Function.comp_def, condVal,
       Finset.empty_union, hg, sub_zero] at hSplit
-    simp only [Multiset.map_map, Function.comp_def, monoVal, condVal, Multiset.map_zero,
-      Multiset.sum_zero]
+    have hVal : (fun t : CondTerm V => monoVal g (t.given, t.target)) = condVal g := rfl
+    simp only [Multiset.map_map, Function.comp_def, hVal, Multiset.map_zero, Multiset.sum_zero]
     linarith
   | cons s rest ih =>
     obtain ⟨hMem, hRest⟩ := hSeq

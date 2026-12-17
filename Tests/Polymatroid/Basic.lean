@@ -32,15 +32,15 @@ example (X Y : Finset V) : h.cond X Y ≤ h.cond X (X ∩ Y) :=
 
 /- A step function is zero on its set and one on any set that leaves it. -/
 example (W : Finset V) : Polymatroid.step W W = 0 := by
-  rw [Polymatroid.step_apply, if_pos subset_rfl]
+  rw [Polymatroid.step_apply, ite_eq_left subset_rfl]
 
 example (W : Finset V) (hx : x ∉ W) : Polymatroid.step W {x} = 1 := by
-  rw [Polymatroid.step_apply, if_neg (fun hSub => hx (Finset.singleton_subset_iff.mp hSub))]
+  rw [Polymatroid.step_apply, ite_eq_right (fun hSub => hx (Finset.singleton_subset_iff.mp hSub))]
 
 /- The step function of the whole ground set is zero. -/
 example [Fintype V] : Polymatroid.step (Finset.univ : Finset V) = 0 := by
   ext X
-  rw [Polymatroid.step_apply, if_pos (Finset.subset_univ X), Polymatroid.zero_apply]
+  rw [Polymatroid.step_apply, ite_eq_left (Finset.subset_univ X), Polymatroid.zero_apply]
 
 /- The empty combination shows that the zero polymatroid is normal. -/
 example : (0 : Polymatroid V).IsNormal := by
@@ -64,20 +64,21 @@ example (h : Polymatroid Bool) : h.IsNormal := by
   · intro W hW
     simp only [Finset.mem_insert, Finset.mem_singleton] at hW
     rcases hW with rfl | rfl | rfl <;> dsimp only
-    · rw [if_pos rfl]; linarith
-    · rw [if_neg (by decide)]; linarith
-    · rw [if_neg (by decide)]; linarith
+    · rw [ite_eq_left rfl]; linarith
+    · rw [ite_eq_right (by decide)]; linarith
+    · rw [ite_eq_right (by decide)]; linarith
   · ext X
     rw [Polymatroid.conic_apply, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
-      Finset.sum_singleton, if_pos rfl, if_neg (by decide), if_neg (by decide)]
+      Finset.sum_singleton, ite_eq_left rfl, ite_eq_right (by decide), ite_eq_right (by decide)]
     simp only [Polymatroid.step_apply]
     have hX : X = ∅ ∨ X = {false} ∨ X = {true} ∨ X = {false, true} := by
       revert X; decide
     rcases hX with rfl | rfl | rfl | rfl
-    · rw [if_pos (by decide), if_pos (by decide), if_pos (by decide), h.map_empty]; ring
-    · rw [if_neg (by decide), if_pos (by decide), if_neg (by decide)]; ring
-    · rw [if_neg (by decide), if_neg (by decide), if_pos (by decide)]; ring
-    · rw [if_neg (by decide), if_neg (by decide), if_neg (by decide)]; ring
+    · rw [ite_eq_left (by decide), ite_eq_left (by decide), ite_eq_left (by decide), h.map_empty]
+      ring
+    · rw [ite_eq_right (by decide), ite_eq_left (by decide), ite_eq_right (by decide)]; ring
+    · rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_left (by decide)]; ring
+    · rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_right (by decide)]; ring
 
 /- In the lattice of finite sets, the rank of a join is the size of a union. -/
 example (f : V → Finset ℕ) (X : Finset V) :

@@ -15,6 +15,13 @@ Output matching applies to arbitrary named lists,
 including aliases, independently of a query language.
 Realization, uniqueness, and range laws characterize
 this correspondence.
+
+Key declarations:
+
+* `VariableContext.outputHeading`
+* `VariableContext.OutputMatches`
+* `VariableContext.exists_assignment`
+* `VariableContext.existsUnique_tuple`
 -/
 
 noncomputable section

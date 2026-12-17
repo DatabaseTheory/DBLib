@@ -96,7 +96,7 @@ private theorem sum_fiber_mul (f : Finset V → Finset V → Finset V)
   refine Finset.sum_congr rfl fun X _ => ?_
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun Y _ => ?_
-  simp only [Finset.sum_ite_eq, Finset.mem_univ, if_true]
+  simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 omit [DecidableEq V] in
 /- Group the pairs `(X, Y)` by the second set. -/
@@ -200,7 +200,7 @@ public theorem ShannonFlow.excess_eq_iff {lam : Finset V → ℝ} {w μ σ : Fin
     have h := hid (Pi.single Z 1) (Pi.single_eq_of_ne hZ.symm 1)
     rw [← sum_excess_mul] at h
     simp only [Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-      Finset.mem_univ, if_true] at h
+      Finset.mem_univ, ite_true] at h
     exact h.symm
 
 /--
@@ -308,7 +308,7 @@ public theorem isShannonFlowInequality_single_iff_le_excess {B : Finset V} (hB :
     rw [Pi.single_apply]
     split_ifs <;> first | exact zero_le_one | exact le_rfl
   have hsum : ∑ Z, (Pi.single B 1 : Finset V → ℝ) Z = 1 := by
-    simp only [Pi.single_apply, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    simp only [Pi.single_apply, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   rw [isShannonFlowInequality_iff_le_excess hlam hsum hw]
   constructor
   · rintro ⟨μ, σ, hW, hbal⟩

@@ -159,7 +159,6 @@ public theorem Proves.sum_le {steps : List (ProofStep V)} {𝒟 : Multiset (Cond
     refine Multiset.sum_nonneg fun r hr => ?_
     obtain ⟨t, _, rfl⟩ := Multiset.mem_map.mp hr
     exact h.cond_nonneg t.target t.given
-  simp only [CondTerm.value] at hRest ⊢
   linarith
 
 end Polymatroid

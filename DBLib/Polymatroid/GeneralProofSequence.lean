@@ -91,7 +91,7 @@ private theorem sum_flowMatrix (x : Index V → ℝ) (Z : Finset V) :
       excess (sourcePart x) (monoPart x) (subPart x) Z - targetPart x Z := by
   have h : ∑ B, (indicator Z B : ℝ) * x (.inl B) = x (.inl Z) := by
     simp only [indicator, apply_ite (Int.cast : ℤ → ℝ), Int.cast_one, Int.cast_zero, ite_mul,
-      one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+      one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   rw [excess_eq_sum, targetPart, ← h]
   simp only [Fintype.sum_sum_type, Fintype.sum_prod_type, flowMatrix, balanceMatrix, Sum.elim_inl,
     Sum.elim_inr, sourcePart, monoPart, subPart, Int.cast_neg, Int.cast_sub, Int.cast_add, neg_mul,
@@ -106,7 +106,7 @@ private theorem sum_target {x : Index V → ℝ} {s : ℝ}
     (sum_flowMatrix x Z).symm.trans (hx Z)
   rw [Finset.sum_sub_distrib, sum_excess, ← Finset.mul_sum] at h
   simp only [demand, apply_ite (Int.cast : ℤ → ℝ), Int.cast_neg, Int.cast_one, Int.cast_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, if_true] at h
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h
   linarith
 
 ------------------------------------------------------------
@@ -135,7 +135,7 @@ private theorem exists_integral_proof {y : Index V → ℕ} {d : ℕ} (hd : 0 < 
   have hInt : IsIntegralShannonFlow (targetPart y) (sourcePart y) (monoPart y) (subPart y) := by
     refine ⟨hSum ▸ hd, hW, fun Z hZ => ?_⟩
     have h := (sum_flowMatrix _ Z).symm.trans (hy' Z)
-    rw [demand, if_neg hZ, Int.cast_zero, mul_zero] at h
+    rw [demand, ite_eq_right hZ, Int.cast_zero, mul_zero] at h
     exact sub_eq_zero.mp h
   obtain ⟨steps, hSteps, hLen⟩ := hInt.exists_weightedProves hEmpty
   rw [hSum] at hLen
@@ -161,7 +161,7 @@ private theorem exists_steps {x : Index V → ℝ} (hx : ∀ j, 0 ≤ x j) (hEmp
       (Finset.mem_univ B)).trans_le (hx _)
   · have hDemand : (demand : Finset V → ℤ) ≠ 0 := fun h => by
       have h' := congrFun h ∅
-      rw [demand, if_pos rfl, Pi.zero_apply] at h'
+      rw [demand, ite_eq_left rfl, Pi.zero_apply] at h'
       exact absurd h' (by decide)
     obtain ⟨d, y, c, hd, hdLe, hy, hc, hLe, hCard⟩ :=
       exists_nat_part abs_flowMatrix_le hDemand hx hs hBal
@@ -229,9 +229,9 @@ public theorem IsShannonFlowInequality.exists_short_weightedProves {lam : Finset
       have h₂ := hSF.target_sum
       rw [← Finset.add_sum_erase _ _ (Finset.mem_univ ∅)] at h₁ h₂
       rw [Finset.sum_congr rfl fun Z hZ => hbal Z (Finset.ne_of_mem_erase hZ)] at h₁
-      rw [hZ, if_pos rfl, Int.cast_neg, Int.cast_one]
+      rw [hZ, ite_eq_left rfl, Int.cast_neg, Int.cast_one]
       linarith
-    · rw [if_neg hZ, hbal Z hZ, sub_self, Int.cast_zero]
+    · rw [ite_eq_right hZ, hbal Z hZ, sub_self, Int.cast_zero]
   obtain ⟨steps, hSteps, hLen⟩ := exists_steps hx hEmpty hW hBal
   refine ⟨steps, hSteps, hLen.trans ?_⟩
   set n := Fintype.card V

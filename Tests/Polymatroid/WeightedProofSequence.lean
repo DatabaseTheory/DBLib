@@ -57,7 +57,7 @@ private theorem weightedProves_triangle :
 example (h : Polymatroid (Fin 3)) :
     h {0, 1, 2} ≤ 1 / 2 * h {0, 1} + 1 / 2 * h {1, 2} + 1 / 2 * h {0, 2} := by
   have hLe := weightedProves_triangle.sum_le (fun X Y => by positivity) h
-  simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true, mul_assoc,
+  simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true, mul_assoc,
     ← Finset.mul_sum, sum_count_term_mul _ fun X Y => h.cond Y X] at hLe
   simp only [sources, Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton,
     Multiset.sum_cons, Multiset.sum_singleton, h.cond_empty] at hLe
@@ -99,7 +99,7 @@ example (w' : Finset (Fin 2) → Finset (Fin 2) → ℝ) :
     ¬ IsWeightedProofSequence [drop 2] (pair 1) w' := by
   rintro ⟨_, hCover, _⟩
   have h := hCover ∅ {0, 1}
-  rw [count_drop, pair, if_pos ⟨rfl, rfl⟩, if_pos ⟨rfl, rfl⟩] at h
+  rw [count_drop, pair, ite_eq_left ⟨rfl, rfl⟩, ite_eq_left ⟨rfl, rfl⟩] at h
   norm_num [drop] at h
 
 /- Step weights cannot be negative, so steps cannot run backwards. -/

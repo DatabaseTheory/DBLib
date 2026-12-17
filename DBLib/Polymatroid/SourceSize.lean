@@ -176,9 +176,9 @@ private theorem unconditionalSize_eq [Fintype V] (𝒟 : Multiset (CondTerm V)) 
     rw [unconditionalSize, Multiset.map_cons, Multiset.sum_cons, ← unconditionalSize, ih]
     simp only [Multiset.countP_cons, Finset.sum_add_distrib, add_comm]
     by_cases ht : t.given = ∅
-    · simp only [ht, if_true, true_and, Finset.sum_ite_mem, Finset.univ_inter,
+    · simp only [ht, ite_true, true_and, Finset.sum_ite_mem, Finset.univ_inter,
         Finset.card_eq_sum_ones]
-    · simp only [ht, if_false, false_and, Finset.sum_const_zero]
+    · simp only [ht, ite_false, false_and, Finset.sum_const_zero]
 
 /- Conditioning makes the unconditional source terms fewer. -/
 private theorem unconditionalSize_le {𝒟 𝒟' : Multiset (CondTerm V)}
@@ -190,8 +190,8 @@ private theorem unconditionalSize_le {𝒟 𝒟' : Multiset (CondTerm V)}
     simp only [unconditionalSize, Multiset.map_cons, Multiset.sum_cons] at ih ⊢
     refine Nat.add_le_add ?_ ih
     by_cases ht : t.given = ∅
-    · rw [if_pos ht, if_pos (Finset.subset_empty.mp (ht ▸ hst.1)), hst.2]
-    · rw [if_neg ht]
+    · rw [ite_eq_left ht, ite_eq_left (Finset.subset_empty.mp (ht ▸ hst.1)), hst.2]
+    · rw [ite_eq_right ht]
       exact Nat.zero_le _
 
 /-
@@ -243,8 +243,8 @@ private theorem Balanced.exists_conditioned [Fintype V] {𝒵 : Multiset (Finset
         (Multiset.rel_map_right.mpr
           (Multiset.rel_refl_of_refl_on fun t _ => ⟨Finset.subset_union_left, rfl⟩))
     · simp only [unconditionalSize, Multiset.map_add, Multiset.sum_add, Multiset.map_map,
-        Function.comp_def, Finset.union_eq_empty, Finset.singleton_ne_empty, and_false, if_false,
-        Multiset.map_const', Multiset.sum_replicate, smul_zero, add_zero]
+        Function.comp_def, Finset.union_eq_empty, (Finset.singleton_nonempty _).ne_empty, and_false,
+        ite_false, Multiset.map_const', Multiset.sum_replicate, smul_zero, add_zero]
       refine (Multiset.sum_le_card_nsmul _ (Fintype.card V) fun k hk => ?_).trans_eq
         (by rw [Multiset.card_map, h𝒦Card, smul_eq_mul, mul_comm])
       obtain ⟨t, _, rfl⟩ := Multiset.mem_map.mp hk
@@ -292,13 +292,13 @@ private theorem exists_restore_sources {𝒟 𝒟' : Multiset (CondTerm V)}
     obtain ⟨𝒟₁, hLe, ℳ, 𝒮, hCard, hSum⟩ := ih
     by_cases ht : t.target ⊆ t.given
     · refine ⟨𝒟₁, hLe.trans (Multiset.le_cons_self _ _), ℳ, 𝒮, ?_, fun g => ?_⟩
-      · simp only [Multiset.countP_cons, ht, not_true_eq_false, if_false, add_zero, hCard]
+      · simp only [Multiset.countP_cons, ht, not_true_eq_false, ite_false, add_zero, hCard]
       · rw [Multiset.map_cons, Multiset.sum_cons, hSum, condVal, Finset.union_eq_left.mpr ht,
           sub_self, zero_add]
     · refine ⟨s ::ₘ 𝒟₁, Multiset.cons_le_cons s hLe,
         (s.given, t.given ∩ (s.given ∪ s.target)) ::ₘ ℳ,
         (t.given, s.given ∪ s.target) ::ₘ 𝒮, ?_, fun g => ?_⟩
-      · simp only [Multiset.card_cons, Multiset.countP_cons, ht, not_false_eq_true, if_true, hCard]
+      · simp only [Multiset.card_cons, Multiset.countP_cons, ht, not_false_eq_true, ite_true, hCard]
       · simp only [Multiset.map_cons, Multiset.sum_cons, hSum]
         simp only [condVal, monoVal, subVal, ← hst.2, ← Finset.union_assoc,
           Finset.union_eq_left.mpr hst.1, Finset.union_eq_right.mpr
@@ -329,15 +329,15 @@ private theorem countP_le [Fintype V] (𝒟 : Multiset (CondTerm V)) :
       have hn : (0 : ℝ) ≤ Fintype.card V := Nat.cast_nonneg _
       by_cases hX : X = ∅
       · by_cases hY : Y = ∅
-        · simp only [hX, hY, condVal, Finset.Subset.refl, not_true_eq_false, if_false,
-            Finset.union_self, sub_self, if_true, Finset.card_empty, Nat.cast_zero, mul_zero,
+        · simp only [hX, hY, condVal, not_true_eq_false, ite_false, Finset.union_self,
+            sub_self, ite_true, Finset.card_empty, Nat.cast_zero, mul_zero,
             add_zero, le_refl]
         · have hPos : (1 : ℝ) ≤ Y.card := Nat.one_le_cast.mpr (Finset.card_pos.mpr
-            (Finset.nonempty_iff_ne_empty.mpr hY))
-          simp only [hX, hY, condVal, sizeVal, Finset.subset_empty, not_false_eq_true, if_true,
-            Finset.empty_union, if_false]
+            (Finset.ne_empty_iff_nonempty.mp hY))
+          simp only [hX, hY, condVal, sizeVal, Finset.subset_empty, not_false_eq_true, ite_true,
+            Finset.empty_union, ite_false]
           nlinarith
-      · simp only [condVal, sizeVal, Finset.union_eq_empty, hX, false_and, if_false, Nat.cast_zero,
+      · simp only [condVal, sizeVal, Finset.union_eq_empty, hX, false_and, ite_false, Nat.cast_zero,
           mul_zero, add_zero, sub_sub_sub_cancel_right]
         split_ifs with hY
         · exact sub_nonneg.mpr (Nat.cast_le.mpr (Finset.card_le_card Finset.subset_union_left))
@@ -361,12 +361,12 @@ private theorem subVal_sizeVal_nonpos [Fintype V] (p : Finset V × Finset V) :
   have hCard : ((I ∪ J).card : ℝ) + (I ∩ J).card = I.card + J.card := by
     exact_mod_cast Finset.card_union_add_card_inter I J
   by_cases hI : I = ∅
-  · simp only [subVal, hI, Finset.empty_union, Finset.empty_inter, sizeVal, if_true]
+  · simp only [subVal, hI, Finset.empty_union, Finset.empty_inter, sizeVal, ite_true]
     linarith
   by_cases hJ : J = ∅
-  · simp only [subVal, hJ, Finset.union_empty, Finset.inter_empty, sizeVal, if_true]
+  · simp only [subVal, hJ, Finset.union_empty, Finset.inter_empty, sizeVal, ite_true]
     linarith
-  simp only [subVal, sizeVal, Finset.union_eq_empty, hI, hJ, false_and, if_false]
+  simp only [subVal, sizeVal, Finset.union_eq_empty, hI, hJ, false_and, ite_false]
   split_ifs with h
   · rw [h, Finset.card_empty, Nat.cast_zero] at hCard
     linarith [(Nat.cast_nonneg (Fintype.card V) : (0 : ℝ) ≤ _)]
@@ -382,7 +382,7 @@ public theorem Balanced.exists_few_source_terms [Fintype V] {𝒵 : Multiset (Fi
     (hBal : Balanced 𝒵 𝒟 ℳ 𝒮) :
     ∃ 𝒟' ℳ' 𝒮', 𝒟' ≤ 𝒟 ∧ Balanced 𝒵 𝒟' ℳ' 𝒮' ∧
       𝒟'.card ≤ Fintype.card V ^ 2 * 𝒵.card := by
-  haveI : IsTrans (Finset V) (· ⊆ ·) := ⟨fun _ _ _ => Finset.Subset.trans⟩
+  have : IsTrans (Finset V) (· ⊆ ·) := ⟨fun _ _ _ => Finset.Subset.trans⟩
   obtain ⟨𝒵₁, 𝒟₁, ℳ₁, 𝒮₁, hBal₁, h𝒵₁, h𝒟₁, hSize⟩ := hBal.exists_conditioned
   obtain ⟨𝒵₂, 𝒟₂, ℳ₂, 𝒮₂, hBal₂, h𝒵₂, h𝒟₂, hℳ₂⟩ := hBal₁.exists_postponed
   obtain ⟨ℳ₃, hTargets⟩ := exists_restore_targets (h𝒵₁.trans _ h𝒵₂)
@@ -392,10 +392,10 @@ public theorem Balanced.exists_few_source_terms [Fintype V] {𝒵 : Multiset (Fi
     simp only [Multiset.map_add, Multiset.sum_add, hSources]
     linarith [hTargets g]
   · -- Evaluate the identity at `sizeVal`. Only the source terms can be positive.
-    have h := hBal₂ sizeVal (if_pos rfl)
+    have h := hBal₂ sizeVal (ite_eq_left rfl)
     have h𝒵 := sum_map_nonpos fun B (_ : B ∈ 𝒵₂) => sizeVal_nonpos B
     have hℳ := sum_map_nonpos fun p (hp : p ∈ ℳ₂) => show monoVal sizeVal p ≤ 0 by
-      rw [monoVal, hℳ₂ p hp, sizeVal.eq_def ∅, if_pos rfl, sub_zero]
+      rw [monoVal, hℳ₂ p hp, sizeVal.eq_def ∅, ite_eq_left rfl, sub_zero]
       exact sizeVal_nonpos _
     have h𝒮 := sum_map_nonpos fun p (_ : p ∈ 𝒮₂) => subVal_sizeVal_nonpos p
     have hCount := countP_le 𝒟₂
