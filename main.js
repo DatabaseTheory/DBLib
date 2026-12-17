@@ -1,10 +1,31 @@
+// GitHub Pages serves extensionless paths. Keep real filenames for local files
+// and previews served by ordinary static HTTP servers.
+const onPages = location.origin === 'https://databasetheory.github.io' &&
+  location.pathname.startsWith('/DBLib/');
+function pagePath(name) {
+  if (!onPages) return name + '.html';
+  return name === 'index' ? './' : name;
+}
+
+if (onPages) {
+  const page = location.pathname.match(/^\/DBLib\/([\w-]+)\.html$/);
+  if (page) {
+    history.replaceState(history.state, '', pagePath(page[1]) + location.search + location.hash);
+  }
+  // Only rewrite relative page links. External profiles may also end in .html.
+  for (const link of document.querySelectorAll('a[href]')) {
+    const target = link.getAttribute('href').match(/^([\w-]+)\.html([?#].*)?$/);
+    if (target) link.setAttribute('href', pagePath(target[1]) + (target[2] || ''));
+  }
+}
+
 // Keep bookmarks from the single-page prototype working at the site root.
 if (document.body.classList.contains('home')) {
   function followBookmark() {
     const route = location.hash.match(/^#(about|library|manifesto|people|news|contribute)(?:\/([\w-]+))?$/);
     if (!route) return;
     const page = route[1] === 'library' ? 'about' : route[1];
-    location.replace(page + '.html' + (route[2] ? '#' + route[2] : ''));
+    location.replace(pagePath(page) + location.search + (route[2] ? '#' + route[2] : ''));
   }
   followBookmark();
   window.addEventListener('hashchange', followBookmark);
