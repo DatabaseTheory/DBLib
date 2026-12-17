@@ -5,7 +5,7 @@ Authors: Hung Q. Ngo
 -/
 module
 
-public import DBLib.Polymatroid.Examples
+public import DBLib.Polymatroid.Instances
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Order.Grade
 public import Mathlib.Order.ModularLattice

@@ -6,7 +6,7 @@ Authors: Hung Q. Ngo
 module
 
 public import DBLib.Polymatroid.ShannonFlow
-import DBLib.Polymatroid.Examples
+import DBLib.Polymatroid.Instances
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
