@@ -130,6 +130,13 @@ public theorem IsProofSequence.append {steps steps' : List (ProofStep V)}
     exact hSeq'
   | cons s rest ih => exact ⟨hSeq.1, ih hSeq.2⟩
 
+/-- Proof sequences can be joined when the bags in the middle are equal. -/
+public theorem IsProofSequence.append_of_eq {steps steps' : List (ProofStep V)}
+    {𝒟 𝒟₁ 𝒟₂ 𝒟' : Multiset (CondTerm V)} (hSeq : IsProofSequence steps 𝒟 𝒟₁)
+    (hSeq' : IsProofSequence steps' 𝒟₂ 𝒟') (hEq : 𝒟₁ = 𝒟₂) :
+    IsProofSequence (steps ++ steps') 𝒟 𝒟' :=
+  hSeq.append (hEq ▸ hSeq')
+
 /-- A single step whose terms are in the bag. -/
 public theorem ProofStep.isProofSequence (s : ProofStep V) (C : Multiset (CondTerm V)) :
     IsProofSequence [s] (C + s.consumes) (C + s.produces) := by

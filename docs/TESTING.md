@@ -49,6 +49,7 @@ commands. Names beginning with `Executable` refer to examples of computations in
 | `ModulesShortProofSequence` | The triangle inequality with an arbitrary real weight and a fixed number of steps, a source term with two variables in `X` and selected axiom checks. |
 | `ModulesHeavyTerm` | Sets that can or cannot be reached by heavy source terms, a heavy target or submodularity term for a given witness and selected axiom checks. |
 | `ModulesSourceSize` | A witness whose monotonicity is postponed until it goes down to the empty set, an inequality with many unneeded source terms and selected axiom checks. |
+| `ModulesScalingProofSequence` | The triangle inequality repeated any number of times, with a number of steps that grows with the logarithm, and selected axiom checks. |
 | `ModulesWitnessSize` | A linear system without integral solutions, a bound on the common denominator and selected axiom checks. |
 
 ## Writing tests
@@ -92,9 +93,10 @@ correctness theorems and both existence theorems.
 [ModulesRoute](../Tests/ModulesRoute.lean),
 [ModulesShortProofSequence](../Tests/ModulesShortProofSequence.lean),
 [ModulesHeavyTerm](../Tests/ModulesHeavyTerm.lean),
-[ModulesSourceSize](../Tests/ModulesSourceSize.lean) and
+[ModulesSourceSize](../Tests/ModulesSourceSize.lean),
+[ModulesScalingProofSequence](../Tests/ModulesScalingProofSequence.lean) and
 [ModulesWitnessSize](../Tests/ModulesWitnessSize.lean) check it for selected results on
-polymatroids. A passing build establishes this check only for the results listed in those twelve
+polymatroids. A passing build establishes this check only for the results listed in those thirteen
 files.
 
 ## Workflows
