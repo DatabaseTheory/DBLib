@@ -1,0 +1,115 @@
+<!doctype html>
+<!-- Generated from pages/index.html and pages/layout.html by npm run pages. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="DBLib is an open library of definitions, theorems and machine-checked proofs in database theory, written in Lean 4.">
+  <meta name="theme-color" content="#121318">
+  <title>Database theory in Lean · DBLib</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="main.js"></script>
+</head>
+<body id="top" class="home">
+  <a href="#main" class="skip">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="index.html" aria-label="DBLib home"><img src="mark.svg" alt="" width="40" height="40">DBLib</a>
+      <button id="menu" type="button" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg>
+      </button>
+      <nav id="navigation" aria-label="Main">
+        <a href="about.html">About</a>
+        <a href="manifesto.html">Manifesto</a>
+        <a href="people.html">People</a>
+        <a href="news.html">News &amp; events</a>
+        <a href="contribute.html">Contribute</a>
+        <a class="git" href="https://github.com/DatabaseTheory/DBLib">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="github"><path d="M12 .9a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.25.8-.56v-2.18c-3.17.69-3.83-1.34-3.83-1.34-.52-1.33-1.27-1.67-1.27-1.67-1.03-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.74 2.67 1.24 3.32.95a2.43 2.43 0 0 1 .72-1.53c-2.53-.29-5.19-1.27-5.19-5.64 0-1.24.45-2.26 1.18-3.06-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.14 1.17a10.93 10.93 0 0 1 5.72 0c2.18-1.48 3.13-1.17 3.13-1.17.62 1.57.23 2.73.12 3.02a4.42 4.42 0 0 1 1.17 3.06c0 4.38-2.67 5.34-5.21 5.62.41.36.78 1.05.78 2.12v3.19c0 .32.2.67.79.56A11.4 11.4 0 0 0 12 .9Z"/></svg>
+          GitHub <svg viewBox="0 0 16 16" class="small" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+<div class="wrap hero">
+  <div class="hero-copy">
+    <h1>Database theory,<br><em>formalized.</em></h1>
+    <p class="lead">DBLib is an open-source Lean 4 project formalizing the mathematical foundations of data management.</p>
+    <div class="actions"><a class="button primary" href="about.html">About DBLib <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+  </div>
+  <div class="emblem">
+    <svg class="diagram" viewBox="0 0 550 510" role="img"
+      aria-label="A join tree inspired by Yannakakis’ algorithm. Six leaves connect to three branches and a central join. Two passes travel from leaves to root and back.">
+      <defs>
+        <radialGradient id="aura">
+          <stop stop-color="#5353ea" stop-opacity=".23"/>
+          <stop offset=".66" stop-color="#6564ee" stop-opacity=".065"/>
+          <stop offset="1" stop-color="#6064ed" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="middle" x1="0" x2=".82" y2="1">
+          <stop stop-color="#d7d9ff"/><stop offset="1" stop-color="#8287ff"/>
+        </linearGradient>
+        <linearGradient id="root" x1="0" x2=".88" y2="1">
+          <stop stop-color="#eceaff"/><stop offset="1" stop-color="#aeb3ff"/>
+        </linearGradient>
+        <g id="leaf">
+          <circle r="23" fill="#8d95ff" fill-opacity=".09"/>
+          <circle r="15" fill="#c5caff"/>
+        </g>
+        <pattern id="dust" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="9" cy="9" r=".95" fill="#9a9dfa"/>
+        </pattern>
+        <mask id="dustFade"><circle r="275" fill="url(#fade)"/></mask>
+        <radialGradient id="fade"><stop stop-color="white"/><stop offset=".52" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+      </defs>
+      <g transform="translate(275 241)">
+        <circle r="297" fill="url(#aura)"/>
+        <circle r="275" fill="url(#dust)" opacity=".25" mask="url(#dustFade)"/>
+        <g fill="none" stroke="#9aa2ff" stroke-width="1">
+          <circle r="220.5" opacity=".21" stroke-dasharray="3 7"/>
+          <circle r="133" opacity=".22" stroke-dasharray="2 7"/>
+          <circle r="77" opacity=".27"/>
+        </g>
+        <g id="arm">
+          <g class="branch">
+            <path d="M0 -133V-36"/>
+            <path d="M-110 -191H-80Q-57 -191 -42 -171L0 -133 42 -171Q57 -191 80 -191H110"/>
+          </g>
+          <g class="sweep">
+            <path pathLength="100" class="trunk" d="M0 -133V-36"/>
+            <path pathLength="100" d="M-110 -191H-80Q-57 -191 -42 -171L0 -133"/>
+            <path pathLength="100" d="M110 -191H80Q57 -191 42 -171L0 -133"/>
+          </g>
+          <use href="#leaf" x="-110" y="-191"/>
+          <use href="#leaf" x="110" y="-191"/>
+          <g transform="translate(0 -133)">
+            <circle r="36" fill="#757afb" fill-opacity=".06" stroke="#98a0ff" stroke-opacity=".22"/>
+            <circle r="26" fill="url(#middle)"/>
+            <circle r="11" fill="#181b37"/>
+          </g>
+        </g>
+        <use href="#arm" transform="rotate(120)"/>
+        <use href="#arm" transform="rotate(240)"/>
+        <circle r="59" fill="#181a31" stroke="#9195ff" stroke-width="1.5"/>
+        <circle r="51" fill="url(#root)"/>
+        <path d="M-23 -21 23 21V-21L-23 21Z" stroke="#242552" fill="none" stroke-width="7" stroke-linejoin="round"/>
+      </g>
+    </svg>
+  </div>
+</div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="index.html" aria-label="DBLib home"><img src="mark.svg" alt="" width="32" height="32">DBLib</a>
+      <a href="about.html">About</a>
+        <a href="manifesto.html">Manifesto</a>
+        <a href="people.html">People</a>
+        <a href="news.html">News &amp; events</a>
+        <a href="contribute.html">Contribute</a>
+      <a href="https://github.com/DatabaseTheory/DBLib">GitHub ↗</a>
+    </div>
+  </footer>
+</body>
+</html>
