@@ -496,6 +496,19 @@ The proof evaluates the identity form at the function that is $0$ on $\mathcal{K
 on every other set. The collection of reachable sets and these two cases are from [[2](#ref-2)].
 There, every term with positive weight counts. The threshold is added here.
 
+### Postponing monotonicity
+
+A monotonicity term that goes down from $X \cup Y$ to $X \ne \emptyset$ gives up $Y$ early. Some
+other term of the identity form uses $h(X)$, and it can use $h(X \cup Y)$ instead. Then $Y$ is given
+up later. Repeating this gives an identity in which every monotonicity term goes down to
+$\emptyset$ (`Balanced.exists_postponed`). It has as many targets and source terms as before, but:
+
+- A target $h(Z)$ may turn into $h(Z')$ for a larger set $Z' \supseteq Z$.
+- A source term $h(Y \mid X)$ may turn into $h(Y \mid X')$ for a larger set $X' \supseteq X$.
+
+The result and its proof are based on [[2](#ref-2)]. It will be used to bound the number of source
+terms that are needed.
+
 ## Files
 
 - [Basic.lean](Basic.lean): the definition, conditional values and conic combinations.
@@ -515,6 +528,7 @@ There, every term with positive weight counts. The threshold is added here.
 - [RoutePass.lean](RoutePass.lean): the proof sequence that follows a route.
 - [ShortProofSequence.lean](ShortProofSequence.lean): short proof sequences for one target.
 - [HeavyTerm.lean](HeavyTerm.lean): heavy targets and submodularity terms that can be reached.
+- [SourceSize.lean](SourceSize.lean): postponing monotonicity.
 - [IntegralSolution.lean](IntegralSolution.lean): small integral solutions of linear systems.
 - [WitnessSize.lean](WitnessSize.lean): the size of a witness and the common denominator.
 - [Reset.lean](Reset.lean): the Reset Lemma.
