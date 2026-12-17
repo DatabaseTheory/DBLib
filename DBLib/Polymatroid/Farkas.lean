@@ -51,9 +51,9 @@ private theorem exists_weights_insert {K E ι : Type*} [Field K] [LinearOrder K]
     rw [Function.update_of_ne (hne i hi)]
 
 /--
-Farkas' lemma. Suppose `c x ≥ 0` at every point `x` where the
-finitely many linear functions `a i` are all nonnegative. Then
-`c` is a conic combination of the `a i`.
+Farkas' lemma. Let `c` and finitely many `a i` be linear functions
+where, for every `x`, `a i x ≥ 0` for all `i` implies `c x ≥ 0`.
+Then `c` is a conic combination of the `a i`.
 -/
 public theorem farkas {K E ι : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     [AddCommGroup E] [Module K E] (s : Finset ι) (a : ι → E →ₗ[K] K) (c : E →ₗ[K] K)
