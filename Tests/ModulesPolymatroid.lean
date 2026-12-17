@@ -5,7 +5,7 @@ Authors: Hung Q. Ngo
 -/
 module
 
-import DBLib.Polymatroid.Examples
+import DBLib.Polymatroid.Instances
 import DBLib.Polymatroid.Lattice
 import Lean
 import Mathlib.Algebra.BigOperators.Ring.Finset
