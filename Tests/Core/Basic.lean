@@ -8,7 +8,7 @@ module
 import DBLib.Core.Variables
 import Mathlib.Data.Finset.Insert
 
-/-
+/-!
   Ordinary-import checks of Basic and Variables.
   Public API: none; all fixtures are private.
 

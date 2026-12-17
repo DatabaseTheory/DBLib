@@ -14,6 +14,13 @@ retain ordinary shadowing; no binder is discarded.
 
 Their semantics varies listed variables within the fixed
 quantifier domains and leaves all other values unchanged.
+
+Key declarations:
+
+* `RelCalc.RawFormula.existsMany`
+* `RelCalc.RawFormula.forallMany`
+* `RelCalc.RawFormula.sat_existsMany`
+* `RelCalc.RawFormula.sat_forallMany`
 -/
 
 ------------------------------------------------------------

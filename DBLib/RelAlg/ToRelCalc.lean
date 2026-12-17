@@ -153,13 +153,13 @@ private theorem project_iff (out : List (α × SortedVar ι))
     intro a x hx
     have ha : a ∈ A := of_decide_eq_true (List.mem_filter.mp hx).2
     have hValue := RelAlg.Tuple.value?_project (δ := δ) t A hA a
-    rw [if_pos ha] at hValue
+    rw [ite_eq_left ha] at hValue
     exact hValue.symm.trans ((outputMatches_iff _ _ _).mp hMatches a x hx)
   · apply (outputMatches_iff _ _ _).mpr
     intro a x hx
     have ha : a ∈ A := of_decide_eq_true (List.mem_filter.mp hx).2
     have hValue := RelAlg.Tuple.value?_project (δ := δ) t A hA a
-    rw [if_pos ha] at hValue
+    rw [ite_eq_left ha] at hValue
     exact hValue.trans ((outputMatches_iff _ _ _).mp hMatches a x hx)
 
 end VariableContext.OutputMatches
@@ -683,7 +683,7 @@ private theorem usesOnly_relation {P : SortedVar ι → Prop}
       exact (Finset.notMem_empty x hx).elim
   | cons p out ih =>
       intro x hx
-      change x ∈ {p.2} ∪ _ at hx
+      change x ∈ ({p.2} : Finset (SortedVar ι)) ∪ _ at hx
       rcases Finset.mem_union.mp hx with hx | hx
       · exact (Finset.mem_singleton.mp hx) ▸ h p List.mem_cons_self
       · exact ih (fun q hq => h q (List.mem_cons_of_mem p hq)) x hx
@@ -703,7 +703,7 @@ private theorem allocate_range (cols : List (α × ι)) (n : Nat) :
         omega
       · have h := ih (n + 1) p hp
         refine ⟨(Nat.le_succ n).trans h.1, ?_⟩
-        simpa only [List.length_cons, Nat.add_right_comm] using h.2
+        simpa only [List.length_cons, Nat.add_right_comm] using! h.2
 
 /- Consecutive allocation does not repeat a name. -/
 omit [Attributes α] [Sorts ι] in
@@ -803,10 +803,10 @@ private theorem compileFrom_fresh [LinearOrder α] (Γ : Schema Rel α ι)
   induction e generalizing n with
   | relation X =>
       by_cases hX : X ∈ Γ.relations
-      · simp only [compileFrom, dif_pos hX]
+      · simp only [compileFrom, dite_eq_left hX]
         exact ⟨Nat.le_add_right _ _, usesOnly_relation _ _
           (allocate_range _ _), allocate_range _ _, allocate_nodup _ _⟩
-      · simp only [compileFrom, dif_neg hX]
+      · simp only [compileFrom, dite_eq_right hX]
         exact ⟨Nat.le_refl _, usesOnly_bot _,
           fun _ h => (List.not_mem_nil h).elim, List.nodup_nil⟩
   | empty H =>
@@ -1430,12 +1430,12 @@ private theorem relabel_injective {H : Heading α ι}
   by_cases hA : a = source
   · by_cases hB : b = source
     · exact hA.trans hB.symm
-    · rw [if_pos hA, if_neg hB] at hEq
+    · rw [ite_eq_left hA, ite_eq_right hB] at hEq
       exact (hTarget (hEq ▸ hb)).elim
   · by_cases hB : b = source
-    · rw [if_neg hA, if_pos hB] at hEq
+    · rw [ite_eq_right hA, ite_eq_left hB] at hEq
       exact (hTarget (hEq ▸ ha)).elim
-    · simpa only [if_neg hA, if_neg hB] using hEq
+    · simpa only [ite_eq_right hA, ite_eq_right hB] using hEq
 
 /- Renaming labels preserves the renamed heading. -/
 private theorem OutputHeading.rename
@@ -1461,8 +1461,8 @@ private theorem OutputHeading.rename
       obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp
       change (if q.1 = source then target else q.1) = a at hpa
       by_cases hqSource : q.1 = source
-      · exact Or.inl ((if_pos hqSource).symm.trans hpa).symm
-      · rw [if_neg hqSource] at hpa
+      · exact Or.inl ((ite_eq_left hqSource).symm.trans hpa).symm
+      · rw [ite_eq_right hqSource] at hpa
         exact Or.inr ⟨hpa ▸ hqSource,
           hpa ▸ (hOut.sorts q.1 q.2 hq).choose⟩
     · intro ha
@@ -1475,7 +1475,7 @@ private theorem OutputHeading.rename
       · obtain ⟨x, hx⟩ := hOut.exists_mem ha
         exact List.mem_toFinset.mpr (List.mem_map.mpr
           ⟨(a, x), List.mem_map.mpr
-            ⟨(a, x), hx, by simp only [if_neg hNe]⟩, rfl⟩)
+            ⟨(a, x), hx, by simp only [ite_eq_right hNe]⟩, rfl⟩)
   · intro a x hx
     obtain ⟨⟨b, y⟩, hPair, hEq⟩ := List.mem_map.mp hx
     cases hEq
@@ -1484,10 +1484,10 @@ private theorem OutputHeading.rename
         (if b = source then target else b) = some y.sort := by
       by_cases hB : b = source
       · subst b
-        rw [if_pos rfl, Heading.lookup_rename_target]
+        rw [ite_eq_left rfl, Heading.lookup_rename_target]
         exact congrArg some hSort.symm
       · have hTargetNe : b ≠ target := fun h => hTarget (h ▸ hb)
-        rw [if_neg hB, Heading.lookup_rename_of_ne H hSource hTarget
+        rw [ite_eq_right hB, Heading.lookup_rename_of_ne H hSource hTarget
           hB hTargetNe]
         exact hOut.lookup_eq hPair
     obtain ⟨ha, hs⟩ := (Heading.lookup_eq_some_iff _ _ _).mp hLookup
@@ -1569,7 +1569,7 @@ private theorem compileFrom_hasHeading [LinearOrder α]
   induction h generalizing n with
   | relation hName =>
       rename_i Γ X
-      simp only [compileFrom, dif_pos hName]
+      simp only [compileFrom, dite_eq_left hName]
       apply query_hasHeading (allocate_heading _ n)
       · exact relation_wellFormed ⟨X, hName⟩ _
           (allocate_heading (Γ.headingOf ⟨X, hName⟩) n)
@@ -1795,7 +1795,7 @@ private theorem compileFrom_constants_subset [LinearOrder α]
       rcases hResult : compileFrom Γ e n with ⟨q, m⟩
       have ih := ih n
       rw [hResult] at ih
-      simpa only [compileFrom, hResult] using ih
+      simpa only [compileFrom, hResult] using! ih
   | join hLeft hRight hCompatible ih₁ ih₂ =>
       rename_i Γ e₁ e₂ H K
       rcases hResult₁ : compileFrom Γ e₁ n with ⟨q₁, m⟩
@@ -1874,10 +1874,10 @@ private theorem value?_rename_label {H : Heading α ι}
   by_cases hSourceEq : a = source
   · subst a
     have h := RelAlg.Tuple.value?_rename (δ := δ) t hSource hTarget target
-    simpa only [if_pos rfl] using h
+    simpa only [ite_eq_left rfl] using! h
   · have hTargetNe : a ≠ target := fun h => hTarget (h ▸ ha)
     have h := RelAlg.Tuple.value?_rename (δ := δ) t hSource hTarget a
-    simpa only [if_neg hSourceEq, if_neg hTargetNe] using h
+    simpa only [ite_eq_right hSourceEq, ite_eq_right hTargetNe] using h
 
 /- Renaming output labels preserves tuple matching. -/
 private theorem outputMatches_rename
@@ -2247,6 +2247,70 @@ private theorem relation_sat (X : Γ.relations)
       ((outputMatches_iff _ _ _).mp hMatches b x hx)
     exact ⟨ha, (Term.value_var x σ).trans hValue.symm⟩
 
+/- Difference removes tuples in the right operand. -/
+private theorem compileFrom_difference_sat [LinearOrder α]
+    {e₁ e₂ : RawRAExpr Rel α ι δ} {H : Heading α ι}
+    (hLeft : e₁.HasHeading Γ H) (hRight : e₂.HasHeading Γ H) (n : Nat)
+    (Q : (s : ι) → Set (δ s)) (I : Instance Γ δ)
+    (hI : ∀ X u, u ∈ I X → ∀ a, u a ∈ Q ((Γ.headingOf X).sort a))
+    (hConstants : ∀ v ∈ e₁.constants ++ e₂.constants, v.value ∈ Q v.sort)
+    (σ : Assignment δ)
+    (ih₁ : (∀ v ∈ e₁.constants, v.value ∈ Q v.sort) →
+      ((compileFrom Γ e₁ n).1.body.Sat Q I σ ↔
+        ∃ t ∈ (RAExpr.mk e₁ H hLeft).eval I,
+          OutputMatches (compileFrom Γ e₁ n).1.output σ t))
+    (ih₂ : ∀ m, (∀ v ∈ e₂.constants, v.value ∈ Q v.sort) →
+      ∀ τ, (compileFrom Γ e₂ m).1.body.Sat Q I τ ↔
+        ∃ t ∈ (RAExpr.mk e₂ H hRight).eval I,
+          OutputMatches (compileFrom Γ e₂ m).1.output τ t) :
+    (compileFrom Γ (.difference e₁ e₂) n).1.body.Sat Q I σ ↔
+      ∃ t ∈ (RAExpr.mk (.difference e₁ e₂) H (.difference hLeft hRight)).eval I,
+        OutputMatches (compileFrom Γ (.difference e₁ e₂) n).1.output σ t := by
+  rcases hResult₁ : compileFrom Γ e₁ n with ⟨q₁, m⟩
+  rcases hResult₂ : compileFrom Γ e₂ m with ⟨q₂, k⟩
+  have hq₁ := compileFrom_hasHeading hLeft n
+  have hq₂ := compileFrom_hasHeading hRight m
+  have hDistinct := compileFrom_output_distinct Γ e₂ m
+  rw [hResult₁] at hq₁
+  rw [hResult₂] at hq₂ hDistinct
+  have hOut := outputHeading_of_hasHeading hq₁
+  have hDisjoint := compileFrom_outputs_disjoint Γ e₁ e₂ n
+  rw [hResult₁] at hDisjoint
+  change Disjoint (q₁.output.map Prod.snd).toFinset
+    ((compileFrom Γ e₂ m).1.output.map Prod.snd).toFinset at hDisjoint
+  rw [hResult₂] at hDisjoint
+  have hC₁ : ∀ v ∈ e₁.constants, v.value ∈ Q v.sort :=
+    fun v hv => hConstants v (List.mem_append.mpr (Or.inl hv))
+  have hC₂ : ∀ v ∈ e₂.constants, v.value ∈ Q v.sort :=
+    fun v hv => hConstants v (List.mem_append.mpr (Or.inr hv))
+  have hBody₁ := ih₁ hC₁
+  have hBody₂ := ih₂ m hC₂
+  rw [hResult₁] at hBody₁
+  rw [hResult₂] at hBody₂
+  have hAligned := aligned_sat q₁.output q₂ hOut
+    (outputHeading_of_hasHeading hq₂) hDistinct hDisjoint
+    (RAExpr.mk e₂ H hRight |>.eval I) Q I
+    (eval_tuple_range ⟨e₂, H, hRight⟩ I Q hI hC₂) hBody₂ σ
+  change _ ↔ ∃ t ∈
+    (RAExpr.difference ⟨e₁, H, hLeft⟩ ⟨e₂, H, hRight⟩ rfl).eval I, _
+  rw [RAExpr.eval_difference]
+  unfold aligned at hAligned
+  simp only [compileFrom, hResult₁, hResult₂, RawFormula.sat_conj,
+    RawFormula.sat_neg, hBody₁, hAligned]
+  have hMem (t : SortedTuple H δ) := RelAlg.FinRelation.mem_difference
+    (δ := δ) rfl (RAExpr.mk e₁ H hLeft |>.eval I)
+      (RAExpr.mk e₂ H hRight |>.eval I) t
+  rw [RelAlg.FinRelation.reindex_self] at hMem
+  constructor
+  · rintro ⟨⟨t, ht, hMatches⟩, hNot⟩
+    exact ⟨t, (hMem t).mpr
+      ⟨ht, fun hMem => hNot ⟨t, hMem, hMatches⟩⟩, hMatches⟩
+  · rintro ⟨t, ht, hMatches⟩
+    obtain ⟨ht, hNot⟩ := (hMem t).mp ht
+    refine ⟨⟨t, ht, hMatches⟩, ?_⟩
+    intro hExists
+    exact hNot ((exists_matching_iff_mem hOut σ _ t hMatches).mp hExists)
+
 /- Compilation preserves truth in fixed source domains. -/
 private theorem compileFrom_sat [LinearOrder α]
     {e : RawRAExpr Rel α ι δ} {H : Heading α ι}
@@ -2261,7 +2325,7 @@ private theorem compileFrom_sat [LinearOrder α]
   induction h generalizing n Q σ with
   | relation hX =>
       rename_i Γ X
-      simp only [compileFrom, dif_pos hX]
+      simp only [compileFrom, dite_eq_left hX]
       change _ ↔ ∃ t ∈ (RAExpr.relation ⟨X, hX⟩).eval I, _
       rw [RAExpr.eval_relation]
       exact relation_sat ⟨X, hX⟩ _ Q I σ
@@ -2298,7 +2362,7 @@ private theorem compileFrom_sat [LinearOrder α]
         subst t
         have hValue := (outputMatches_iff _ _ _).mp hMatches
           a ⟨n, c.sort⟩ List.mem_cons_self
-        rw [SortedTuple.value?_of_mem _ a
+        erw [SortedTuple.value?_of_mem (H := Heading.singleton a c.sort) _ a
           (Finset.mem_singleton_self a)] at hValue
         exact (Option.some.inj hValue).symm
   | select φ hExpr hφ ih =>
@@ -2440,51 +2504,8 @@ private theorem compileFrom_sat [LinearOrder α]
         · exact Or.inl ⟨t, ht, hMatches⟩
         · exact Or.inr ⟨t, ht, hMatches⟩
   | difference hLeft hRight ih₁ ih₂ =>
-      rename_i Γ e₁ e₂ H
-      rcases hResult₁ : compileFrom Γ e₁ n with ⟨q₁, m⟩
-      rcases hResult₂ : compileFrom Γ e₂ m with ⟨q₂, k⟩
-      have hq₁ := compileFrom_hasHeading hLeft n
-      have hq₂ := compileFrom_hasHeading hRight m
-      have hDistinct := compileFrom_output_distinct Γ e₂ m
-      rw [hResult₁] at hq₁
-      rw [hResult₂] at hq₂ hDistinct
-      have hOut := outputHeading_of_hasHeading hq₁
-      have hDisjoint := compileFrom_outputs_disjoint Γ e₁ e₂ n
-      rw [hResult₁] at hDisjoint
-      change Disjoint (q₁.output.map Prod.snd).toFinset
-        ((compileFrom Γ e₂ m).1.output.map Prod.snd).toFinset at hDisjoint
-      rw [hResult₂] at hDisjoint
-      have hC₁ : ∀ v ∈ e₁.constants, v.value ∈ Q v.sort :=
-        fun v hv => hConstants v (List.mem_append.mpr (Or.inl hv))
-      have hC₂ : ∀ v ∈ e₂.constants, v.value ∈ Q v.sort :=
-        fun v hv => hConstants v (List.mem_append.mpr (Or.inr hv))
-      have hBody₁ := ih₁ n Q I hI hC₁ σ
-      have hBody₂ := ih₂ m Q I hI hC₂
-      rw [hResult₁] at hBody₁
-      rw [hResult₂] at hBody₂
-      have hAligned := aligned_sat q₁.output q₂ hOut
-        (outputHeading_of_hasHeading hq₂) hDistinct hDisjoint
-        (RAExpr.mk e₂ H hRight |>.eval I) Q I
-        (eval_tuple_range ⟨e₂, H, hRight⟩ I Q hI hC₂) hBody₂ σ
-      change _ ↔ ∃ t ∈
-        (RAExpr.difference ⟨e₁, H, hLeft⟩ ⟨e₂, H, hRight⟩ rfl).eval I, _
-      rw [RAExpr.eval_difference]
-      unfold aligned at hAligned
-      simp only [compileFrom, hResult₁, hResult₂, RawFormula.sat_conj,
-        RawFormula.sat_neg, hBody₁, hAligned]
-      have hMem (t : SortedTuple H δ) := RelAlg.FinRelation.mem_difference
-        (δ := δ) rfl (RAExpr.mk e₁ H hLeft |>.eval I)
-          (RAExpr.mk e₂ H hRight |>.eval I) t
-      rw [RelAlg.FinRelation.reindex_self] at hMem
-      constructor
-      · rintro ⟨⟨t, ht, hMatches⟩, hNot⟩
-        exact ⟨t, (hMem t).mpr
-          ⟨ht, fun hMem => hNot ⟨t, hMem, hMatches⟩⟩, hMatches⟩
-      · rintro ⟨t, ht, hMatches⟩
-        obtain ⟨ht, hNot⟩ := (hMem t).mp ht
-        refine ⟨⟨t, ht, hMatches⟩, ?_⟩
-        intro hExists
-        exact hNot ((exists_matching_iff_mem hOut σ _ t hMatches).mp hExists)
+      exact compileFrom_difference_sat hLeft hRight n Q I hI hConstants σ
+        (fun hC => ih₁ n Q I hI hC σ) (fun m => ih₂ m Q I hI)
 
 
 end RelAlg.ToRelCalc
@@ -2641,8 +2662,7 @@ public theorem exists_relCalc (e : RAExpr Γ δ) :
     ∃ q : RelCalc.Query Γ δ,
       (⟨e.heading, fun I => e.eval I⟩ : QueryDenotation Γ δ) =
         ⟨q.heading, fun I => q.answer I⟩ := by
-  obtain ⟨order, _⟩ := exists_wellOrder α
-  letI := order
+  obtain ⟨_, _⟩ := exists_wellFoundedLT α
   exact ⟨e.toRelCalc, e.toRelCalc_correct⟩
 
 end RelAlg.RAExpr

@@ -46,8 +46,8 @@ private def headingLookup (H : Heading α ι) (a : α) : Option ι :=
 private theorem headingLookup_eq (H : Heading α ι) (a : α) :
     headingLookup H a = H.lookup a := by
   by_cases h : a ∈ H.attrs
-  · rw [headingLookup, dif_pos h, Heading.lookup_of_mem H a h]
-  · rw [headingLookup, dif_neg h, Heading.lookup_of_not_mem H a h]
+  · rw [headingLookup, dite_eq_left h, Heading.lookup_of_mem H a h]
+  · rw [headingLookup, dite_eq_right h, Heading.lookup_of_not_mem H a h]
 
 /-
 Replace a live source with a fresh target attribute.
@@ -57,9 +57,10 @@ private def renamedHeading (H : Heading α ι)
     (_hTarget : target ∉ H.attrs) : Heading α ι where
   attrs := insert target (H.attrs.erase source)
   sort := fun a =>
-    if h : a.1 = target then H.sort ⟨source, hSource⟩
-    else H.sort ⟨a.1,
-      (Finset.mem_erase.mp ((Finset.mem_insert.mp a.2).resolve_left h)).2⟩
+    if h : a.val = target then H.sort ⟨source, hSource⟩
+    else H.sort ⟨a.val,
+      (Finset.mem_erase.mp
+        ((Finset.mem_insert.mp a.property).resolve_left h)).2⟩
 
 /- This presentation has the specified renamed heading. -/
 private theorem renamedHeading_eq (H : Heading α ι)
@@ -72,21 +73,22 @@ private theorem renamedHeading_eq (H : Heading α ι)
   by_cases hATarget : a = target
   · subst a
     rw [Heading.lookup_rename_target]
-    simp only [headingLookup, renamedHeading, Finset.mem_insert_self, dif_pos]
+    simp only [headingLookup, renamedHeading, Finset.mem_insert_self,
+      dite_eq_left]
   · by_cases hASource : a = source
     · subst a
       rw [Heading.lookup_rename_source]
       simp only [headingLookup, renamedHeading, Finset.mem_insert,
         Finset.mem_erase, hATarget, ne_eq, not_true_eq_false, false_and,
-        or_self, dif_neg, not_false_eq_true]
+        or_self, dite_eq_right, not_false_eq_true]
     · rw [Heading.lookup_rename_of_ne H hSource hTarget hASource hATarget,
         ← headingLookup_eq]
       by_cases hMem : a ∈ H.attrs
       · simp only [headingLookup, renamedHeading, Finset.mem_insert,
           Finset.mem_erase, hATarget, hASource, ne_eq, hMem,
-          not_false_eq_true, true_and, or_true, dif_pos, dif_neg]
+          not_false_eq_true, true_and, or_true, dite_eq_left, dite_eq_right]
       · simp only [headingLookup, renamedHeading, Finset.mem_insert,
-          Finset.mem_erase, hATarget, hMem, and_false, or_self, dif_neg,
+          Finset.mem_erase, hATarget, hMem, and_false, or_self, dite_eq_right,
           not_false_eq_true]
 
 /-
@@ -95,8 +97,8 @@ Form the attribute union, preferring the left sort.
 private def joinedHeading (H K : Heading α ι) : Heading α ι where
   attrs := H.attrs ∪ K.attrs
   sort := fun a =>
-    if hH : a.1 ∈ H.attrs then H.sort ⟨a.1, hH⟩
-    else K.sort ⟨a.1, (Finset.mem_union.mp a.2).resolve_left hH⟩
+    if hH : a.val ∈ H.attrs then H.sort ⟨a.val, hH⟩
+    else K.sort ⟨a.val, (Finset.mem_union.mp a.property).resolve_left hH⟩
 
 /- This presentation has the specified joined heading. -/
 private theorem joinedHeading_eq (H K : Heading α ι) :
@@ -107,13 +109,13 @@ private theorem joinedHeading_eq (H K : Heading α ι) :
   by_cases hH : a ∈ H.attrs
   · rw [Heading.lookup_join_of_mem_left H K hH, ← headingLookup_eq]
     simp only [headingLookup, joinedHeading, Finset.mem_union,
-      hH, true_or, dif_pos]
+      hH, true_or, dite_eq_left]
   · rw [Heading.lookup_join_of_not_mem_left H K hH, ← headingLookup_eq]
     by_cases hK : a ∈ K.attrs
     · simp only [headingLookup, joinedHeading, Finset.mem_union,
-        hH, hK, or_true, dif_pos, not_false_eq_true, dif_neg]
+        hH, hK, or_true, dite_eq_left, not_false_eq_true, dite_eq_right]
     · simp only [headingLookup, joinedHeading, Finset.mem_union,
-        hH, hK, or_self, not_false_eq_true, dif_neg]
+        hH, hK, or_self, not_false_eq_true, dite_eq_right]
 
 
 /- Express lookup using the public observation laws. -/
@@ -124,9 +126,9 @@ private theorem value?_def {H : Heading α ι}
         some (⟨H.sort ⟨a, h⟩, t ⟨a, h⟩⟩ : DataValue δ)
       else none := by
   by_cases h : a ∈ H.attrs
-  · rw [dif_pos h]
+  · rw [dite_eq_left h]
     exact SortedTuple.value?_of_mem t a h
-  · rw [dif_neg h]
+  · rw [dite_eq_right h]
     exact SortedTuple.value?_of_not_mem t a h
 
 /- Transport a tuple between equal headings. -/
@@ -151,9 +153,10 @@ public theorem value?_project {H : Heading α ι} (t : SortedTuple H δ)
     SortedTuple.value? (project t A hAH) a =
       if a ∈ A then SortedTuple.value? t a else none := by
   by_cases h : a ∈ A
-  · simp only [project, value?_def, Heading.project, dif_pos h,
-      dif_pos (hAH h), if_pos h, Tuple.restrict]
-  · simp only [project, value?_def, Heading.project, dif_neg h, if_neg h]
+  · simp only [project, value?_def, Heading.project, dite_eq_left h,
+      dite_eq_left (hAH h), ite_eq_left h, Tuple.restrict]
+  · simp only [project, value?_def, Heading.project, dite_eq_right h,
+      ite_eq_right h]
 
 /-- Rename an attribute while retaining its value. -/
 public def rename {H : Heading α ι} (t : SortedTuple H δ)
@@ -162,12 +165,13 @@ public def rename {H : Heading α ι} (t : SortedTuple H δ)
     SortedTuple (H.rename hSource hTarget) δ :=
   transport (renamedHeading_eq H hSource hTarget) (by
     intro a
-    by_cases h : a.1 = target
-    · simpa only [Heading.carrier, renamedHeading, dif_pos h] using
+    by_cases h : a.val = target
+    · simpa only [Heading.carrier, renamedHeading, dite_eq_left h] using
         t ⟨source, hSource⟩
-    · simpa only [Heading.carrier, renamedHeading, dif_neg h] using
-        t ⟨a.1,
-          (Finset.mem_erase.mp ((Finset.mem_insert.mp a.2).resolve_left h)).2⟩)
+    · simpa only [Heading.carrier, renamedHeading, dite_eq_right h] using
+        t ⟨a.val,
+          (Finset.mem_erase.mp
+            ((Finset.mem_insert.mp a.property).resolve_left h)).2⟩)
 
 /-- Renaming moves the source value to the fresh target. -/
 public theorem value?_rename {H : Heading α ι} (t : SortedTuple H δ)
@@ -181,27 +185,29 @@ public theorem value?_rename {H : Heading α ι} (t : SortedTuple H δ)
   rw [value?_transport]
   by_cases hATarget : a = target
   · subst a
-    simp only [value?_def, renamedHeading, Finset.mem_insert_self, dif_pos,
-      if_pos, dif_pos hSource]
+    simp only [value?_def, renamedHeading, Finset.mem_insert_self, dite_eq_left,
+      ite_eq_left, dite_eq_left hSource]
     apply congrArg some
     apply (DataValue.eq_iff _ _).mpr
-    exact ⟨by exact dif_pos rfl, cast_heq _ _⟩
+    exact ⟨by exact dite_eq_left rfl, cast_heq _ _⟩
   · by_cases hASource : a = source
     · subst a
       simp only [value?_def, renamedHeading, Finset.mem_insert,
         Finset.mem_erase, hATarget, ne_eq, not_true_eq_false, false_and,
-        or_self, dif_neg, not_false_eq_true, if_false, if_true]
+        or_self, dite_eq_right, not_false_eq_true, ite_false, ite_true]
     · by_cases hMem : a ∈ H.attrs
       · simp only [value?_def, renamedHeading, Finset.mem_insert,
           Finset.mem_erase, hATarget, hASource, ne_eq, hMem,
-          not_false_eq_true, true_and, or_true, dif_pos, dif_neg, if_false]
+          not_false_eq_true, true_and, or_true, dite_eq_left,
+          dite_eq_right, ite_false]
         apply congrArg some
         apply (DataValue.eq_iff _ _).mpr
-        exact ⟨by simp only [DataValue.sort, dif_neg hATarget], cast_heq _ _⟩
+        exact ⟨by simp only [DataValue.sort, dite_eq_right hATarget],
+          cast_heq _ _⟩
       · simp only [value?_def, renamedHeading, Finset.mem_insert,
           Finset.mem_erase, hATarget, hASource, hMem,
-          and_false, or_self, dif_neg,
-          not_false_eq_true, if_false]
+          and_false, or_self, dite_eq_right,
+          not_false_eq_true, ite_false]
 
 /-- Present a tuple at an equal heading. -/
 public def reindex {H K : Heading α ι} (h : H = K)
@@ -238,10 +244,11 @@ public def merge {H K : Heading α ι}
     SortedTuple (H.join K) δ :=
   transport (joinedHeading_eq H K) (by
     intro a
-    by_cases h : a.1 ∈ H.attrs
-    · simpa only [Heading.carrier, joinedHeading, dif_pos h] using t ⟨a.1, h⟩
-    · simpa only [Heading.carrier, joinedHeading, dif_neg h] using
-        u ⟨a.1, (Finset.mem_union.mp a.2).resolve_left h⟩)
+    by_cases h : a.val ∈ H.attrs
+    · simpa only [Heading.carrier, joinedHeading, dite_eq_left h] using
+          t ⟨a.val, h⟩
+    · simpa only [Heading.carrier, joinedHeading, dite_eq_right h] using
+        u ⟨a.val, (Finset.mem_union.mp a.property).resolve_left h⟩)
 
 /-- A merge retains each value from the left tuple. -/
 public theorem value?_merge_left {H K : Heading α ι}
@@ -249,10 +256,11 @@ public theorem value?_merge_left {H K : Heading α ι}
     SortedTuple.value? (merge t u) a = SortedTuple.value? t a := by
   unfold merge
   rw [value?_transport]
-  simp only [value?_def, joinedHeading, Finset.mem_union, h, true_or, dif_pos]
+  simp only [value?_def, joinedHeading, Finset.mem_union, h, true_or,
+    dite_eq_left]
   apply congrArg some
   apply (DataValue.eq_iff _ _).mpr
-  exact ⟨by simp only [DataValue.sort, dif_pos h], cast_heq _ _⟩
+  exact ⟨by simp only [DataValue.sort, dite_eq_left h], cast_heq _ _⟩
 
 /-- Outside the left heading, a merge reads the right. -/
 public theorem value?_merge_of_not_mem_left {H K : Heading α ι}
@@ -262,12 +270,12 @@ public theorem value?_merge_of_not_mem_left {H K : Heading α ι}
   rw [value?_transport]
   by_cases hK : a ∈ K.attrs
   · simp only [value?_def, joinedHeading, Finset.mem_union, h, hK, or_true,
-      not_false_eq_true, dif_pos, dif_neg]
+      not_false_eq_true, dite_eq_left, dite_eq_right]
     apply congrArg some
     apply (DataValue.eq_iff _ _).mpr
-    exact ⟨by simp only [DataValue.sort, dif_neg h], cast_heq _ _⟩
+    exact ⟨by simp only [DataValue.sort, dite_eq_right h], cast_heq _ _⟩
   · simp only [value?_def, joinedHeading, Finset.mem_union, h, hK, or_self,
-      not_false_eq_true, dif_neg]
+      not_false_eq_true, dite_eq_right]
 
 /-- Merging agreeing tuples retains right-hand values. -/
 public theorem value?_merge_right {H K : Heading α ι}
@@ -474,8 +482,8 @@ private inductive EvalGraph (I : Instance Γ δ) :
   | empty (H : Heading α ι) :
       EvalGraph I (.empty H) ⟨H, ∅⟩
   | top : EvalGraph I .top
-      ⟨.empty, {@Tuple.empty α _ _
-        (fun a => Interpretation.domain (Heading.empty.sort a))}⟩
+      ⟨.empty, {(@Tuple.empty α _ _
+        (fun a => Interpretation.domain (Heading.empty.sort a)))}⟩
   | singleton (attr : α) (constant : Constant ι δ) :
       EvalGraph I (.singleton attr constant)
         ⟨Heading.singleton attr constant.sort, {fun _ => constant.value}⟩
@@ -589,7 +597,7 @@ private theorem eval_eq_of_graph {expr : RAExpr Γ δ} {I : Instance Γ δ}
 /-- A relation expression reads its instance relation. -/
 public theorem eval_relation (X : Γ.relations) (I : Instance Γ δ) :
     (relation X).eval I = I X :=
-  eval_eq_of_graph (.relation X.1 X.2)
+  eval_eq_of_graph (.relation X.val X.property)
 
 /-- An empty expression has no result tuples. -/
 public theorem eval_empty (H : Heading α ι) (I : Instance Γ δ) :
