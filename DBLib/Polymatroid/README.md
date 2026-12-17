@@ -397,12 +397,12 @@ polymatroid (`WeightedProves.sum_le`).
   (`WeightedProves.scale`).
 - Running the steps for two inequalities one after the other proves their sum
   (`WeightedProves.add`).
-- A proof sequence on bags is a weighted one in which every step has weight 1
+- A proof sequence on bags is a weighted one in which every step has unit weight
   (`Proves.weightedProves`).
 
-It follows that rational weights $\lambda$ and $w$ with $\lVert \lambda \rVert_1 = 1$ and
-$\lambda_\emptyset = 0$ give a Shannon-flow inequality if and only if it has a weighted proof
-sequence (`isShannonFlowInequality_iff_exists_weightedProves`).
+> **Corollary** (`isShannonFlowInequality_iff_exists_weightedProves`). Let $\lambda, w \ge 0$ be
+> rational with $\lVert \lambda \rVert_1 = 1$ and $\lambda_\emptyset = 0$. They give a Shannon-flow
+> inequality if and only if it has a weighted proof sequence.
 
 ### The Reset Lemma
 
@@ -478,12 +478,14 @@ such that (`IsRoute`)
 $$X_1 \subseteq T, \qquad X_{i+1} \subseteq T \cup X_i \cup Y_i \quad \text{for } 1 \le i \lt q,
 \qquad Z \subseteq T \cup X_q \cup Y_q$$
 
-So each source term can be used once its $X_i$ has been reached, and the variables in $T$ stay
-available all along. The empty list, with $q = 0$, is a route if $Z \subseteq T$.
+One can visualize a route as a path from $T$ to $Z$, going up and down the Boolean algebra lattice,
+where every up edge corresponds to a source term. So each source term can be used once its $X_i$ has
+been reached, and the variables in $T$ stay available all along. The empty list, with $q = 0$, is a
+route if $Z \subseteq T$.
 
 For example, $h(AB), h(C \mid A)$ is a route from $\emptyset$ to $C$.
 
-We say that weight one can be *routed* from $T$ to $Z$ (`IsRoutable`) if there are routes
+We say that unit weight can be *routed* from $T$ to $Z$ (`IsRoutable`) if there are routes
 $r_1, \dots, r_\ell$ from $T$ to $Z$ with weights $f_1, \dots, f_\ell \ge 0$ such that:
 
 - The weights add up to one: $\sum_i f_i = 1$.
@@ -492,66 +494,82 @@ $r_1, \dots, r_\ell$ from $T$ to $Z$ with weights $f_1, \dots, f_\ell \ge 0$ suc
 
 If a route uses a source term several times, then its weight counts that many times.
 
-Suppose that $\lvert X \rvert \le 1$ for every source term with nonzero weight, and that
+> **Theorem** (`isRoutable_of_card_le_one`). Let $w \ge 0$. Suppose that $\lvert X \rvert \le 1$ for
+> every source term with nonzero weight, and that
+>
+> $$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
+>
+> holds for every polymatroid. Then unit weight can be routed from any $T$ to every variable of $B$.
 
-$$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
+Let $k$ be the number of source terms with nonzero weight, and let $p$ be the number of different
+sets $X$ in them.
 
-holds for every polymatroid. Then weight one can be routed from any $T$ to every variable of $B$
-(`isRoutable_of_card_le_one`).
+> **Theorem** (`IsRoutable.exists_few_routes`). If unit weight can be routed from $T$ to $Z$, then
+> at most $k + 1$ routes are needed, and each of them uses at most $p$ source terms.
 
-If weight one can be routed from $T$ to $Z$, then few short routes are enough
-(`IsRoutable.exists_few_routes`). Let $k$ be the number of source terms with nonzero weight, and let
-$p$ be the number of different sets $X$ in them. Then at most $k + 1$ routes are needed, and each of
-them uses at most $p$ source terms. The number of routes comes from Carathéodory's theorem for cones
-(`exists_basic_solution`), applied to the total weight and the use of each of the $k$ source terms.
-The routes are short because we can skip the part between two source terms with the same $X$.
+The number of routes comes from Carathéodory's theorem for cones (`exists_basic_solution`), applied
+to the total weight and the use of each of the $k$ source terms. The routes are short because we can
+skip the part between two source terms with the same $X$.
 
 Routing weight to each variable separately is based on the network flows in [[8](#ref-8)].
 
 ### Following a route
 
 For a list $r$ of source terms and a set $S$, let $\mathcal{D}(r, S)$ be the bag that contains
-$h(S)$ and, for each source term $h(Y \mid X)$ in $r$, the term $h(Y \mid S \cup X)$. If $r$ is a
-route from $T$ to $Z$ that uses $q$ source terms, then there is a proof sequence with $5q$ steps
-from $\mathcal{D}(r, T)$ to $\mathcal{D}(r, T \cup Z)$ (`IsRoute.exists_pass`). It follows the route
-forward to reach $Z$, and then backward to restore the source terms. So they can be used again, now
-from the larger starting set $T \cup Z$.
+$h(S)$ and, for each source term $h(Y \mid X)$ in $r$, the term $h(Y \mid S \cup X)$.
+
+> **Lemma** (`IsRoute.exists_pass`). If $r$ is a route from $T$ to $Z$ that uses $q$ source terms,
+> then there is a proof sequence with $5q$ steps from $\mathcal{D}(r, T)$ to
+> $\mathcal{D}(r, T \cup Z)$.
+
+The proof sequence follows the route forward to reach $Z$, and then backward to restore the source
+terms. So they can be used again, now from the larger starting set $T \cup Z$.
 
 In this way we can move from the inequality
 
 $$h(B) \le h(T) + \sum_{X, Y} w_{Y \mid X} h(Y \mid T \cup X)$$
 
-to the same inequality with $T \cup Z$ in place of $T$. If the inequality with $T = \emptyset$ holds
-for every polymatroid, then so does the one for every other $T$ (`le_add_sum_cond_union`), since we
-can apply the first one to the contraction by $T$.
+to the same inequality with $T \cup Z$ in place of $T$.
+
+> **Lemma** (`le_add_sum_cond_union`). If the inequality with $T = \emptyset$ holds for every
+> polymatroid, then so does the one for every other $T$.
+
+This holds because the function $Z \mapsto h(Z \mid T)$ is again a polymatroid, the *contraction* of
+$h$ by $T$ (`contract`), and we can apply the first inequality to it.
 
 Going forward along a route and then backward is the idea of the construction in [[8](#ref-8)].
 
 ### One target
 
 Let $B \ne \emptyset$ be the only target, let $w \ge 0$ be real weights, and let $k$ and $p$ be as
-above. Suppose that weight one can be routed from $T$ to $Z$. Then one *round* moves from the
+above. Suppose that unit weight can be routed from $T$ to $Z$. Then one *round* moves from the
 inequality for $T$ to the one for $T \cup Z$ (`IsRoutable.exists_round`). It starts with $h(T)$ and
-the source terms conditioned on $T$, and it ends with $h(T \cup Z)$ and the source terms
-conditioned on $T \cup Z$, with the same weights (`conditionedWeights`). Each route is followed with
-its own weight, and submodularity conditions the weight that no route uses.
+the source terms conditioned on $T$, and it ends with $h(T \cup Z)$ and the source terms conditioned
+on $T \cup Z$, with the same weights (`conditionedWeights`). Each route is followed with its own
+weight, and submodularity conditions the weight that no route uses.
 
-Starting from $T = \emptyset$, we reach $B$ one variable at a time. Let $t_1, \dots, t_m$ be a list
-that contains every variable of $B$, such that weight one can be routed from
-$\lbrace t_1, \dots, t_{i-1} \rbrace$ to $t_i$ for every $i$. Then the inequality
+Starting from $T = \emptyset$, we reach $B$ one variable at a time.
 
-$$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
+> **Theorem** (`exists_weightedProves_of_isRoutable`). Let $t_1, \dots, t_m$ be a list that contains
+> every variable of $B$, such that unit weight can be routed from
+> $\lbrace t_1, \dots, t_{i-1} \rbrace$ to $t_i$ for every $i$. Then the inequality
+>
+> $$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
+>
+> has a weighted proof sequence with at most $14 m k p$ steps.
 
-has a weighted proof sequence with at most $14 m k p$ steps
-(`exists_weightedProves_of_isRoutable`). The list may contain variables outside $B$.
+The list may contain variables outside $B$.
 
-If $\lvert X \rvert \le 1$ for every source term with nonzero weight, and the inequality holds for
-every polymatroid, then every order of $B$ works, and $p \le n + 1$ where $n = \lvert V \rvert$. So
-there is a weighted proof sequence with at most
+> **Corollary** (`exists_weightedProves_of_card_le_one`). Suppose that $\lvert X \rvert \le 1$ for
+> every source term with nonzero weight, and that the inequality holds for every polymatroid. Then
+> it has a weighted proof sequence with at most
+>
+> $$14 \lvert B \rvert k (n + 1)$$
+>
+> steps, where $n = \lvert V \rvert$.
 
-$$14 \lvert B \rvert k (n + 1)$$
-
-steps (`exists_weightedProves_of_card_le_one`). This is $O(k n^2)$, whatever the weights are.
+This is $O(k n^2)$, whatever the weights are. It follows from the theorem because every order of $B$
+works, and $p \le n + 1$.
 
 The proof reaches one variable at a time, as in [[8](#ref-8)]. It needs fewer steps because the
 routes are fewer and shorter.
@@ -564,12 +582,12 @@ a threshold $\theta \ge 0$. A term is *heavy* if its weight is at least $\theta$
 $\mathcal{K}(\theta)$ be the collection of all sets $Z$ with a route from $\emptyset$ to $Z$ that
 uses only heavy source terms (`IsHeavilyReachable`).
 
-If $3 \cdot 4^n \cdot \theta \lt \lVert \lambda \rVert_1$, then at least one of these holds
-(`exists_heavy_target_or_submodularity`):
-
-- Some target $B \in \mathcal{K}(\theta)$ is heavy: $\lambda_B \ge \theta$.
-- Some $I, J \in \mathcal{K}(\theta)$ with $I \cup J \notin \mathcal{K}(\theta)$ have a heavy
-  submodularity term: $\sigma_{I,J} \ge \theta$.
+> **Lemma** (`exists_heavy_target_or_submodularity`). If
+> $3 \cdot 4^n \cdot \theta \lt \lVert \lambda \rVert_1$, then at least one of these holds:
+>
+> - Some target $B \in \mathcal{K}(\theta)$ is heavy: $\lambda_B \ge \theta$.
+> - Some $I, J \in \mathcal{K}(\theta)$ with $I \cup J \notin \mathcal{K}(\theta)$ have a heavy
+>   submodularity term: $\sigma_{I,J} \ge \theta$.
 
 The proof evaluates the identity form at the function that is $0$ on $\mathcal{K}(\theta)$ and $1$
 on every other set. The collection of reachable sets and these two cases are from [[2](#ref-2)].
@@ -577,14 +595,16 @@ There, every term with positive weight counts. The threshold is added here.
 
 ### The number of source terms
 
-An integral Shannon-flow inequality may have many more source terms than its targets need. Let
-$\mathcal{Z}$ be its targets and $\mathcal{D}$ its source terms. Then some
-$\mathcal{D}' \subseteq \mathcal{D}$ with
+An integral Shannon-flow inequality may have many more source terms than its targets need.
 
-$$\lvert \mathcal{D}' \rvert \le n^2 \lvert \mathcal{Z} \rvert$$
-
-and the same targets $\mathcal{Z}$ also form an integral Shannon-flow inequality, with a new witness
-(`Balanced.exists_few_source_terms`).
+> **Theorem** (`Balanced.exists_few_source_terms`). Take an integral Shannon-flow inequality with
+> targets $\mathcal{Z}$ and source terms $\mathcal{D}$. Then some
+> $\mathcal{D}' \subseteq \mathcal{D}$ with
+>
+> $$\lvert \mathcal{D}' \rvert \le n^2 \lvert \mathcal{Z} \rvert$$
+>
+> and the same targets $\mathcal{Z}$ also form an integral Shannon-flow inequality, with a new
+> witness.
 
 The proof first changes the identity form in two ways:
 
@@ -604,14 +624,16 @@ $n^3 \lVert \lambda \rVert_1$.
 
 ### Integral inequalities with weighted steps
 
-Take an integral Shannon-flow inequality with source terms $\mathcal{D}$ and targets $\mathcal{Z}$,
-where $\emptyset$ is not a target. It has a weighted proof sequence with at most
+> **Theorem** (`IsIntegralShannonFlow.exists_weightedProves`). Take an integral Shannon-flow
+> inequality with source terms $\mathcal{D}$ and targets $\mathcal{Z}$, where $\emptyset$ is not a
+> target. It has a weighted proof sequence with at most
+>
+> $$72 n^4 8^n \bigl( 1 + \log_2 \lvert \mathcal{Z} \rvert \bigr)$$
+>
+> steps, where the logarithm is rounded down.
 
-$$72 n^4 8^n \bigl( 1 + \log_2 \lvert \mathcal{Z} \rvert \bigr)$$
-
-steps (`IsIntegralShannonFlow.exists_weightedProves`), where the logarithm is rounded down. The
-sequence repeats *pushes*. Fix a threshold $\theta$. A push follows a route of heavy source terms,
-and every step has weight $\theta$:
+The sequence repeats *pushes*. Fix a threshold $\theta$. A push follows a route of heavy source
+terms, and every step has weight $\theta$:
 
 | Part of the push | Steps |
 | --- | --- |
@@ -636,16 +658,18 @@ $O(n^3 2^{6n} 3^n \log N)$ for a common denominator $N$ of all weights.
 
 ### The general case
 
-Every Shannon-flow inequality with $\lambda_\emptyset = 0$ has a weighted proof sequence with at
-most
+> **Theorem** (`IsShannonFlowInequality.exists_short_weightedProves`). Every Shannon-flow inequality
+> with $\lambda_\emptyset = 0$ has a weighted proof sequence with at most
+>
+> $$576 n^5 64^n$$
+>
+> steps.
 
-$$576 n^5 64^n$$
+The weights $\lambda$ and $w$ can be any nonnegative real numbers, not only rational ones.
 
-steps (`IsShannonFlowInequality.exists_short_weightedProves`). The weights $\lambda$ and $w$ can be
-any nonnegative real numbers, not only rational ones. So nonnegative weights with
-$\lVert \lambda \rVert_1 = 1$ and $\lambda_\emptyset = 0$ give a Shannon-flow inequality if and only
-if it has a weighted proof sequence of this length
-(`isShannonFlowInequality_iff_exists_short_weightedProves`).
+> **Corollary** (`isShannonFlowInequality_iff_exists_short_weightedProves`). Let $\lambda, w \ge 0$
+> be real with $\lVert \lambda \rVert_1 = 1$ and $\lambda_\emptyset = 0$. They give a Shannon-flow
+> inequality if and only if it has a weighted proof sequence of this length.
 
 Apart from source terms that are not needed, the proof writes the inequality as a combination of at
 most $4 \cdot 4^n$ integral ones, each with at most $(2^n)!$ targets. The weights

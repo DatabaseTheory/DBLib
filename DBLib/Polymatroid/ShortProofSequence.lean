@@ -20,9 +20,9 @@ import Mathlib.Tactic.Ring
 /-!
 Short proof sequences for one target `B`. The variables of `B` are
 reached one at a time. If `T` is what has been reached, then we
-hold the term `h(T)` with weight one, and all source terms
+hold the term `h(T)` with unit weight, and all source terms
 conditioned on `T` with their original weights. A round routes
-weight one from `T` to the next variable and restores the source
+unit weight from `T` to the next variable and restores the source
 terms.
 
 The number of steps depends only on the number of variables, the
@@ -93,7 +93,7 @@ variable [Fintype V]
 
 /--
 The weights of the terms after the variables of `T` have been
-reached. The term `h(T)` has weight one, and each term
+reached. The term `h(T)` has unit weight, and each term
 `h(C | T ∪ A)` gets the weight `w A C` of the source term
 `h(C | A)`. Weights of source terms that become equal are added.
 -/
@@ -143,7 +143,7 @@ private theorem count_route_eq (r : List (CondTerm V)) (T X Y : Finset V) :
   exact h.symm
 
 /--
-One round. If weight one can be routed from `T` to `Z`, then a
+One round. If unit weight can be routed from `T` to `Z`, then a
 weighted proof sequence replaces the starting set `T` by `T ∪ Z`:
 it turns `h(T)` and the source terms conditioned on `T` into
 `h(T ∪ Z)` and the source terms conditioned on `T ∪ Z`.
@@ -227,7 +227,7 @@ public theorem IsRoutable.exists_round {w : Finset V → Finset V → ℝ} {T Z 
 ------------------------------------------------------------
 
 /-
-Before the first round we need `h(∅)` with weight one. Each route
+Before the first round we need `h(∅)` with unit weight. Each route
 starts with an unconditional source term `h(Y)`, and decomposing
 it into `h(∅)` and `h(Y | ∅)` creates `h(∅)` at no cost.
 -/
@@ -354,7 +354,7 @@ private theorem length_bound {m k p a b : ℕ} (hm : 0 < m) (hk : 0 < k) (hp : 0
 
 /--
 Let `order` be a list of variables that contains the nonempty set
-`B`. Suppose that weight one can be routed to each variable of the
+`B`. Suppose that unit weight can be routed to each variable of the
 list from the set of the variables before it. Then weighted steps
 prove `h(B) ≤ ∑ X, ∑ Y, w X Y * h(Y | X)`. The number of steps is
 at most `14 * m * k * p`, where `m` is the length of the list, `k`
