@@ -442,14 +442,17 @@ number $k$ of source terms with nonzero weight matters. In the fourth row, the n
 only with the logarithm of the number of targets. In the last row, it does not depend on the weights
 at all.
 
-The third row is based on [[8](#ref-8)], which shows that $O(k^2 n^2 + k n^3)$ steps are enough when
-$V$ is the only target.
-
 The rows are based on these papers:
 
 - The first row follows [[7](#ref-7)]. An earlier version is in [[2](#ref-2)].
 - The second row combines the first one with a bound on the size of a witness, which is inspired by
   [[2](#ref-2)].
+- The third row is based on [[8](#ref-8)], which shows that $O(k^2 n^2 + k n^3)$ steps are enough
+  when $V$ is the only target.
+- The fourth row is based on the scaling algorithm in [[2](#ref-2)], which takes
+  $O(n^3 2^{6n} 3^n \log N)$ steps for a common denominator $N$ of all weights.
+- The last row is based on [[2](#ref-2)], which shows that $O(n^4 2^{7n} 3^n)$ steps are enough for
+  one suitable inequality, chosen by an optimization problem.
 
 ### Integral inequalities
 
