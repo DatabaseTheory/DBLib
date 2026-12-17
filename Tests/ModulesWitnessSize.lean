@@ -29,8 +29,8 @@ private def triangle : Matrix (Fin 3) (Fin 3) ℤ := fun i j => if j = i then 0 
 /- The only solution is one half everywhere, so the multiple is even. -/
 example : ∃ (d : ℕ) (y : Fin 3 → ℕ), 0 < d ∧ d ≤ 6 ∧ 2 ∣ d ∧
     ∀ i, ∑ j, triangle i j * (y j : ℤ) = d := by
-  obtain ⟨d, y, hd, hLe, hy, _⟩ := exists_nat_solution (A := triangle) (b := fun _ => 1)
-    (x := fun _ => 1 / 2) (by decide) (fun _ => by norm_num) (by decide +kernel)
+  obtain ⟨d, y, hd, hLe, hy, _⟩ := exists_nat_solution (K := ℚ) (A := triangle)
+    (b := fun _ => 1) (x := fun _ => 1 / 2) (by decide) (fun _ => by norm_num) (by decide +kernel)
   simp only [mul_one] at hy
   refine ⟨d, y, hd, hLe, ?_, hy⟩
   have h₀ : (0 : ℤ) * y 0 + 1 * y 1 + 1 * y 2 = d := (Fin.sum_univ_three _).symm.trans (hy 0)

@@ -37,9 +37,9 @@ open ShannonFlow
 /- Rational weights that balance the coefficient of each nonempty set. -/
 private theorem exists_rat_excess_eq {a : Finset V → ℚ}
     (ha : IsShannonInequality fun X => (a X : ℝ)) :
-    ∃ μ σ : Finset V → Finset V → ℚ, (∀ X Y, 0 ≤ μ X Y) ∧ (∀ X Y, 0 ≤ σ X Y) ∧
+    ∃ μ σ : Finset V → Finset V → ℚ, IsWitnessWeights μ σ ∧
       ∀ Z, Z ≠ ∅ → excess 0 (fun X Y => (μ X Y : ℝ)) (fun X Y => (σ X Y : ℝ)) Z = -(a Z : ℝ) := by
-  obtain ⟨μ, σ, hμ, hσ, hid⟩ := exists_witness (a := a) fun g hEmpty hMono hSub => by
+  obtain ⟨μ, σ, hW, hid⟩ := exists_witness (a := a) fun g hEmpty hMono hSub => by
     -- View the rational function `g` as a real polymatroid.
     have h := ha
       { toFun := fun X => (g X : ℝ)
@@ -48,7 +48,7 @@ private theorem exists_rat_excess_eq {a : Finset V → ℚ}
         submodular := fun X Y => by exact_mod_cast hSub X Y }
     change 0 ≤ ∑ X, (a X : ℝ) * (g X : ℝ) at h
     exact_mod_cast h
-  refine ⟨μ, σ, hμ, hσ, fun Z hZ => ?_⟩
+  refine ⟨μ, σ, hW, fun Z hZ => ?_⟩
   -- Compare the coefficients of `h(Z)` in the rational identity.
   have h₁ := hid (Pi.single Z 1)
   have h₂ := sum_excess_mul 0 (fun X Y => (μ X Y : ℝ)) (fun X Y => (σ X Y : ℝ))
@@ -76,14 +76,14 @@ function `h`.
 -/
 public theorem isShannonInequality_iff_exists_rat_witness {a : Finset V → ℚ} :
     IsShannonInequality (fun X => (a X : ℝ)) ↔ ∃ μ σ : Finset V → Finset V → ℚ,
-      (∀ X Y, 0 ≤ μ X Y) ∧ (∀ X Y, 0 ≤ σ X Y) ∧ ∀ h : Finset V → ℝ,
+      IsWitnessWeights μ σ ∧ ∀ h : Finset V → ℝ,
         ∑ X, (a X : ℝ) * (h X - h ∅) =
-          ∑ X, ∑ Y, (μ X Y : ℝ) * (h (X ∪ Y) - h X) +
+          ∑ X, ∑ Y, (μ X Y : ℝ) * (h Y - h X) +
           ∑ X, ∑ Y, (σ X Y : ℝ) * (h X + h Y - h (X ∪ Y) - h (X ∩ Y)) := by
   constructor
   · intro ha
-    obtain ⟨μ, σ, hμ, hσ, hbal⟩ := exists_rat_excess_eq ha
-    refine ⟨μ, σ, hμ, hσ, fun h => ?_⟩
+    obtain ⟨μ, σ, hW, hbal⟩ := exists_rat_excess_eq ha
+    refine ⟨μ, σ, hW, fun h => ?_⟩
     have hid := (excess_eq_iff (lam := fun Z => -(a Z : ℝ))).mp hbal
       (fun X => h X - h ∅) (sub_self _)
     simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, neg_mul, Finset.sum_neg_distrib,
@@ -92,10 +92,9 @@ public theorem isShannonInequality_iff_exists_rat_witness {a : Finset V → ℚ}
         h X + h Y - h (X ∪ Y) - h (X ∩ Y) := fun X Y => by linarith
     simp only [hσ'] at hid
     linarith
-  · rintro ⟨μ, σ, hμ, hσ, hid⟩
+  · rintro ⟨μ, σ, hW, hid⟩
     exact isShannonInequality_iff_exists_witness.mpr
-      ⟨fun X Y => μ X Y, fun X Y => σ X Y, fun X Y => Rat.cast_nonneg.mpr (hμ X Y),
-        fun X Y => Rat.cast_nonneg.mpr (hσ X Y), hid⟩
+      ⟨fun X Y => μ X Y, fun X Y => σ X Y, hW.map Rat.cast_zero Rat.cast_mono, hid⟩
 
 /--
 Flow balance equations with rational weights. If `lam` and `w`
@@ -106,7 +105,7 @@ public theorem isShannonFlowInequality_iff_exists_rat_excess_eq {lam : Finset V 
     {w : Finset V → Finset V → ℚ} (hlam : ∀ B, 0 ≤ lam B) (hsum : ∑ B, lam B = 1)
     (hw : ∀ X Y, 0 ≤ w X Y) :
     IsShannonFlowInequality (fun B => (lam B : ℝ)) (fun X Y => (w X Y : ℝ)) ↔
-      ∃ μ σ : Finset V → Finset V → ℚ, (∀ X Y, 0 ≤ μ X Y) ∧ (∀ X Y, 0 ≤ σ X Y) ∧
+      ∃ μ σ : Finset V → Finset V → ℚ, IsWitnessWeights μ σ ∧
         ∀ Z, Z ≠ ∅ → excess (fun X Y => (w X Y : ℝ)) (fun X Y => (μ X Y : ℝ))
           (fun X Y => (σ X Y : ℝ)) Z = lam Z := by
   constructor
@@ -121,16 +120,16 @@ public theorem isShannonFlowInequality_iff_exists_rat_excess_eq {lam : Finset V 
     have ha : IsShannonInequality fun X => (a X : ℝ) := by
       simp only [hcoeff]
       exact (isShannonFlowInequality_iff_isShannonInequality.mp hSF).2.2.2
-    obtain ⟨μ, σ, hμ, hσ, hbal⟩ := exists_rat_excess_eq ha
-    refine ⟨μ, σ, hμ, hσ, fun Z hZ => ?_⟩
+    obtain ⟨μ, σ, hW, hbal⟩ := exists_rat_excess_eq ha
+    refine ⟨μ, σ, hW, fun Z hZ => ?_⟩
     have h := hbal Z hZ
     rw [hcoeff] at h
     simp only [excess, Pi.zero_apply, Finset.sum_const_zero, sub_zero, add_zero, zero_sub] at h ⊢
     linarith
-  · rintro ⟨μ, σ, hμ, hσ, hbal⟩
+  · rintro ⟨μ, σ, hW, hbal⟩
     refine (isShannonFlowInequality_iff_excess_eq (fun B => Rat.cast_nonneg.mpr (hlam B)) ?_
       fun X Y => Rat.cast_nonneg.mpr (hw X Y)).mpr
-      ⟨_, _, fun X Y => Rat.cast_nonneg.mpr (hμ X Y), fun X Y => Rat.cast_nonneg.mpr (hσ X Y), hbal⟩
+      ⟨_, _, hW.map Rat.cast_zero Rat.cast_mono, hbal⟩
     exact_mod_cast hsum
 
 end Polymatroid

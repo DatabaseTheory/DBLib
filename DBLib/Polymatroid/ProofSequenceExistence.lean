@@ -304,10 +304,8 @@ public theorem IsIntegralShannonFlow.exists_round {𝒟 : Multiset (CondTerm V)}
     rintro rfl
     rw [Multiset.map_zero] at hMissing
     exact hMissing (Multiset.zero_le 𝒟)
-  refine ⟨steps, 𝒟', fun X Y => ℳ'.count (X, Y), fun X Y => 𝒮'.count (X, Y), hNe, hLen, hSeq,
-    hBal'.isIntegralShannonFlow h𝒵₀, ?_⟩
-  rw [sum_count_pair, sum_count_pair, ← hℳ, ← h𝒮]
-  exact hCard
+  obtain ⟨μ', σ', hInt', _, hμ, hσ⟩ := hBal'.isIntegralShannonFlow h𝒵₀
+  exact ⟨steps, 𝒟', μ', σ', hNe, hLen, hSeq, hInt', by omega⟩
 
 /--
 Every integral Shannon-flow inequality has a proof sequence. The
@@ -335,7 +333,8 @@ public theorem Proves.exists_isIntegralShannonFlow {steps : List (ProofStep V)}
     (hProves : Proves steps 𝒟 𝒵) :
     ∃ μ σ, IsIntegralShannonFlow (fun B => 𝒵.count B) (fun X Y => 𝒟.count ⟨X, Y⟩) μ σ := by
   obtain ⟨ℳ, 𝒮, hBal⟩ := hProves.exists_balanced
-  exact ⟨_, _, hBal.isIntegralShannonFlow h𝒵⟩
+  obtain ⟨μ, σ, hInt, _⟩ := hBal.isIntegralShannonFlow h𝒵
+  exact ⟨μ, σ, hInt⟩
 
 /--
 For source terms `𝒟` and nonempty targets `𝒵`, integral witnesses

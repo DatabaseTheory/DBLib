@@ -54,6 +54,8 @@ public structure IsIntegralShannonFlow (lam : Finset V → ℕ) (w μ σ : Finse
     Prop where
   /-- There is at least one target. -/
   target_pos : 0 < ∑ B, lam B
+  /-- The pairs in the witness are the ones for which the inequalities are not trivial. -/
+  witness : IsWitnessWeights μ σ
   /-- The excess of every nonempty set is its number of occurrences as a target. -/
   excess_eq : ∀ Z, Z ≠ ∅ → excess (fun X Y => (w X Y : ℝ)) (fun X Y => (μ X Y : ℝ))
     (fun X Y => (σ X Y : ℝ)) Z = lam Z
@@ -66,7 +68,7 @@ public structure IsIntegralShannonFlow (lam : Finset V → ℕ) (w μ σ : Finse
 public theorem IsIntegralShannonFlow.sum_le {lam : Finset V → ℕ} {w μ σ : Finset V → Finset V → ℕ}
     (hInt : IsIntegralShannonFlow lam w μ σ) (h : Polymatroid V) :
     ∑ B, (lam B : ℝ) * h B ≤ ∑ X, ∑ Y, (w X Y : ℝ) * h.cond Y X :=
-  sum_le_of_le_excess (fun X Y => Nat.cast_nonneg (μ X Y)) (fun X Y => Nat.cast_nonneg (σ X Y))
+  sum_le_of_le_excess (hInt.witness.map Nat.cast_zero Nat.mono_cast)
     (fun Z hZ => (hInt.excess_eq Z hZ).ge) h
 
 /--
@@ -136,7 +138,7 @@ public theorem isShannonFlowInequality_iff_exists_integral {lam : Finset V → �
   constructor
   · intro hSF
     -- Choose the rational witness before the denominator.
-    obtain ⟨μ, σ, hμ, hσ, hbal⟩ :=
+    obtain ⟨μ, σ, hW, hbal⟩ :=
       (isShannonFlowInequality_iff_exists_rat_excess_eq hlam hsum hw).mp hSF
     -- Collect the values of all four families.
     let P := Finset V × Finset V
@@ -145,7 +147,7 @@ public theorem isShannonFlowInequality_iff_exists_integral {lam : Finset V → �
         (Sum.elim (fun p => μ p.1 p.2) (fun p => σ p.1 p.2)))
     have hq : ∀ i, 0 ≤ q i := by
       rintro (B | p | p | p)
-      exacts [hlam B, hw p.1 p.2, hμ p.1 p.2, hσ p.1 p.2]
+      exacts [hlam B, hw p.1 p.2, hW.nonneg_mono p.1 p.2, hW.nonneg_sub p.1 p.2]
     obtain ⟨N, hN, hmul⟩ := exists_common_denominator Finset.univ hq
     choose n hn using fun i => hmul i (Finset.mem_univ i)
     have hlam' : ∀ B, (n (.inl B) : ℚ) = N * lam B := fun B => hn (.inl B)
@@ -160,9 +162,15 @@ public theorem isShannonFlowInequality_iff_exists_integral {lam : Finset V → �
       exact_mod_cast congrArg (Rat.cast : ℚ → ℝ) h
     refine ⟨N, fun B => n (.inl B), fun X Y => n (.inr (.inl (X, Y))),
       fun X Y => n (.inr (.inr (.inl (X, Y)))), fun X Y => n (.inr (.inr (.inr (X, Y)))),
-      hN, hlam', hw', ?_, fun Z hZ => ?_⟩
+      hN, hlam', hw', ?_, ?_, fun Z hZ => ?_⟩
     · rw [sum_targets_eq hsum hlam']
       exact hN
+    · -- A weight that is zero stays zero.
+      have hZero : ∀ {m : ℕ} {r : ℚ}, (m : ℚ) = N * r → m ≠ 0 → r ≠ 0 := fun h hm hr =>
+        hm (by rw [hr, mul_zero] at h; exact_mod_cast h)
+      exact ⟨fun _ _ => Nat.zero_le _, fun _ _ => Nat.zero_le _,
+        fun X Y h => hW.ssubset X Y (hZero (hμ' X Y) h),
+        fun X Y h => hW.incomparable X Y (hZero (hσ' X Y) h)⟩
     · simp only [fun B => cast (hlam' B), fun X Y => cast (hw' X Y), fun X Y => cast (hμ' X Y),
         fun X Y => cast (hσ' X Y)]
       rw [excess_mul, hbal Z hZ]
