@@ -136,7 +136,9 @@ Every conic combination of Shannon inequalities is a Shannon inequality
 > and only if it is a conic combination of monotonicity and submodularity inequalities.
 
 The weights are called a *witness*. This characterization is from [[3](#ref-3)]. It follows from
-Farkas' lemma [[5](#ref-5)] (`farkas`), which is proved here over any ordered field.
+Farkas' lemma [[5](#ref-5)] (`farkas`), which is proved here over any ordered field. If the
+coefficients $a_X$ are rational, then the weights can be chosen rational
+(`isShannonInequality_iff_exists_rat_witness`).
 
 ### Shannon-flow inequalities
 
@@ -167,6 +169,25 @@ weight that it gives away (`ShannonFlow.excess`).
 Such a pair $(\mu, \sigma)$ is called a *witness* of the inequality, because it certifies that the
 inequality holds.
 
+These equations compare the coefficients of each $h(Z)$ in the following identity, which is called
+the *identity form* of the inequality:
+
+$$\sum_{Z} \lambda_Z h(Z) = \sum_{X, Y} w_{Y \mid X} h(Y \mid X) -
+\sum_{X \subsetneq Y} \mu_{X,Y} \bigl( h(Y) - h(X) \bigr) -
+\sum_{X \perp Y} \sigma_{X,Y} \bigl( h(X) + h(Y) - h(X \cup Y) - h(X \cap Y) \bigr)$$
+
+> **Theorem** (`isShannonFlowInequality_iff_exists_identity`). Let $\lambda, w \ge 0$ with
+> $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow inequality if and only if, for some
+> $\mu, \sigma \ge 0$, the identity holds for *every* set function $h$ with $h(\emptyset) = 0$, not
+> only for polymatroids.
+
+The weights $\mu$ and $\sigma$ for which the identity holds are exactly the witnesses
+(`ShannonFlow.excess_eq_iff`). The identity form is from [[3](#ref-3)].
+
+One direction is easy to see: for a polymatroid, the last two sums are nonnegative, and dropping
+them gives the inequality. The proofs below work with this identity: they evaluate it at suitable
+functions $h$, or rewrite it term by term.
+
 In the balance equations, asking only for $\mathrm{excess}(Z) \ge \lambda_Z$ is equivalent
 (`isShannonFlowInequality_iff_le_excess`).
 
@@ -177,6 +198,9 @@ In the balance equations, asking only for $\mathrm{excess}(Z) \ge \lambda_Z$ is 
 
 The empty set is left out because the excesses of all sets add up to zero
 (`ShannonFlow.sum_excess`).
+
+> **Theorem** (`isShannonFlowInequality_iff_exists_rat_excess_eq`). If $\lambda$ and $w$ are
+> rational, then $\mu$ and $\sigma$ can be chosen rational.
 
 ### Shearer's lemma
 
@@ -199,6 +223,215 @@ edge cover.
 
 This is the classical form.
 
+### Integral Shannon-flow inequalities
+
+In the integral form, all weights $\lambda, w, \mu, \sigma$ are natural numbers with
+$\mathrm{excess}(Z) = \lambda_Z$ for every nonempty $Z$, and there is at least one target
+(`IsIntegralShannonFlow`). This form is from [[3](#ref-3), [7](#ref-7)]. The weight of a term says
+how often it occurs. The weights therefore describe four bags, in which a term can occur more than
+once:
+
+| Bag | Members | Occurrences |
+| --- | --- | --- |
+| $\mathcal{Z}$ | targets $h(Z)$ | $\lambda_Z$ |
+| $\mathcal{D}$ | source terms $h(Y \mid X)$ | $w_{Y \mid X}$ |
+| $\mathcal{M}$ | monotonicity terms, with $X \subsetneq Y$ | $\mu_{X,Y}$ |
+| $\mathcal{S}$ | submodularity terms, with $X \perp Y$ | $\sigma_{X,Y}$ |
+
+We write $\lvert \mathcal{Z} \rvert$ for the number of members of $\mathcal{Z}$, counted with
+repetition, and similarly for the other bags.
+
+With bags, the identity form reads
+
+$$\sum_{Z \in \mathcal{Z}} h(Z) = \sum_{(Y \mid X) \in \mathcal{D}} h(Y \mid X) -
+\sum_{(X, Y) \in \mathcal{M}} \bigl( h(Y) - h(X) \bigr) -
+\sum_{(X, Y) \in \mathcal{S}} \bigl( h(X) + h(Y) - h(X \cup Y) - h(X \cap Y) \bigr)$$
+
+for every set function $h$ with $h(\emptyset) = 0$ (`Balanced`).
+
+The witness of the inequality is now the pair of bags $(\mathcal{M}, \mathcal{S})$. One inequality
+can have several witnesses, so an integral inequality is always given together with a specific one.
+The size of the witness matters below, where it bounds the length of a proof sequence.
+
+> **Theorem** (`isShannonFlowInequality_iff_exists_integral`). Let $\lambda, w \ge 0$ be rational
+> with $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow inequality if and only if, for some
+> integer $N \ge 1$, the weights $N\lambda$ and $Nw$ have an integral form.
+
+Here $N$ is a common denominator of $\lambda$, $w$ and a rational witness $(\mu, \sigma)$ together.
+It equals $\sum_Z N\lambda_Z$, which is the size $\lvert \mathcal{Z} \rvert$ of the bag of targets
+in the integral form (`sum_targets_eq`).
+
+### The size of a witness
+
+Let $n = \lvert V \rvert$.
+
+> **Theorem** (`ShannonFlow.sum_witness_le`). Every witness $(\mu, \sigma)$ of a Shannon-flow
+> inequality satisfies
+>
+> $$\lVert \mu \rVert_1 + \lVert \sigma \rVert_1 \le \binom{n+1}{2} \lVert w \rVert_1$$
+
+> **Theorem** (`IsIntegralShannonFlow.sum_witness_le`). Every witness $(\mathcal{M}, \mathcal{S})$
+> of an integral Shannon-flow inequality satisfies
+>
+> $$\lvert \mathcal{M} \rvert + \lvert \mathcal{S} \rvert
+> \le \binom{n+1}{2} \lvert \mathcal{D} \rvert$$
+
+The proof evaluates the identity form at one set function that is quadratic in $\lvert X \rvert$.
+This is inspired by [[2](#ref-2)], which uses $\lvert X \rvert^2$ to bound the witness in terms of
+$\lVert \lambda \rVert_1$, after changing the inequality.
+
+It remains to bound the integer $N$ that turns a rational inequality into an integral one.
+
+> **Theorem** (`IsShannonFlowInequality.exists_small_integral`). Let $N_0$ be a common denominator
+> of the rational weights $\lambda$ and $w$ of a Shannon-flow inequality. Then there is an integral
+> form with
+>
+> $$N \le N_0 \cdot (2^n - 1)!$$
+>
+> whose witness has at most $2^n - 1$ nonzero weights and satisfies the bound above.
+
+In particular, $\log_2 N \le \log_2 N_0 + n 2^n$. A similar bound, with the same argument, is in
+[[2](#ref-2)]. The theorem follows from a lemma about linear systems.
+
+> **Lemma** (`exists_nat_solution`). Let $A$ be a matrix with $m$ rows and entries $-1$, $0$ or $1$,
+> and let $b$ be an integral vector. If $Ax = b$ has a solution $x \ge 0$, then for some integer $d$
+> with $1 \le d \le m!$, the system $Ay = d b$ has a solution $y$ in natural numbers with at most
+> $m$ nonzero entries.
+
+The proof has three steps.
+
+1. There is a solution $z \ge 0$ of $Az = b$ for which the columns of $A$ with nonzero weight are
+   linearly independent (`exists_basic_solution`). This is Carathéodory's theorem for cones.
+2. Such a solution has at most $m$ nonzero entries (`card_support_le_of_linearIndepOn`).
+3. By Cramer's rule, $d z$ is integral for some integer $d$ with $1 \le d \le m!$
+   (`exists_integral_multiple`). Take $y = d z$.
+
+The factor $d$ is needed. For example, $3 x_1 + 2 x_2 = 1$ has a solution $x \ge 0$, but none in
+natural numbers. Here $m! = 1$, so the bound on $d$ also needs the assumption on the entries of $A$.
+
+To bound $N$, apply the lemma to the balance equations multiplied by $N_0$. There is one equation
+for each nonempty subset of $V$, so $m = 2^n - 1$, and the unknowns are the weights of the witness.
+
+## Proof sequences
+
+### Proof steps
+
+A *proof sequence* (`IsProofSequence`) rewrites a bag of terms $h(Y \mid X)$ by the following
+steps (`ProofStep`). No step increases the total value. Proof sequences with these steps are from
+[[2](#ref-2)].
+
+| Step | Replaces | By |
+| --- | --- | --- |
+| decomposition | $h(X \cup Y)$ | $h(X) + h(Y \mid X)$ |
+| composition | $h(X) + h(Y \mid X)$ | $h(X \cup Y)$ |
+| monotonicity | $h(X \cup Y)$ | $h(X)$ |
+| submodularity | $h(Y \mid X)$ | $h(Y \mid X \cup Z)$ |
+
+It proves a Shannon-flow inequality when it turns the bag of source terms into a bag that contains
+every target (`Proves`). The inequality then holds for every polymatroid (`Proves.sum_le`).
+
+### Existence
+
+> **Theorem** (`exists_isIntegralShannonFlow_iff_exists_proves`). Let $\mathcal{D}$ be a bag of
+> source terms and $\mathcal{Z}$ a nonempty bag of nonempty targets. There is a proof sequence
+> converting $\mathcal{D}$ to a bag that contains $\mathcal{Z}$ if and only if $\mathcal{D}$ and
+> $\mathcal{Z}$ form an integral Shannon-flow inequality for some witness
+> $(\mathcal{M}, \mathcal{S})$.
+
+> **Theorem** (`IsIntegralShannonFlow.exists_proves`). Every integral Shannon-flow inequality with
+> source terms $\mathcal{D}$ and witness $(\mathcal{M}, \mathcal{S})$, in which $\emptyset$ is not a
+> target, has a proof sequence with at most
+>
+> $$\lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 3 \lvert \mathcal{S} \rvert$$
+>
+> steps.
+
+The theorems and their proof follow [[7](#ref-7)]. An earlier version is in [[2](#ref-2)]. The steps
+are found in rounds.
+
+> **Lemma** (`IsIntegralShannonFlow.exists_round`). Let $\mathcal{D}$ and $\mathcal{Z}$ form an
+> integral Shannon-flow inequality with witness $(\mathcal{M}, \mathcal{S})$, where $\emptyset$ is
+> not a target. If $\mathcal{D}$ does not yet contain every target, then there are $k$ steps, where
+> $1 \le k \le 2$, that turn $\mathcal{D}$ into a new bag $\mathcal{D}'$. The bags $\mathcal{D}'$
+> and $\mathcal{Z}$ again form an integral Shannon-flow inequality, with a new witness
+> $(\mathcal{M}', \mathcal{S}')$ such that
+>
+> $$\lvert \mathcal{D}' \rvert + \lvert \mathcal{M}' \rvert + 3 \lvert \mathcal{S}' \rvert
+> \le \lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 3 \lvert \mathcal{S} \rvert - k$$
+
+The next round starts from $\mathcal{D}'$. Adding up all rounds gives the bound on the total number
+of steps.
+
+A round first sets aside the targets that are already in $\mathcal{D}$, together with their copies
+in $\mathcal{D}$. The remaining source terms and targets still form an integral Shannon-flow
+inequality, and at least one target remains. Then there is an unconditional source term $h(W)$ with
+$W \ne \emptyset$ (`Balanced.exists_unconditional`).
+
+The round picks such a source term $h(W)$. It is not a target, since it would have been set aside.
+So some other term of the identity must cancel $h(W)$ (`Balanced.cancel`), and that term determines
+the steps:
+
+| Cancelling term | Steps |
+| --- | --- |
+| source term $h(Y \mid W)$ | compose it with $h(W)$ to get $h(W \cup Y)$ |
+| monotonicity from $W$ down to $X$ | replace $h(W)$ by $h(X)$ |
+| submodularity of $W$ and $J$ | decompose $h(W)$ into $h(W \cap J) + h(W \mid W \cap J)$, then turn the second term into $h(W \mid J)$ |
+
+> **Corollary** (`isShannonFlowInequality_iff_exists_proves`). Let $\lambda, w \ge 0$ be rational
+> with $\lVert \lambda \rVert_1 = 1$ and $\lambda_\emptyset = 0$. They give a Shannon-flow
+> inequality if and only if some positive integer multiple of it has a proof sequence.
+
+### The Reset Lemma
+
+> **Reset Lemma** (`IsIntegralShannonFlow.reset`). Take an integral Shannon-flow inequality with
+> source terms $\mathcal{D}$, targets $\mathcal{Z}$ and witness $(\mathcal{M}, \mathcal{S})$, and
+> drop an unconditional source term $h(W)$. Then there are source terms
+> $\mathcal{D}' \subseteq \mathcal{D} - \lbrace W \rbrace$ and targets
+> $\mathcal{Z}' \subseteq \mathcal{Z}$ with
+> $\lvert \mathcal{Z}' \rvert \ge \lvert \mathcal{Z} \rvert - 1$ that again form an integral
+> Shannon-flow inequality, unless no target is left. The quantity
+>
+> $$\lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 2 \lvert \mathcal{S} \rvert$$
+>
+> goes down by at least one, and $\lvert \mathcal{S} \rvert$ does not grow.
+
+So the bound on the number of proof steps, which has the factor 3 instead of 2, also goes down.
+
+The Reset Lemma is from [[3](#ref-3)]. The form given here, which also bounds the size of the new
+witness, follows [[7](#ref-7)].
+
+## Lengths of proof sequences
+
+This section bounds the number of steps that are enough to prove a Shannon-flow inequality. Let
+$n = \lvert V \rvert$.
+
+| Inequality | Steps that are enough |
+| --- | --- |
+| integral, with witness $(\mathcal{M}, \mathcal{S})$ | $\lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 3 \lvert \mathcal{S} \rvert$ |
+| integral, in terms of $\mathcal{D}$ only | $\bigl(1 + 3 \binom{n+1}{2}\bigr) \lvert \mathcal{D} \rvert$ |
+
+In both rows, the number of steps grows with the weights, since a source term occurs as often as its
+weight says.
+
+The rows are based on these papers:
+
+- The first row follows [[7](#ref-7)]. An earlier version is in [[2](#ref-2)].
+- The second row combines the first one with a bound on the size of a witness, which is inspired by
+  [[2](#ref-2)].
+
+### Integral inequalities
+
+> **Theorem** (`IsIntegralShannonFlow.exists_short_proof`). Every integral Shannon-flow inequality
+> in which $\emptyset$ is not a target has a proof sequence with at most
+>
+> $$\left(1 + 3 \binom{n+1}{2}\right) \lvert \mathcal{D} \rvert$$
+>
+> steps.
+
+This combines two results stated above: the number of steps for a given witness, under
+[Existence](#existence), and the bound on $\lvert \mathcal{M} \rvert + \lvert \mathcal{S} \rvert$,
+under [The size of a witness](#the-size-of-a-witness).
+
 ## Files
 
 - [Basic.lean](Basic.lean): the definition, conditional values and conic combinations.
@@ -207,6 +440,15 @@ This is the classical form.
 - [ShannonInequality.lean](ShannonInequality.lean): Shannon inequalities.
 - [Farkas.lean](Farkas.lean): Farkas' lemma and witnesses of Shannon inequalities.
 - [ShannonFlow.lean](ShannonFlow.lean): Shannon-flow inequalities and flow balance.
+- [RationalWitness.lean](RationalWitness.lean): rational weights for rational inequalities.
+- [IntegralFlow.lean](IntegralFlow.lean): integral Shannon-flow inequalities.
+- [ProofSequence.lean](ProofSequence.lean): proof steps and proof sequences.
+- [IdentityForm.lean](IdentityForm.lean): integral inequalities as identities between bags.
+- [ProofSequenceExistence.lean](ProofSequenceExistence.lean): integral Shannon-flow inequalities
+  are the ones with a proof sequence.
+- [IntegralSolution.lean](IntegralSolution.lean): small integral solutions of linear systems.
+- [WitnessSize.lean](WitnessSize.lean): the size of a witness and the common denominator.
+- [Reset.lean](Reset.lean): the Reset Lemma.
 - [Shearer.lean](Shearer.lean): Shearer's lemma.
 
 ## References
@@ -223,3 +465,5 @@ This is the classical form.
 5. <a id="ref-5"></a>A. Schrijver. *Theory of Linear and Integer Programming*. Wiley, 1986.
 6. <a id="ref-6"></a>R. P. Stanley. *Enumerative Combinatorics*, volume 1, second edition. Cambridge
    University Press, 2012.
+7. <a id="ref-7"></a>M. Abo Khamis, H. Q. Ngo, and D. Suciu. PANDAExpress: A simpler and faster
+   PANDA algorithm. 2025. [arXiv:2512.10217](https://arxiv.org/abs/2512.10217).

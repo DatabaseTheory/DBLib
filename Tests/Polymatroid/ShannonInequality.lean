@@ -7,6 +7,7 @@ module
 
 import DBLib.Polymatroid.Instances
 import DBLib.Polymatroid.Farkas
+import DBLib.Polymatroid.RationalWitness
 import DBLib.Polymatroid.ShannonInequality
 import Lean
 import Mathlib.Algebra.BigOperators.Fin
@@ -69,6 +70,18 @@ example : ∃ μ σ : Finset (Fin 3) → Finset (Fin 3) → ℝ,
         ∑ X, ∑ Y, σ X Y * (h X + h Y - h (X ∪ Y) - h (X ∩ Y)) :=
   isShannonInequality_iff_exists_witness.mp (isShannonInequality_mono (by decide))
 
+/- With rational coefficients, the weights are rational and the identity is still about real `h`. -/
+example (X Y : Finset (Fin 3)) (hXY : X ⊆ Y) : ∃ μ σ : Finset (Fin 3) → Finset (Fin 3) → ℚ,
+    IsWitnessWeights μ σ ∧ ∀ h : Finset (Fin 3) → ℝ,
+      ∑ Z, (((if Z = Y then 1 else 0) - (if Z = X then 1 else 0) : ℚ) : ℝ) * (h Z - h ∅) =
+        ∑ X, ∑ Y, (μ X Y : ℝ) * (h Y - h X) +
+        ∑ X, ∑ Y, (σ X Y : ℝ) * (h X + h Y - h (X ∪ Y) - h (X ∩ Y)) := by
+  refine isShannonInequality_iff_exists_rat_witness.mp ?_
+  convert isShannonInequality_mono hXY using 1
+  ext Z
+  simp only [Pi.sub_apply, Pi.single_apply, Rat.cast_sub, apply_ite (Rat.cast : ℚ → ℝ),
+    Rat.cast_one, Rat.cast_zero]
+
 /- A witness proves an inequality. Here one submodularity inequality has unit weight. -/
 example : IsShannonInequality (fun X : Finset (Fin 2) =>
     if X = {0} then 1 else if X = {1} then 1 else if X = {0, 1} then -1 else 0) := by
@@ -105,7 +118,9 @@ run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.isShannonInequality_mono, `Polymatroid.isShannonInequality_submodular,
       `Polymatroid.IsShannonInequality.conic, `Polymatroid.farkas, `Polymatroid.farkas_iff_mem_hull,
-      `Polymatroid.isShannonInequality_iff_exists_witness] do
+      `Polymatroid.isShannonInequality_iff_exists_witness, `Polymatroid.exists_witness,
+      `Polymatroid.isShannonInequality_iff_exists_rat_witness,
+      `Polymatroid.isShannonFlowInequality_iff_exists_rat_excess_eq] do
     unless env.contains n do
       throwError "missing: {n}"
     for a in (← Lean.collectAxioms n) do
