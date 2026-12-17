@@ -290,9 +290,27 @@ It remains to bound the integer $N$ that turns a rational inequality into an int
 >
 > whose witness has at most $2^n - 1$ nonzero weights and satisfies the bound above.
 
-In particular, $\log_2 N \le \log_2 N_0 + n 2^n$. The proof applies Cramer's rule to the balance
-equations, which have one equation for each nonempty subset of $V$ (`exists_nat_solution`). A
-similar bound, with the same argument, is in [[2](#ref-2)].
+In particular, $\log_2 N \le \log_2 N_0 + n 2^n$. A similar bound, with the same argument, is in
+[[2](#ref-2)]. The theorem follows from a lemma about linear systems.
+
+> **Lemma** (`exists_nat_solution`). Let $A$ be a matrix with $m$ rows and entries $-1$, $0$ or $1$,
+> and let $b$ be an integral vector. If $Ax = b$ has a solution $x \ge 0$, then for some integer $d$
+> with $1 \le d \le m!$, the system $Ay = d b$ has a solution $y$ in natural numbers with at most
+> $m$ nonzero entries.
+
+The proof has three steps.
+
+1. There is a solution $z \ge 0$ of $Az = b$ for which the columns of $A$ with nonzero weight are
+   linearly independent (`exists_basic_solution`). This is Carathéodory's theorem for cones.
+2. Such a solution has at most $m$ nonzero entries (`card_support_le_of_linearIndepOn`).
+3. By Cramer's rule, $d z$ is integral for some integer $d$ with $1 \le d \le m!$
+   (`exists_integral_multiple`). Take $y = d z$.
+
+The factor $d$ is needed. For example, $3 x_1 + 2 x_2 = 1$ has a solution $x \ge 0$, but none in
+natural numbers. Here $m! = 1$, so the bound on $d$ also needs the assumption on the entries of $A$.
+
+To bound $N$, apply the lemma to the balance equations multiplied by $N_0$. There is one equation
+for each nonempty subset of $V$, so $m = 2^n - 1$, and the unknowns are the weights of the witness.
 
 ## Proof sequences
 

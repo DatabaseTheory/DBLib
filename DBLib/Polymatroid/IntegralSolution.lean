@@ -13,22 +13,30 @@ import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
-Small integral solutions of linear systems. Suppose that a system
-`A x = b` with integer data has a nonnegative solution `x`,
-and that every entry of `A` is `-1`, `0` or `1`. If `A` has `m`
-rows, then some positive multiple `d b` with `d ≤ m!` has a
-solution in natural numbers, with at most `m` nonzero entries.
+Small integral solutions of linear systems. Let `A x = b` be a
+system with integer data and `m` rows, and suppose that it has a
+solution `x ≥ 0`. We look for a small multiple `d b` for which
+there is a solution in natural numbers. The steps are as follows.
 
-The proof first makes the solution basic: while the columns used
-by the solution are linearly dependent, moving along a dependence
-removes one of them. Independent columns are completed to a
-square matrix by unit vectors. Cramer's rule then writes the
-solution as integers divided by the determinant, which is at
-most `m!`.
+1. There is a solution `z ≥ 0` for which the columns of `A` with
+   nonzero weight are linearly independent.
+2. Such a solution has at most `m` nonzero entries.
+3. If every entry of `A` is `-1`, `0` or `1`, then `d z` is
+   integral for some positive `d ≤ m!`. This is Cramer's rule,
+   where `d` is the absolute value of a determinant.
+4. So `y = d z` is a solution of `A y = d b` in natural numbers,
+   with at most `m` nonzero entries.
+
+The factor `d` is needed. The equation `3 x₁ + 2 x₂ = 1` has a
+solution `x ≥ 0`, but none in natural numbers. It also shows that
+the bound `d ≤ m!` needs the assumption on the entries of `A`,
+since here `m! = 1`.
 
 Key declarations:
 
 * `Polymatroid.exists_basic_solution`
+* `Polymatroid.card_support_le_of_linearIndepOn`
+* `Polymatroid.exists_integral_multiple`
 * `Polymatroid.exists_nat_solution`
 -/
 
@@ -100,31 +108,34 @@ public theorem exists_basic_solution {K E ι : Type*} [Field K] [LinearOrder K]
     sub_zero]
 
 /--
-Small integral solutions. Let `A x = b` be a system with integer
-data and `m` rows, and let every entry of `A` be `-1`, `0` or
-`1`. If it has a nonnegative solution `x`, then for some positive
-`d ≤ m!` the system `A y = d b` has a solution in natural numbers
-with at most `m` nonzero entries, which are nonzero in `x` too.
+If the vectors with nonzero weight are linearly independent, then
+at most `m` weights are nonzero, where `m` is the dimension.
 -/
-public theorem exists_nat_solution {K m ι : Type*} [Field K] [LinearOrder K]
+public theorem card_support_le_of_linearIndepOn {K m ι : Type*} [Field K] [DecidableEq K]
+    [Fintype m] [Fintype ι] {v : ι → m → K} {z : ι → K}
+    (hInd : LinearIndepOn K v {j | z j ≠ 0}) :
+    (Finset.univ.filter fun j => z j ≠ 0).card ≤ Fintype.card m := by
+  have h := LinearIndependent.fintype_card_le_finrank hInd
+  rwa [Module.finrank_fintype_fun_eq_card, Fintype.card_subtype] at h
+
+/--
+Let `A z = b` be a system with integer data and `m` rows, and let
+every entry of `A` be `-1`, `0` or `1`. If the columns of `A` with
+nonzero weight in `z` are linearly independent, then `d z` is
+integral for some positive `d ≤ m!`.
+-/
+public theorem exists_integral_multiple {K m ι : Type*} [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] [Fintype m] [Fintype ι] {A : Matrix m ι ℤ}
-    (hA : ∀ i j, |A i j| ≤ 1) {b : m → ℤ} {x : ι → K} (hx : ∀ j, 0 ≤ x j)
-    (hAx : ∀ i, ∑ j, (A i j : K) * x j = b i) :
-    ∃ (d : ℕ) (y : ι → ℕ), 0 < d ∧ d ≤ (Fintype.card m)! ∧
-      (∀ i, ∑ j, A i j * (y j : ℤ) = d * b i) ∧
-      (Finset.univ.filter fun j => y j ≠ 0).card ≤ Fintype.card m ∧ ∀ j, x j = 0 → y j = 0 := by
+    (hA : ∀ i j, |A i j| ≤ 1) {b : m → ℤ} {z : ι → K}
+    (hAz : ∀ i, ∑ j, (A i j : K) * z j = b i)
+    (hInd : LinearIndepOn K (fun j i => (A i j : K)) {j | z j ≠ 0}) :
+    ∃ d : ℕ, 0 < d ∧ d ≤ (Fintype.card m)! ∧ ∀ j, ∃ k : ℤ, (k : K) = d * z j := by
   classical
-  obtain ⟨z, hz, hzSum, hzInd, hzx⟩ := exists_basic_solution (fun j i => (A i j : K)) hx
-  have hAz : ∀ i, ∑ j, (A i j : K) * z j = b i := fun i => by
-    have h := congrFun hzSum i
-    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at h
-    rw [← hAx i, Finset.sum_congr rfl fun j _ => mul_comm (A i j : K) (z j), h]
-    exact Finset.sum_congr rfl fun j _ => mul_comm _ _
   -- Complete the columns in use to a basis by unit vectors.
   let C : m → ι ⊕ m → ℤ := fun i => Sum.elim (A i) fun k => if i = k then 1 else 0
   let u : ι ⊕ m → m → K := fun p i => C i p
   obtain ⟨s, -, hsub, hspan, hs⟩ := exists_linearIndepOn_extension
-    (LinearIndepOn.image_of_comp Sum.inl u hzInd) (Set.subset_univ _)
+    (LinearIndepOn.image_of_comp Sum.inl u hInd) (Set.subset_univ _)
   have hTop : ⊤ ≤ Submodule.span K (Set.range fun p : s => u p) := by
     rw [← (Pi.basisFun K m).span_eq, Submodule.span_le]
     rintro _ ⟨k, rfl⟩
@@ -171,17 +182,7 @@ public theorem exists_nat_solution {K m ι : Type*} [Field K] [LinearOrder K]
     refine Eq.trans ?_ h.symm
     simp only [Matrix.mulVec, dotProduct, Int.cast_sum, Int.cast_mul, RingHom.mapMatrix_apply,
       Matrix.map_apply, eq_intCast]
-  have hNat : ∀ j, ∃ n : ℕ, (n : K) = B.det.natAbs * z j := fun j => by
-    by_cases hj : z j = 0
-    · exact ⟨0, by rw [hj, mul_zero, Nat.cast_zero]⟩
-    · let k := e.symm ⟨Sum.inl j, hsub ⟨j, hj, rfl⟩⟩
-      have hk : t k = z j := by
-        simp only [t, k, Equiv.apply_symm_apply, Sum.elim_inl]
-      refine ⟨((B.adjugate *ᵥ b) k).natAbs, ?_⟩
-      rw [Nat.cast_natAbs, Int.cast_abs, hCramer, hk, abs_mul, abs_of_nonneg (hz j),
-        Nat.cast_natAbs, Int.cast_abs]
-  choose y hy using hNat
-  refine ⟨B.det.natAbs, y, Int.natAbs_pos.mpr hDet, ?_, fun i => ?_, ?_, fun j hj => ?_⟩
+  refine ⟨B.det.natAbs, Int.natAbs_pos.mpr hDet, ?_, fun j => ?_⟩
   · have hB : ∀ i k, AbsoluteValue.abs (B i k) ≤ 1 := fun i k => by
       change |C i (e k)| ≤ 1
       rcases (e k : ι ⊕ m) with j | l
@@ -193,21 +194,56 @@ public theorem exists_nat_solution {K m ι : Type*} [Field K] [LinearOrder K]
     have h := Matrix.det_le hB
     rw [one_pow, nsmul_eq_mul, mul_one, AbsoluteValue.abs_apply, Int.abs_eq_natAbs] at h
     exact_mod_cast h
-  · have h : (∑ j, (A i j : K) * (y j : K)) = B.det.natAbs * b i := by
+  · by_cases hj : z j = 0
+    · exact ⟨0, by rw [hj, mul_zero, Int.cast_zero]⟩
+    · let k := e.symm ⟨Sum.inl j, hsub ⟨j, hj, rfl⟩⟩
+      have hk : t k = z j := by
+        simp only [t, k, Equiv.apply_symm_apply, Sum.elim_inl]
+      -- The determinant and its absolute value differ by a sign.
+      refine ⟨B.det.sign * (B.adjugate *ᵥ b) k, ?_⟩
+      rw [Int.cast_mul, hCramer, hk, ← mul_assoc, ← Int.cast_mul, Int.sign_mul_self_eq_natAbs,
+        Int.cast_natCast]
+
+/--
+Small integral solutions. Let `A x = b` be a system with integer
+data and `m` rows, and let every entry of `A` be `-1`, `0` or
+`1`. If it has a nonnegative solution `x`, then for some positive
+`d ≤ m!` the system `A y = d b` has a solution in natural numbers
+with at most `m` nonzero entries, which are nonzero in `x` too.
+-/
+public theorem exists_nat_solution {K m ι : Type*} [Field K] [LinearOrder K]
+    [IsStrictOrderedRing K] [Fintype m] [Fintype ι] {A : Matrix m ι ℤ}
+    (hA : ∀ i j, |A i j| ≤ 1) {b : m → ℤ} {x : ι → K} (hx : ∀ j, 0 ≤ x j)
+    (hAx : ∀ i, ∑ j, (A i j : K) * x j = b i) :
+    ∃ (d : ℕ) (y : ι → ℕ), 0 < d ∧ d ≤ (Fintype.card m)! ∧
+      (∀ i, ∑ j, A i j * (y j : ℤ) = d * b i) ∧
+      (Finset.univ.filter fun j => y j ≠ 0).card ≤ Fintype.card m ∧ ∀ j, x j = 0 → y j = 0 := by
+  obtain ⟨z, hz, hzSum, hzInd, hzx⟩ := exists_basic_solution (fun j i => (A i j : K)) hx
+  have hAz : ∀ i, ∑ j, (A i j : K) * z j = b i := fun i => by
+    have h := congrFun hzSum i
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at h
+    rw [← hAx i, Finset.sum_congr rfl fun j _ => mul_comm (A i j : K) (z j), h]
+    exact Finset.sum_congr rfl fun j _ => mul_comm _ _
+  obtain ⟨d, hd, hdLe, hInt⟩ := exists_integral_multiple hA hAz hzInd
+  -- The integers `d z` are nonnegative, so they are natural numbers.
+  have hNat : ∀ j, ∃ n : ℕ, (n : K) = d * z j := fun j => by
+    obtain ⟨k, hk⟩ := hInt j
+    have hk₀ : 0 ≤ k := Int.cast_nonneg_iff.mp (hk ▸ mul_nonneg d.cast_nonneg (hz j))
+    exact ⟨k.toNat, by rw [← hk, ← Int.cast_natCast, Int.toNat_of_nonneg hk₀]⟩
+  choose y hy using hNat
+  have hy₀ : ∀ j, z j = 0 → y j = 0 := fun j hj => by
+    have h := hy j
+    rw [hj, mul_zero] at h
+    exact_mod_cast h
+  refine ⟨d, y, hd, hdLe, fun i => ?_, ?_, fun j hj => hy₀ j (hzx j hj)⟩
+  · have h : (∑ j, (A i j : K) * (y j : K)) = d * b i := by
       rw [← hAz i, Finset.mul_sum]
       exact Finset.sum_congr rfl fun j _ => by rw [hy]; ring
     refine Int.cast_injective (α := K) ?_
     simp only [Int.cast_sum, Int.cast_mul, Int.cast_natCast]
     exact h
-  · rw [hCard, ← Set.toFinset_card, ← Finset.card_map Function.Embedding.inl]
-    refine Finset.card_le_card fun p hp => ?_
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hp
-    refine Set.mem_toFinset.mpr (hsub ⟨j, fun hz₀ => (Finset.mem_filter.mp hj).2 ?_, rfl⟩)
-    have h := hy j
-    rw [hz₀, mul_zero] at h
-    exact_mod_cast h
-  · have h := hy j
-    rw [hzx j hj, mul_zero] at h
-    exact_mod_cast h
+  · refine (Finset.card_le_card fun j hj => ?_).trans (card_support_le_of_linearIndepOn hzInd)
+    exact Finset.mem_filter.mpr
+      ⟨Finset.mem_univ j, fun h => (Finset.mem_filter.mp hj).2 (hy₀ j h)⟩
 
 end Polymatroid

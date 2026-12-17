@@ -14,9 +14,10 @@ import Mathlib.Tactic.NormNum
 /-!
 Ordinary-import clients of the bounds on integral witnesses. The
 system `x + y = y + z = x + z = 1` has no integral solution, but
-one of its multiples up to `3!` does. Over two variables, a
-Shannon-flow inequality with denominator three becomes integral
-after multiplying by at most `3 * 3!`.
+one of its multiples up to `3!` does. The bound fails for the
+system `3 x + 2 y = 1`, whose entries are too large. Over two
+variables, a Shannon-flow inequality with denominator three
+becomes integral after multiplying by at most `3 * 3!`.
 -/
 
 /- Regression modules intentionally export nothing. -/
@@ -38,6 +39,13 @@ example : ∃ (d : ℕ) (y : Fin 3 → ℕ), 0 < d ∧ d ≤ 6 ∧ 2 ∣ d ∧
   have h₂ : (1 : ℤ) * y 0 + 1 * y 1 + 0 * y 2 = d := (Fin.sum_univ_three _).symm.trans (hy 2)
   omega
 
+/- The bound `d ≤ m!` fails for other entries. With one equation, `m! = 1`. -/
+example : (∃ x : Fin 2 → ℚ, (∀ j, 0 ≤ x j) ∧ 3 * x 0 + 2 * x 1 = 1) ∧
+    ¬ ∃ (d : ℕ) (y : Fin 2 → ℕ), 0 < d ∧ d ≤ 1 ∧ 3 * y 0 + 2 * y 1 = d * 1 := by
+  refine ⟨⟨fun _ => 1 / 5, fun _ => by norm_num, by norm_num⟩, ?_⟩
+  rintro ⟨d, y, hd, hLe, h⟩
+  omega
+
 /- Denominator three over two variables. -/
 example {lam : Finset (Fin 2) → ℚ} {w : Finset (Fin 2) → Finset (Fin 2) → ℚ}
     (hSF : IsShannonFlowInequality (fun B => (lam B : ℝ)) (fun X Y => (w X Y : ℝ)))
@@ -53,7 +61,8 @@ example {lam : Finset (Fin 2) → ℚ} {w : Finset (Fin 2) → Finset (Fin 2) �
 /- Selected results rely on standard axioms only. -/
 run_meta do
   let env ← Lean.getEnv
-  for n in [`Polymatroid.exists_nat_solution,
+  for n in [`Polymatroid.exists_integral_multiple,
+      `Polymatroid.exists_nat_solution,
       `Polymatroid.IsShannonFlowInequality.exists_small_integral] do
     unless env.contains n do
       throwError "missing: {n}"
