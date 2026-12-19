@@ -65,7 +65,7 @@ private theorem Balanced.reset_aux (n : ℕ) : ∀ {𝒵 : Multiset (Finset V)}
     have h := hBal g hg
     simp only [Multiset.map_cons, Multiset.sum_cons, condVal, Finset.empty_union, hg] at h ⊢
     linarith
-  rcases hBal.cancel hW hW𝒵 with ⟨X, Y, ℳ₁, rfl, hUnion⟩ | ⟨J, 𝒮₁, h𝒮Card, h𝒮Val⟩ | ⟨Y, 𝒟₁, rfl⟩
+  rcases hBal.cancel hW hW𝒵 with ⟨X, Y, ℳ₁, rfl, hUnion⟩ | ⟨J, 𝒮₁, h𝒮Card, h𝒮Val, _⟩ | ⟨Y, 𝒟₁, rfl⟩
   · -- Continue with `h(X)`.
     have hBal₁ : Balanced 𝒵 (⟨∅, X⟩ ::ₘ 𝒟) ℳ₁ 𝒮 := fun g hg => by
       have h := hBal g hg
