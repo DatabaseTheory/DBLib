@@ -144,7 +144,7 @@ private theorem nullary_projection_heading (a : α) (c : Constant ι δ) :
     ((Heading.singleton a c.sort).project ∅
       (Finset.empty_subset _)).lookup b
   rw [Heading.lookup_empty, Heading.lookup_project]
-  exact (if_neg (Finset.notMem_empty b)).symm
+  exact (ite_eq_right (Finset.notMem_empty b)).symm
 
 /- A right-only constant supplies its bound witness. -/
 example (I : Instance Γ δ) (a : α) (c : Constant ι δ) :
@@ -182,14 +182,15 @@ example (I : Instance Γ δ) (a : α) (s : ι) (c d : δ s)
     (fun _ => c) ∈
       ((RAExpr.singleton a ⟨s, c⟩).select (.neg (.equalConst a ⟨s, d⟩))
         (negated_comparison_wf a s d)).witness.answer I := by
-  rw [RAExpr.witness_correct, RAExpr.eval_select]
+  erw [RAExpr.witness_correct, RAExpr.eval_select]
   apply (FinRelation.mem_select _ _ _).mpr
   constructor
   · rw [RAExpr.eval_singleton]
     exact Finset.mem_singleton_self _
-  · rw [Condition.sat_neg_iff, Condition.sat_equalConst_iff]
+  · erw [Condition.sat_neg_iff, Condition.sat_equalConst_iff]
     intro hValue
-    rw [SortedTuple.value?_of_mem _ a (Finset.mem_singleton_self _)] at hValue
+    erw [SortedTuple.value?_of_mem (H := Heading.singleton a s) _ a
+      (Finset.mem_singleton_self _)] at hValue
     exact hNe (eq_of_heq (Sigma.mk.inj (Option.some.inj hValue)).2)
 
 end
@@ -227,10 +228,10 @@ example (e : RAExpr Γ δ) (I : Instance Γ δ)
       ((r.union (RAExpr.empty r.heading) rfl).difference
         (RAExpr.empty r.heading) rfl).witness.answer I := by
   dsimp only
-  rw [RAExpr.witness_correct, RAExpr.eval_difference]
+  erw [RAExpr.witness_correct, RAExpr.eval_difference]
   apply (FinRelation.mem_difference _ _ _ _).mpr
   constructor
-  · rw [RAExpr.eval_union]
+  · erw [RAExpr.eval_union]
     apply (FinRelation.mem_union _ _ _ _).mpr
     left
     rw [RAExpr.eval_rename]

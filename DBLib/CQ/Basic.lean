@@ -262,6 +262,7 @@ public theorem IsSafe.finite_answers {q : CQ Γ δ V H} (hq : q.IsSafe)
       (⟨H.sort a, d⟩ : DataValue δ) ∈
           (⋃ A ∈ {A : Atom Γ δ | A.Holds I}, A.values) ∨
         q.head a = .const d}.Finite := by
+    rw [Set.ofPred_or]
     refine (hStored.preimage fun _ _ _ _ h => sigma_mk_injective h).union
       (Set.Subsingleton.finite fun c hc d hd => ?_)
     exact Term.const.inj ((show q.head a = .const c from hc).symm.trans hd)
