@@ -52,7 +52,7 @@ variable {ι : Type} {δ V : ι → Type}
 Decide term equality by comparing variables with variables
 and constants with constants.
 -/
-@[expose] public instance instDecidableEq {s : ι}
+public instance instDecidableEq {s : ι}
     [DecidableEq (V s)] [DecidableEq (δ s)] :
     DecidableEq (Term δ V s)
   | .var x, .var y =>
@@ -68,7 +68,7 @@ and constants with constants.
 Terms form a family of database domains. The default term
 of each sort is its default constant.
 -/
-@[expose, reducible] public instance interpretation
+@[reducible] public instance interpretation
     [Interpretation δ] [∀ s, DecidableEq (V s)] :
     Interpretation (Term δ V) where
   domain := fun _ =>

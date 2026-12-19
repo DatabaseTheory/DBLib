@@ -55,14 +55,14 @@ example (H : Heading α ι) (a : α) (s : ι)
 /- Projection preserves lookups on selected attributes. -/
 example (H : Heading α ι) (A : Finset α) (hAH : A ⊆ H.attrs)
     (a : α) (h : a ∈ A) : (H.project A hAH).lookup a = H.lookup a := by
-  rw [Heading.lookup_project, if_pos h]
+  rw [Heading.lookup_project, ite_eq_left h]
 
 /- Lookup laws characterize the empty projection. -/
 example (H : Heading α ι) :
     H.project ∅ (Finset.empty_subset _) = Heading.empty := by
   apply Heading.eq_of_lookup_eq
   intro a
-  rw [Heading.lookup_project, if_neg (Finset.notMem_empty a),
+  rw [Heading.lookup_project, ite_eq_right (Finset.notMem_empty a),
     Heading.lookup_empty]
 
 /- Sameness composition and symmetry support equality. -/
@@ -137,7 +137,7 @@ local instance : Interpretation testCarrier where
 /- The left heading gives attribute one the true sort. -/
 private abbrev leftHeading : Heading Nat Bool where
   attrs := {0, 1}
-  sort a := a.1 == 1
+  sort a := a.val == 1
 
 ------------------------------------------------------------
 -- Kernel Computation

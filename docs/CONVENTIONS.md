@@ -5,13 +5,18 @@ to depart from them. Project owners and reviewers may require revisions to enfor
 conventions. The [requirements](REQUIREMENTS.md) specify the rules that all contributions
 must satisfy before merging.
 
-Some conventions are easy to check, such as whether a module overview lists key declarations.
+Some conventions are easy to check, such as the length of a line.
 Others, such as whether a proof needs an introductory comment, require judgment.
 
 ## Organization and imports
 
 - Group definitions and results by subject.
+- For larger test suites, group related tests in a subdirectory such as
+  `Tests/RelCalc/ToRelAlg/`.
 - Prefer the narrowest imports that provide the declarations you need.
+- Avoid `import all`. When a result is needed outside its defining module, consider making
+  it part of the public API. Use `import all` only when closely related modules need to share
+  implementation details that should remain private to the library.
 
 ## Lean interfaces and proofs
 
@@ -25,12 +30,14 @@ Others, such as whether a proof needs an introductory comment, require judgment.
 - Register instances globally when they represent a canonical choice for the underlying type.
   Use local or scoped instances, notation, and simplification rules when their intended use is
   confined to a particular development.
+- Prefer `simp only` or `simpa only` when later steps rely on a particular simplified form.
 - When modifying an existing file, follow its established formatting.
 - Aim for lines of about 100 characters, breaking long lines at natural boundaries.
 
 ## Writing for readers
 
-- Include a short list of key declarations in each module overview.
+- Keep the list of key declarations short. Choose the definitions and results a reader
+  would need to start using the module.
 - When the main idea of a proof is not apparent from its statement and structure, briefly
   explain it in a preceding comment.
 - For a change that spans files, give the rationale in the issue or pull request and link

@@ -59,13 +59,13 @@ the heading.
 public theorem lookup_of_mem (H : Heading α ι) (a : α)
     (h : a ∈ H.attrs) :
     H.lookup a = some (H.sort ⟨a, h⟩) := by
-  simp only [lookup, dif_pos h]
+  simp only [lookup, dite_eq_left h]
 
 /-- Lookup returns nothing for an absent attribute. -/
 public theorem lookup_of_not_mem (H : Heading α ι) (a : α)
     (h : a ∉ H.attrs) :
     H.lookup a = none := by
-  simp only [lookup, dif_neg h]
+  simp only [lookup, dite_eq_right h]
 
 /-- Missing lookup results characterize absent names. -/
 public theorem lookup_eq_none_iff (H : Heading α ι) (a : α) :
@@ -131,9 +131,11 @@ public theorem lookup_singleton (a b : α) (s : ι) :
     (singleton a s).lookup b = if b = a then some s else none := by
   by_cases h : b = a
   · subst b
-    simp only [lookup, singleton, Finset.mem_singleton_self, dif_pos, ite_true]
-  · simp only [lookup, singleton, Finset.mem_singleton, h,
-      dite_false, ite_false]
+    rw [lookup_of_mem, ite_eq_left rfl]
+    · rfl
+    · exact Finset.mem_singleton_self _
+  · rw [lookup_of_not_mem, ite_eq_right h]
+    exact fun hMem => h (Finset.mem_singleton.mp hMem)
 
 /-- The singleton's named attribute has its given sort. -/
 public theorem lookup_singleton_self (a : α) (s : ι) :
@@ -150,7 +152,7 @@ of its attributes.
     (hAH : A ⊆ H.attrs) :
     Heading α ι where
   attrs := A
-  sort := fun a => H.sort ⟨a.1, hAH a.2⟩
+  sort := fun a => H.sort ⟨a.val, hAH a.property⟩
 
 /-- Projection has exactly the selected attributes. -/
 public theorem project_attrs (H : Heading α ι) (A : Finset α)
@@ -159,15 +161,16 @@ public theorem project_attrs (H : Heading α ι) (A : Finset α)
 /-- Projection preserves each selected attribute sort. -/
 public theorem project_sort (H : Heading α ι) (A : Finset α)
     (hAH : A ⊆ H.attrs) (a : A) :
-    (H.project A hAH).sort a = H.sort ⟨a.1, hAH a.2⟩ := rfl
+    (H.project A hAH).sort a = H.sort ⟨a.val, hAH a.property⟩ := rfl
 
 /-- Projection retains only lookups in the selected set. -/
 public theorem lookup_project (H : Heading α ι) (A : Finset α)
     (hAH : A ⊆ H.attrs) (a : α) :
     (H.project A hAH).lookup a = if a ∈ A then H.lookup a else none := by
   by_cases h : a ∈ A
-  · simp only [lookup, project, dif_pos h, dif_pos (hAH h), if_pos h]
-  · simp only [lookup, project, dif_neg h, if_neg h]
+  · rw [lookup_of_mem _ _ h, ite_eq_left h, lookup_of_mem _ _ (hAH h)]
+    rfl
+  · rw [lookup_of_not_mem _ _ h, ite_eq_right h]
 
 /-- Selecting every attribute leaves the heading intact. -/
 public theorem project_self (H : Heading α ι) :
@@ -192,9 +195,10 @@ preserving its domain sort.
     Heading α ι where
   attrs := insert target (H.attrs.erase source)
   sort := fun a =>
-    if h : a.1 = target then H.sort ⟨source, hSource⟩
-    else H.sort ⟨a.1,
-      (Finset.mem_erase.mp ((Finset.mem_insert.mp a.2).resolve_left h)).2⟩
+    if h : a.val = target then H.sort ⟨source, hSource⟩
+    else H.sort ⟨a.val,
+      (Finset.mem_erase.mp
+        ((Finset.mem_insert.mp a.property).resolve_left h)).2⟩
 
 /--
 Form the union heading, taking the left sort on shared
@@ -203,10 +207,10 @@ attributes.
 @[expose] public def join (H K : Heading α ι) : Heading α ι where
   attrs := H.attrs ∪ K.attrs
   sort := fun a =>
-    if hH : a.1 ∈ H.attrs then
-      H.sort ⟨a.1, hH⟩
+    if hH : a.val ∈ H.attrs then
+      H.sort ⟨a.val, hH⟩
     else
-      K.sort ⟨a.1, (Finset.mem_union.mp a.2).resolve_left hH⟩
+      K.sort ⟨a.val, (Finset.mem_union.mp a.property).resolve_left hH⟩
 
 /--
 Evidence that two headings have matching attributes
@@ -220,7 +224,7 @@ public structure Same (H K : Heading α ι) : Type where
   /-- Corresponding attributes have the same sort. -/
   sort_eq :
     ∀ a : H.attrs,
-      H.sort a = K.sort ⟨a.1, left_subset a.2⟩
+      H.sort a = K.sort ⟨a.val, left_subset a.property⟩
 
 /--
 Evidence that shared attribute names have the same sort
@@ -230,8 +234,8 @@ public structure Compatible (H K : Heading α ι) : Type where
   /-- Shared attributes have equal sorts. -/
   sort_eq :
     ∀ a : {a : α // a ∈ H.attrs ∩ K.attrs},
-      H.sort ⟨a.1, (Finset.mem_inter.mp a.2).1⟩ =
-        K.sort ⟨a.1, (Finset.mem_inter.mp a.2).2⟩
+      H.sort ⟨a.val, (Finset.mem_inter.mp a.property).1⟩ =
+        K.sort ⟨a.val, (Finset.mem_inter.mp a.property).2⟩
 
 /-- Matching attributes and sorts make headings equal. -/
 public theorem Same.eq
@@ -262,8 +266,8 @@ public theorem eq_of_lookup_eq {H K : Heading α ι}
       ((hLookup a).trans (lookup_of_mem K a h))).choose
   apply Same.eq ⟨hHK, hKH, ?_⟩
   intro a
-  exact Option.some.inj ((lookup_of_mem H a.1 a.2).symm.trans
-    ((hLookup a.1).trans (lookup_of_mem K a.1 (hHK a.2))))
+  exact Option.some.inj ((lookup_of_mem H a.val a.property).symm.trans
+    ((hLookup a.val).trans (lookup_of_mem K a.val (hHK a.property))))
 
 /-- Every heading has sameness evidence with itself. -/
 public def Same.refl (H : Heading α ι) : Same H H where
@@ -275,7 +279,8 @@ public def Same.refl (H : Heading α ι) : Same H H where
 public def Same.symm {H K : Heading α ι} (hSame : Same H K) : Same K H where
   left_subset := hSame.right_subset
   right_subset := hSame.left_subset
-  sort_eq := fun a => (hSame.sort_eq ⟨a.1, hSame.right_subset a.2⟩).symm
+  sort_eq := fun a =>
+    (hSame.sort_eq ⟨a.val, hSame.right_subset a.property⟩).symm
 
 /-- Sameness evidence composes across three headings. -/
 public def Same.trans {H K H₁ : Heading α ι}
@@ -283,7 +288,7 @@ public def Same.trans {H K H₁ : Heading α ι}
   left_subset := hHK.left_subset.trans hKH₁.left_subset
   right_subset := hKH₁.right_subset.trans hHK.right_subset
   sort_eq := fun a => (hHK.sort_eq a).trans
-    (hKH₁.sort_eq ⟨a.1, hHK.left_subset a.2⟩)
+    (hKH₁.sort_eq ⟨a.val, hHK.left_subset a.property⟩)
 
 /-- Every heading agrees with itself on shared sorts. -/
 public def Compatible.refl (H : Heading α ι) : Compatible H H where
@@ -293,7 +298,7 @@ public def Compatible.refl (H : Heading α ι) : Compatible H H where
 public def Compatible.symm {H K : Heading α ι}
     (hCompatible : Compatible H K) : Compatible K H where
   sort_eq := fun a => (hCompatible.sort_eq
-    ⟨a.1, Finset.mem_inter.mpr (Finset.mem_inter.mp a.2).symm⟩).symm
+    ⟨a.val, Finset.mem_inter.mpr (Finset.mem_inter.mp a.property).symm⟩).symm
 
 /--
 A renamed heading replaces its source attribute name.
@@ -320,7 +325,7 @@ public theorem lookup_rename_target
     (hSource : source ∈ H.attrs) (hTarget : target ∉ H.attrs) :
     (H.rename hSource hTarget).lookup target =
       some (H.sort ⟨source, hSource⟩) := by
-  simp only [lookup, rename, Finset.mem_insert_self, dif_pos]
+  simp only [lookup, rename, Finset.mem_insert_self, dite_eq_left]
 
 /--
 The old source is absent after renaming to a fresh name.
@@ -333,7 +338,7 @@ public theorem lookup_rename_source
     intro hEq
     exact hTarget (hEq ▸ hSource)
   simp only [lookup, rename, Finset.mem_insert, Finset.mem_erase,
-    hNe, ne_eq, not_true_eq_false, false_and, or_self, dif_neg,
+    hNe, ne_eq, not_true_eq_false, false_and, or_self, dite_eq_right,
     not_false_eq_true]
 
 /--
@@ -347,9 +352,9 @@ public theorem lookup_rename_of_ne
   by_cases hMem : a ∈ H.attrs
   · simp only [lookup, rename, Finset.mem_insert,
       Finset.mem_erase, hTargetNe, ne_eq, hSourceNe, hMem, not_false_eq_true,
-      true_and, or_true, dif_pos, dif_neg]
+      true_and, or_true, dite_eq_left, dite_eq_right]
   · simp only [lookup, rename, Finset.mem_insert,
-      Finset.mem_erase, hTargetNe, hMem, and_false, or_self, dif_neg,
+      Finset.mem_erase, hTargetNe, hMem, and_false, or_self, dite_eq_right,
       not_false_eq_true]
 
 /-- Join uses the union of its headings' attribute sets. -/
@@ -381,17 +386,17 @@ Join retains the sort from its left input when present.
 public theorem lookup_join_of_mem_left
     (H K : Heading α ι) {a : α} (hMem : a ∈ H.attrs) :
     (H.join K).lookup a = H.lookup a := by
-  simp only [lookup, join, Finset.mem_union, hMem, true_or, dif_pos]
+  simp only [lookup, join, Finset.mem_union, hMem, true_or, dite_eq_left]
 
 /-- Outside the left input, join reads the right input. -/
 public theorem lookup_join_of_not_mem_left
     (H K : Heading α ι) {a : α} (hMem : a ∉ H.attrs) :
     (H.join K).lookup a = K.lookup a := by
   by_cases hK : a ∈ K.attrs
-  · simp only [lookup, join, Finset.mem_union, hMem, hK, or_true, dif_pos,
-      not_false_eq_true, dif_neg]
+  · simp only [lookup, join, Finset.mem_union, hMem, hK, or_true, dite_eq_left,
+      not_false_eq_true, dite_eq_right]
   · simp only [lookup, join, Finset.mem_union, hMem, hK, or_self,
-      not_false_eq_true, dif_neg]
+      not_false_eq_true, dite_eq_right]
 
 /-- A compatible join retains every right input sort. -/
 public theorem lookup_join_of_mem_right
@@ -400,7 +405,7 @@ public theorem lookup_join_of_mem_right
     (H.join K).lookup a = K.lookup a := by
   by_cases hH : a ∈ H.attrs
   · rw [lookup_join_of_mem_left H K hH]
-    simp only [lookup, dif_pos hH, dif_pos hMem]
+    simp only [lookup, dite_eq_left hH, dite_eq_left hMem]
     exact congrArg some
       (hCompatible.sort_eq ⟨a, Finset.mem_inter.mpr ⟨hH, hMem⟩⟩)
   · exact lookup_join_of_not_mem_left H K hH
@@ -424,7 +429,7 @@ attributes and sorts match.
     if hKH : K.attrs ⊆ H.attrs then
       if hSort :
           ∀ a : H.attrs,
-            H.sort a = K.sort ⟨a.1, hHK a.2⟩ then
+            H.sort a = K.sort ⟨a.val, hHK a.property⟩ then
         some ⟨hHK, hKH, hSort⟩
       else
         none
@@ -441,8 +446,8 @@ shared-sort equalities.
     Option (Compatible H K) :=
   if hSort :
       ∀ a : {a : α // a ∈ H.attrs ∩ K.attrs},
-        H.sort ⟨a.1, (Finset.mem_inter.mp a.2).1⟩ =
-          K.sort ⟨a.1, (Finset.mem_inter.mp a.2).2⟩ then
+        H.sort ⟨a.val, (Finset.mem_inter.mp a.property).1⟩ =
+          K.sort ⟨a.val, (Finset.mem_inter.mp a.property).2⟩ then
     some ⟨hSort⟩
   else
     none
@@ -455,8 +460,9 @@ public theorem same?_complete
     {H K : Heading α ι}
     (hSame : Same H K) :
     (same? H K).isSome = true := by
-  simp only [same?, dif_pos hSame.left_subset, dif_pos hSame.right_subset,
-    dif_pos hSame.sort_eq, Option.isSome_some]
+  simp only [same?, dite_eq_left hSame.left_subset,
+    dite_eq_left hSame.right_subset,
+    dite_eq_left hSame.sort_eq, Option.isSome_some]
 
 /--
 Comparison succeeds exactly when the headings have
@@ -488,7 +494,8 @@ public theorem compatible?_isSome_iff
         simp only [hCheck, Option.isSome_none, Bool.false_eq_true] at hSome
     | some hCompatible => exact ⟨hCompatible⟩
   · rintro ⟨hCompatible⟩
-    simp only [compatible?, dif_pos hCompatible.sort_eq, Option.isSome_some]
+    simp only [compatible?, dite_eq_left hCompatible.sort_eq,
+      Option.isSome_some]
 
 end Heading
 
@@ -505,7 +512,7 @@ public theorem project_empty (H : Heading α ι) :
     H.project ∅ (Finset.empty_subset _) = Heading.empty := by
   apply eq_of_lookup_eq
   intro a
-  rw [lookup_project, lookup_empty, if_neg (Finset.notMem_empty a)]
+  rw [lookup_project, lookup_empty, ite_eq_right (Finset.notMem_empty a)]
 
 /-- A singleton projection keeps the column's local sort. -/
 public theorem project_singleton (H : Heading α ι) (b : H.attrs) :
@@ -516,9 +523,10 @@ public theorem project_singleton (H : Heading α ι) (b : H.attrs) :
   rw [Heading.lookup_project, Heading.lookup_singleton]
   by_cases h : a = b.val
   · subst a
-    rw [if_pos (Finset.mem_singleton_self _), if_pos rfl,
+    rw [ite_eq_left (Finset.mem_singleton_self _), ite_eq_left rfl,
       Heading.lookup_of_mem _ _ b.property]
-  · rw [if_neg (fun hMem => h (Finset.mem_singleton.mp hMem)), if_neg h]
+  · rw [ite_eq_right (fun hMem => h (Finset.mem_singleton.mp hMem)),
+      ite_eq_right h]
 
 /-- A renamed unary heading has only the target column. -/
 public theorem rename_singleton (b a : α) (s : ι)
@@ -531,11 +539,11 @@ public theorem rename_singleton (b a : α) (s : ι)
   intro c
   by_cases hca : c = a
   · subst c
-    rw [Heading.lookup_rename_target, Heading.lookup_singleton_self]
+    erw [Heading.lookup_rename_target, Heading.lookup_singleton_self]
     rfl
   · rw [Heading.lookup_of_not_mem, Heading.lookup_of_not_mem]
     · exact fun hMem => hca (Finset.mem_singleton.mp hMem)
-    · rw [Heading.mem_rename]
+    · erw [Heading.mem_rename]
       rintro (h | ⟨hNe', hMem⟩)
       · exact hca h
       · exact hNe' (Finset.mem_singleton.mp hMem)
@@ -557,8 +565,8 @@ public theorem project_join_left (H K : Heading α ι) :
   intro a
   rw [lookup_project]
   by_cases ha : a ∈ H.attrs
-  · rw [if_pos ha, lookup_join_of_mem_left H K ha]
-  · rw [if_neg ha, lookup_of_not_mem _ _ ha]
+  · rw [ite_eq_left ha, lookup_join_of_mem_left H K ha]
+  · rw [ite_eq_right ha, lookup_of_not_mem _ _ ha]
 
 /-- A compatible join projects back to its right input. -/
 public theorem project_join_right (H K : Heading α ι)
@@ -568,7 +576,7 @@ public theorem project_join_right (H K : Heading α ι)
   intro a
   rw [lookup_project]
   by_cases ha : a ∈ K.attrs
-  · rw [if_pos ha, lookup_join_of_mem_right H K hCompatible ha]
-  · rw [if_neg ha, lookup_of_not_mem _ _ ha]
+  · rw [ite_eq_left ha, lookup_join_of_mem_right H K hCompatible ha]
+  · rw [ite_eq_right ha, lookup_of_not_mem _ _ ha]
 
 end Heading
