@@ -7,6 +7,7 @@ module
 
 import DBLib.Polymatroid.Route
 import DBLib.Polymatroid.RoutePass
+import DBLib.Polymatroid.SparseRoute
 import Lean
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -17,7 +18,8 @@ Ordinary-import clients of routes. The list `h(01), h(2 | 0)` is
 a route from the empty set to `2`, but `h(2 | 0)` alone needs `0`
 in the starting set. A source term with two variables in `X` needs
 both of them at once. The bound on `h(012)` gives a routing to
-`2`, with at most three routes of length at most two. Nothing can
+`2`, with at most three routes of length at most two. The
+corresponding acyclic flow uses at most four transitions. Nothing can
 be routed without source terms. Ten steps follow the first route
 and restore its two source terms.
 -/
@@ -73,30 +75,44 @@ private theorem isUnitRoutable_weights : IsUnitRoutable weights ∅ {2} := by
     rw [show ({0, 1} ∪ {2} : Finset (Fin 3)) = {0, 1, 2} by decide] at hComp
     linarith
 
+private theorem weights_support : ∀ X Y : Finset (Fin 3), weights X Y ≠ 0 →
+    (X, Y) ∈ ({(∅, {0, 1}), ({0}, {2})} : Finset (Finset (Fin 3) × Finset (Fin 3))) := by
+  intro X Y hXY
+  by_contra hMem
+  simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq, not_or, not_and] at hMem
+  refine hXY ?_
+  rw [weights]
+  split_ifs with h₁ h₂ h₃ h₄ h₅ h₆ <;>
+    first
+      | exact absurd h₂ (hMem.1 h₁)
+      | exact absurd ‹Y = {2}› (hMem.2 ‹X = {0}›)
+      | exact add_zero 0
+
+/- Two source terms and at most two independent balances. -/
+example : ∃ (E : Finset (RouteEdge (Fin 3))) (f : RouteEdge (Fin 3) → ℝ),
+    E.card ≤ 4 ∧ RouteAcyclic ∅ E ∧ (∀ p, routeUse E f p ≤ weights p.1 p.2) ∧
+    ∑ e ∈ E, f e * (routeMass (RouteEdge.tail ∅ e) ∅ - routeMass e.2 ∅) = 1 := by
+  obtain ⟨E, f, hcard, ha, _, hw, hb⟩ := isUnitRoutable_weights.exists_sparse_flow
+  refine ⟨E, f, hcard.trans ?_, ha, hw, (hb ∅).trans ?_⟩
+  · have hle : (Finset.univ.filter fun p : Finset (Fin 3) × Finset (Fin 3) =>
+        weights p.1 p.2 ≠ 0).card ≤ 2 :=
+      (Finset.card_le_card fun p hp =>
+        weights_support p.1 p.2 (Finset.mem_filter.mp hp).2).trans (by decide)
+    omega
+  · simp [routeMass]
+
 /- The two source terms have two different sets `X`. -/
 example : ∃ (R : Finset (List (CondTerm (Fin 3)))) (f : List (CondTerm (Fin 3)) → ℝ),
     (∀ r ∈ R, IsRoute ∅ ∅ r {2} ∧ r.length ≤ 2) ∧ ∑ r ∈ R, f r = 1 ∧ R.card ≤ 3 := by
-  have hX : ∀ X Y : Finset (Fin 3), weights X Y ≠ 0 →
-      (X, Y) ∈ ({(∅, {0, 1}), ({0}, {2})} : Finset (Finset (Fin 3) × Finset (Fin 3))) := by
-    intro X Y hXY
-    by_contra hMem
-    simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq, not_or, not_and] at hMem
-    refine hXY ?_
-    rw [weights]
-    split_ifs with h₁ h₂ h₃ h₄ h₅ h₆ <;>
-      first
-        | exact absurd h₂ (hMem.1 h₁)
-        | exact absurd ‹Y = {2}› (hMem.2 ‹X = {0}›)
-        | exact add_zero 0
   obtain ⟨R, f, hR, hSum, _, hCard⟩ := isUnitRoutable_weights.exists_few_routes
   refine ⟨R, f, fun r hr => ⟨(hR r hr).1, (hR r hr).2.2.trans ?_⟩, hSum, hCard.trans ?_⟩
   · refine (Finset.card_le_card (t := {∅, {0}}) fun X hMem => ?_).trans (by decide)
     obtain ⟨Y, hY⟩ := (Finset.mem_filter.mp hMem).2
-    have h := hX X Y hY
+    have h := weights_support X Y hY
     simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at h ⊢
     exact h.imp And.left And.left
   · exact Nat.succ_le_succ ((Finset.card_le_card fun p hp =>
-      hX p.1 p.2 (Finset.mem_filter.mp hp).2).trans (by decide))
+      weights_support p.1 p.2 (Finset.mem_filter.mp hp).2).trans (by decide))
 
 /- Ten steps reach `2` and leave both source terms lifted to it. -/
 example : ∃ steps, steps.length = 10 ∧ IsProofSequence (V := Fin 3) steps
@@ -137,7 +153,8 @@ example : ¬ IsUnitRoutable (V := Fin 3) (fun _ _ => 0) ∅ {2} := by
 run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.IsUnitRoutable.mono, `Polymatroid.isUnitRoutable_of_card_le_one,
-      `Polymatroid.IsUnitRoutable.exists_few_routes, `Polymatroid.le_add_sum_cond_union,
+      `Polymatroid.IsUnitRoutable.exists_few_routes, `Polymatroid.IsUnitRoutable.exists_sparse_flow,
+      `Polymatroid.le_add_sum_cond_union,
       `Polymatroid.IsRoute.exists_pass] do
     unless env.contains n do
       throwError "missing: {n}"

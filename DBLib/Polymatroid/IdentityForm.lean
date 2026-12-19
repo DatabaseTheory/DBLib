@@ -13,7 +13,7 @@ import Mathlib.Tactic.Ring
 
 /-!
 The identity form of an integral Shannon-flow inequality. The
-targets `𝒵`, the source terms `𝒟`, the monotonicity terms `ℳ` and
+target terms `𝒵`, the source terms `𝒟`, the monotonicity terms `ℳ` and
 the submodularity terms `𝒮` are bags, and
 
 `∑ 𝒟 = ∑ 𝒵 + ∑ ℳ + ∑ 𝒮`

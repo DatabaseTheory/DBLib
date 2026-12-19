@@ -5,7 +5,7 @@ Authors: Hung Q. Ngo
 -/
 module
 
-public import DBLib.Polymatroid.ProofSequenceExistence
+public import DBLib.Polymatroid.IntegralFlow
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.Nat.Factorial.Basic
 import DBLib.Polymatroid.IntegralSolution
@@ -29,9 +29,6 @@ of weight in the witness uses up at least one unit of the source
 terms, and a source term provides at most `g(V)`, which is `n + 1`
 choose `2`.
 
-As a consequence, the length of a proof sequence can be bounded
-without mentioning the witness.
-
 For rational weights with common denominator `N₀`, the number
 that makes them and some witness integral is at most
 `N₀ * (2 ^ n - 1)!`. The flow balance equations have one row for
@@ -42,7 +39,6 @@ Key declarations:
 
 * `Polymatroid.ShannonFlow.sum_witness_le`
 * `Polymatroid.IsIntegralShannonFlow.sum_witness_le`
-* `Polymatroid.IsIntegralShannonFlow.exists_short_proof`
 * `Polymatroid.IsShannonFlowInequality.exists_small_integral`
 -/
 
@@ -166,24 +162,6 @@ public theorem IsIntegralShannonFlow.sum_witness_le {lam : Finset V → ℕ}
     (hInt.witness.map Nat.cast_zero Nat.mono_cast)
     fun Z hZ => (Nat.cast_nonneg (lam Z)).trans (hInt.excess_eq Z hZ).ge
   exact_mod_cast h
-
-/--
-Every integral Shannon-flow inequality has a proof sequence whose
-length depends only on the number of source terms and on the size
-`n` of `V`. The number of steps per source term is at most one
-plus three times `n + 1` choose `2`.
--/
-public theorem IsIntegralShannonFlow.exists_short_proof {𝒟 : Multiset (CondTerm V)}
-    {𝒵 : Multiset (Finset V)} {μ σ : Finset V → Finset V → ℕ} (h𝒵 : ∅ ∉ 𝒵)
-    (hInt : IsIntegralShannonFlow (fun B => 𝒵.count B) (fun X Y => 𝒟.count ⟨X, Y⟩) μ σ) :
-    ∃ steps, Proves steps 𝒟 𝒵 ∧
-      steps.length ≤ (1 + 3 * (Fintype.card V + 1).choose 2) * 𝒟.card := by
-  have hSize := hInt.sum_witness_le
-  obtain ⟨steps, hSteps, hLen⟩ := hInt.exists_proves h𝒵
-  refine ⟨steps, hSteps, hLen.trans ?_⟩
-  rw [sum_count_term] at hSize
-  rw [add_mul, one_mul, mul_assoc]
-  omega
 
 ------------------------------------------------------------
 -- Common Denominator
