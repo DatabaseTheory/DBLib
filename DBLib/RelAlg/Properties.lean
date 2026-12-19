@@ -15,6 +15,12 @@ from the whole syntax, including negative conditions and
 subexpressions that contribute no result tuples.
 Column values are tagged values appearing in output
 tuples and follow projection, renaming, and union.
+
+Key declarations:
+
+* `RelAlg.RawRAExpr.constants`
+* `RelAlg.RAExpr.eval_value_source`
+* `RelAlg.RAExpr.ContainsValue`
 -/
 
 ------------------------------------------------------------
@@ -117,9 +123,9 @@ public theorem eval_value_source (e : RAExpr Γ δ) (I : Instance Γ δ) :
       obtain ⟨u, hu, rfl⟩ := ht
       have hv := (Tuple.value?_project (δ := δ) u A hA a).symm.trans hv
       by_cases ha : a ∈ A
-      · rw [if_pos ha] at hv
+      · rw [ite_eq_left ha] at hv
         exact ih u hu a v hv
-      · rw [if_neg ha] at hv
+      · rw [ite_eq_right ha] at hv
         cases hv
   | hJoin e₁ e₂ hCompatible ih₁ ih₂ =>
       intro t ht a v hv
@@ -145,13 +151,13 @@ public theorem eval_value_source (e : RAExpr Γ δ) (I : Instance Γ δ) :
       have hv := (Tuple.value?_rename
         (δ := δ) u hSource hTarget a).symm.trans hv
       by_cases hTarget : a = target
-      · rw [if_pos hTarget] at hv
+      · rw [ite_eq_left hTarget] at hv
         exact ih u hu source v hv
-      · rw [if_neg hTarget] at hv
+      · rw [ite_eq_right hTarget] at hv
         by_cases hSource : a = source
-        · rw [if_pos hSource] at hv
+        · rw [ite_eq_left hSource] at hv
           cases hv
-        · rw [if_neg hSource] at hv
+        · rw [ite_eq_right hSource] at hv
           exact ih u hu a v hv
   | hUnion e₁ e₂ hHeading ih₁ ih₂ =>
       intro t ht a v hv
@@ -219,14 +225,14 @@ public theorem containsValue_project (e : RAExpr Γ δ) (A : Finset α)
     obtain ⟨t, ht, rfl⟩ :=
       (RelAlg.FinRelation.mem_project (e.eval I) A hA u).mp hu
     have hRead := RelAlg.Tuple.value?_project (δ := δ) t A hA a
-    rw [if_pos ha] at hRead
+    rw [ite_eq_left ha] at hRead
     exact ⟨t, ht, hRead.symm.trans hValue⟩
   · rintro ⟨t, ht, hValue⟩
     refine ⟨RelAlg.Tuple.project t A hA, ?_, ?_⟩
     · rw [RAExpr.eval_project]
       exact (RelAlg.FinRelation.mem_project _ _ _ _).mpr ⟨t, ht, rfl⟩
     · have hRead := RelAlg.Tuple.value?_project (δ := δ) t A hA a
-      rw [if_pos ha] at hRead
+      rw [ite_eq_left ha] at hRead
       exact hRead.trans hValue
 
 /-- Renaming moves every source value to the target. -/
@@ -242,7 +248,7 @@ public theorem containsValue_rename (e : RAExpr Γ δ) (source target : α)
     obtain ⟨t, ht, rfl⟩ :=
       (RelAlg.FinRelation.mem_rename (e.eval I) hSource hTarget u).mp hu
     have hRead := RelAlg.Tuple.value?_rename (δ := δ) t hSource hTarget target
-    rw [if_pos rfl] at hRead
+    rw [ite_eq_left rfl] at hRead
     exact ⟨t, ht, hRead.symm.trans hValue⟩
   · rintro ⟨t, ht, hValue⟩
     refine ⟨RelAlg.Tuple.rename t hSource hTarget, ?_, ?_⟩
@@ -250,7 +256,7 @@ public theorem containsValue_rename (e : RAExpr Γ δ) (source target : α)
       exact (RelAlg.FinRelation.mem_rename _ _ _ _).mpr ⟨t, ht, rfl⟩
     · have hRead :=
         RelAlg.Tuple.value?_rename (δ := δ) t hSource hTarget target
-      rw [if_pos rfl] at hRead
+      rw [ite_eq_left rfl] at hRead
       exact hRead.trans hValue
 
 /-- Union collects column values from either operand. -/

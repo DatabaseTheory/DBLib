@@ -206,8 +206,8 @@ private theorem exists_freezing {ι : Type} {δ W : ι → Type} {s : ι}
     ∃ (ν : W s → δ s) (ρ : δ s → Term δ W s),
       (∀ x ∈ X, ρ (ν x) = .var x) ∧ ∀ c ∈ C, ρ c = .const c := by
   classical
-  haveI := hX.to_subtype
-  haveI := hC.infinite_compl.to_subtype
+  have := hX.to_subtype
+  have := hC.infinite_compl.to_subtype
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin X
   let j : X ↪ (Cᶜ : Set (δ s)) :=
     (e.toEmbedding.trans Fin.valEmbedding).trans (Infinite.natEmbedding _)
@@ -217,13 +217,13 @@ private theorem exists_freezing {ι : Type} {δ W : ι → Type} {s : ι}
       else .const c, ?_, ?_⟩
   · intro x hx
     have hExists : ∃ y, (j y).val = (j ⟨x, hx⟩).val := ⟨_, rfl⟩
-    simp only [dif_pos hx, dif_pos hExists]
+    simp only [dite_eq_left hx, dite_eq_left hExists]
     have hEq := j.injective (Subtype.ext hExists.choose_spec)
     exact congrArg (fun y : X => Term.var y.val) hEq
   · intro c hc
     have hNot : ¬ ∃ x, (j x).val = c :=
       fun ⟨x, hx⟩ => (j x).property (hx ▸ hc)
-    simp only [dif_neg hNot]
+    simp only [dite_eq_right hNot]
 
 variable {Rel α ι : Type}
 variable [RelationNames Rel] [Attributes α] [Sorts ι]

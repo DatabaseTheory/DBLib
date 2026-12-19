@@ -58,8 +58,8 @@ private def instanceValues (I : Instance Γ δ) : Set (DataValue δ) :=
 private theorem finite_instanceValues (I : Instance Γ δ) :
     (instanceValues I).Finite := by
   classical
-  letI (X : Γ.relations) : Fintype ((I X) × (Γ.attrs X)) := inferInstance
-  letI : Fintype (ValuePosition I) := inferInstance
+  let (X : Γ.relations) : Fintype ((I X) × (Γ.attrs X)) := inferInstance
+  let : Fintype (ValuePosition I) := inferInstance
   exact Set.finite_range (valueAt I)
 
 /- Describe a value position without its packaging. -/

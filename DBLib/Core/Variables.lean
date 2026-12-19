@@ -36,7 +36,7 @@ public structure SortedVar (ι : Type) where
 /--
 Decide variable equality by comparing names and sorts.
 -/
-@[expose] public instance instDecidableEqSortedVar
+public instance instDecidableEqSortedVar
     {ι : Type} [DecidableEq ι] : DecidableEq (SortedVar ι) :=
   fun x y =>
     if hName : x.name = y.name then

@@ -27,7 +27,7 @@ private abbrev query (head : SortedTuple H (Term δ V))
 example (head : SortedTuple H (Term δ V)) (A : Atom Γ (Term δ V)) :
     (query head (A ::ₘ {A})).hyperedges = {A.varSet} := by
   ext e
-  simp only [CQ.hyperedges, CQ.atoms, Set.mem_image, Set.mem_setOf_eq,
+  simp only [CQ.hyperedges, CQ.atoms, Set.mem_image, Set.mem_ofPred_eq,
     Multiset.mem_cons, Multiset.mem_singleton, or_self,
     Set.mem_singleton_iff, eq_comm]
   constructor
@@ -48,7 +48,7 @@ private theorem ground_varSet (X : Γ.relations) :
 example (head : SortedTuple H (Term δ V)) (X : Γ.relations) :
     (query head {ground X}).hyperedges = {∅} := by
   ext e
-  simp only [CQ.hyperedges, CQ.atoms, Set.mem_image, Set.mem_setOf_eq,
+  simp only [CQ.hyperedges, CQ.atoms, Set.mem_image, Set.mem_ofPred_eq,
     Multiset.mem_singleton, exists_eq_left, ground_varSet, Set.mem_singleton_iff, eq_comm]
 
 /- An empty body has no edges. A variable appearing in the head makes this query unsafe. -/

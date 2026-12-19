@@ -12,6 +12,11 @@ Ordered finite-set enumeration.
 Insertion sorting descends through the multiset quotient
 because its result is invariant under permutations.
 The supplied order determines the resulting list.
+
+Key declarations:
+
+* `Enumeration.elements`
+* `Enumeration.toFinset_elements`
 -/
 
 namespace Enumeration
@@ -44,7 +49,6 @@ private theorem foldr_orderedInsert_eq (xs : List α) :
 @[expose] public def elements (A : Finset α) : List α :=
   Quot.liftOn A.val (fun xs => xs.foldr orderedInsert [])
     (fun xs ys h => by
-      change xs.foldr orderedInsert [] = ys.foldr orderedInsert []
       rw [foldr_orderedInsert_eq, foldr_orderedInsert_eq]
       have hPerm := (List.perm_insertionSort (· ≤ ·) xs).trans
         (h.trans (List.perm_insertionSort (· ≤ ·) ys).symm)
