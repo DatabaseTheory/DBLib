@@ -4,9 +4,10 @@ Polymatroids underlie the output size bounds used in query optimization. This di
 them, gives standard examples, and relates the main classes. Nothing here mentions databases.
 
 The Lean files are authoritative. This page is a summary in conventional notation. Names such as
-`cond` are short for `Polymatroid.cond`. The main results are set off as theorems, lemmas and
-corollaries, with their Lean names. Numbers in brackets point to the [references](#references) that
-a result is based on.
+[`cond`](Basic.lean#L106) are short for [`Polymatroid.cond`](Basic.lean#L106). The main results are
+set off as theorems, lemmas and
+corollaries, with their Lean names linked to the declarations. Numbers in brackets point to the
+[references](#references) that a result is based on.
 
 ## Definition and examples
 
@@ -31,11 +32,11 @@ $$h(Y \mid X) = h(X \cup Y) - h(X)$$
 
 | Property | Lean name |
 | --- | --- |
-| $h(Y \mid \emptyset) = h(Y)$ | `cond_empty` |
-| $h(Y \mid X) \ge 0$ | `cond_nonneg` |
-| $h(X) + h(Y \mid X) = h(X \cup Y)$ | `composition` |
-| $h(Y \mid Z) \le h(Y \mid X)$ if $X \subseteq Z$ | `cond_anti_mono` |
-| $h(Y \mid X) \le h(Y)$ | `cond_le` |
+| $h(Y \mid \emptyset) = h(Y)$ | [`cond_empty`](Basic.lean#L109) |
+| $h(Y \mid X) \ge 0$ | [`cond_nonneg`](Basic.lean#L113) |
+| $h(X) + h(Y \mid X) = h(X \cup Y)$ | [`composition`](Basic.lean#L117) |
+| $h(Y \mid Z) \le h(Y \mid X)$ if $X \subseteq Z$ | [`cond_anti_mono`](Basic.lean#L124) |
+| $h(Y \mid X) \le h(Y)$ | [`cond_le`](Basic.lean#L136) |
 
 ### Examples
 
@@ -44,18 +45,18 @@ and the weights $w_i$ are nonnegative.
 
 | Name | Value at $X$ | Lean name |
 | --- | --- | --- |
-| Zero | $0$ | `0` |
-| Step function $s_W$ | $0$ if $X \subseteq W$, otherwise $1$ | `step W` |
-| Hitting function $t_W$ | $1$ if $X \cap W \ne \emptyset$, otherwise $0$ | `hitting W` |
-| Dirac $\delta_i$ | $1$ if $i \in X$, otherwise $0$ | `dirac i` |
-| Modular | $\sum_{i \in X} w_i$ | `modular w hw` |
-| Uniform | $\min(\lvert X \rvert, k)$ | `uniform k` |
+| Zero | $0$ | [`0`](Basic.lean#L85) |
+| Step function $s_W$ | $0$ if $X \subseteq W$, otherwise $1$ | [`step W`](Instances.lean#L63) |
+| Hitting function $t_W$ | $1$ if $X \cap W \ne \emptyset$, otherwise $0$ | [`hitting W`](Instances.lean#L229) |
+| Dirac $\delta_i$ | $1$ if $i \in X$, otherwise $0$ | [`dirac i`](Instances.lean#L152) |
+| Modular | $\sum_{i \in X} w_i$ | [`modular w hw`](Instances.lean#L134) |
+| Uniform | $\min(\lvert X \rvert, k)$ | [`uniform k`](Instances.lean#L332) |
 
 When $V$ is finite, $t_W = s_{V \setminus W}$. The Dirac polymatroid $\delta_i$ is the hitting
 function of the set containing only $i$.
 
 A *conic combination* is a finite sum $\sum_j c_j h_j$ with coefficients $c_j \ge 0$. A conic
-combination of polymatroids is a polymatroid (`conic`).
+combination of polymatroids is a polymatroid ([`conic`](Basic.lean#L170)).
 
 ### Normal and modular polymatroids
 
@@ -65,16 +66,18 @@ are studied in [[1](#ref-1)].
 
 > **Theorem.** Let $V$ be finite.
 >
-> - The modular polymatroids are the conic combinations of Dirac polymatroids (`isModular_iff`).
+> - The modular polymatroids are the conic combinations of Dirac polymatroids
+>    ([`isModular_iff`](Instances.lean#L183)).
 > - The normal polymatroids are the conic combinations of hitting functions
->   (`isNormal_iff_hitting`).
-> - Every modular polymatroid is normal (`IsModular.isNormal`).
+>   ([`isNormal_iff_hitting`](Instances.lean#L313)).
+> - Every modular polymatroid is normal ([`IsModular.isNormal`](Instances.lean#L209)).
 > - If $\lvert V \rvert \ge 2$, some normal polymatroid is not modular, for example $s_\emptyset$
->   (`exists_isNormal_not_isModular`).
+>   ([`exists_isNormal_not_isModular`](Instances.lean#L385)).
 > - If $\lvert V \rvert \ge 3$, some polymatroid is not normal, for example
->   $\min(\lvert X \rvert, 2)$ (`exists_not_isNormal`).
+>   $\min(\lvert X \rvert, 2)$ ([`exists_not_isNormal`](Instances.lean#L368)).
 
-> **Theorem** (`IsNormal.union_add_union_add_union_le`). Every normal polymatroid satisfies the
+> **Theorem** ([`IsNormal.union_add_union_add_union_le`](Instances.lean#L351)).
+> Every normal polymatroid satisfies the
 > following inequality for all finite $A$, $B$ and $C$:
 >
 > $$h(A \cup B) + h(A \cup C) + h(B \cup C) \le h(A) + h(B) + h(C) + h(A \cup B \cup C)$$
@@ -96,7 +99,8 @@ $$r(a) \le r(b) \quad \text{if } a \le b \qquad \text{(monotone)}$$
 
 $$r(a \vee b) + r(a \wedge b) \le r(a) + r(b) \qquad \text{(submodular)}$$
 
-> **Theorem** (`ofLattice`). The composition $r \circ F$, which maps $X$ to $r(F(X))$, is a
+> **Theorem** ([`ofLattice`](Lattice.lean#L105)).
+> The composition $r \circ F$, which maps $X$ to $r(F(X))$, is a
 > polymatroid on $V$.
 
 #### Semimodular lattices
@@ -105,15 +109,17 @@ The lattice $L$ is *(upper) semimodular* if, whenever $a$ covers $a \wedge b$, t
 $a \vee b$ covers $b$. Here $x$ covers $y$ if $y \lt x$ with nothing strictly between them.
 Modular, distributive and geometric lattices are all semimodular.
 
-> **Theorem** (`latticeRank`). If $L$ is semimodular and $r$ is its rank function, with values in
+> **Theorem** ([`latticeRank`](Lattice.lean#L121)).
+> If $L$ is semimodular and $r$ is its rank function, with values in
 > $\mathbb{N}$, then $r \circ F$ is a polymatroid on $V$.
 
 This is a special case of the previous theorem, because the rank function of a semimodular lattice
-is submodular [[6](#ref-6)] (`grade_sup_add_grade_inf_le`).
+is submodular [[6](#ref-6)] ([`grade_sup_add_grade_inf_le`](Lattice.lean#L85)).
 
 #### Distributive lattices
 
-> **Theorem** (`isNormal_latticeRank`). If $L$ is distributive, $r$ is its rank function and $V$ is
+> **Theorem** ([`isNormal_latticeRank`](Lattice.lean#L204)).
+> If $L$ is distributive, $r$ is its rank function and $V$ is
 > finite, then $r \circ F$ is a normal polymatroid.
 
 For example, if each $f(i)$ is a finite set, then the polymatroid that maps $X$ to
@@ -123,22 +129,25 @@ distributive ones, are studied in [[1](#ref-1)].
 ## Shannon inequalities
 
 Let $V$ be finite. A linear inequality $\sum_{X \subseteq V} a_X h(X) \ge 0$ is a *Shannon
-inequality* if it holds for every polymatroid $h$ on $V$ (`IsShannonInequality`). The basic ones are
+inequality* if it holds for every polymatroid $h$ on $V$
+([`IsShannonInequality`](ShannonInequality.lean#L39)). The basic ones are
 
 - *monotonicity*: $h(Y) \ge h(X)$ for $X \subsetneq Y$, and
 - *submodularity*: $h(X) + h(Y) \ge h(X \cup Y) + h(X \cap Y)$ for $X \perp Y$, which means that
   neither set contains the other.
 
 Every conic combination of Shannon inequalities is a Shannon inequality
-(`IsShannonInequality.conic`).
+([`IsShannonInequality.conic`](ShannonInequality.lean#L65)).
 
-> **Theorem** (`isShannonInequality_iff_exists_witness`). An inequality is a Shannon inequality if
+> **Theorem** ([`isShannonInequality_iff_exists_witness`](Farkas.lean#L265)).
+> An inequality is a Shannon inequality if
 > and only if it is a conic combination of monotonicity and submodularity inequalities.
 
 The weights are called a *witness*. This characterization is from [[3](#ref-3)]. It follows from
-Farkas' lemma [[5](#ref-5)] (`farkas`), which is proved here over any ordered field. If the
+Farkas' lemma [[5](#ref-5)] ([`farkas`](Farkas.lean#L60)), which is proved here over any ordered
+field. If the
 coefficients $a_X$ are rational, then the weights can be chosen rational
-(`isShannonInequality_iff_exists_rat_witness`).
+([`isShannonInequality_iff_exists_rat_witness`](RationalWitness.lean#L77)).
 
 ### Shannon-flow inequalities
 
@@ -147,7 +156,8 @@ A *Shannon-flow inequality* is a Shannon inequality of the form
 $$\sum_{Z} \lambda_Z h(Z) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
 
 with weights $\lambda, w \ge 0$ and $\lVert \lambda \rVert_1 = \sum_Z \lambda_Z = 1$
-(`IsShannonFlowInequality`). We call the terms $h(Y \mid X)$ on the right *source terms*
+([`IsShannonFlowInequality`](ShannonFlow.lean#L56)). We call the terms $h(Y \mid X)$ on the right
+*source terms*
 and the terms $h(Z)$ on the left *target terms*, or simply *targets*.
 
 These inequalities, and the view of their witnesses as flows, are from [[2](#ref-2)].
@@ -160,10 +170,12 @@ Each term moves weight between subsets of $V$:
 | submodularity of $X$ and $Y$, for $X \perp Y$ | $\sigma_{X,Y}$ | $X$ and $Y$ | $X \cup Y$ and $X \cap Y$ |
 
 There are weights $\mu_{X,Y}$ only for $X \subsetneq Y$, and weights $\sigma_{X,Y}$ only for
-$X \perp Y$ (`IsWitnessWeights`). Let $\mathrm{excess}(Z)$ be the weight that $Z$ receives minus the
-weight that it gives away (`ShannonFlow.excess`).
+$X \perp Y$ ([`IsWitnessWeights`](Farkas.lean#L159)). Let $\mathrm{excess}(Z)$ be the weight that
+$Z$ receives minus the
+weight that it gives away ([`ShannonFlow.excess`](ShannonFlow.lean#L82)).
 
-> **Theorem** (`isShannonFlowInequality_iff_excess_eq`). Let $\lambda, w \ge 0$ with
+> **Theorem** ([`isShannonFlowInequality_iff_excess_eq`](ShannonFlow.lean#L247)).
+> Let $\lambda, w \ge 0$ with
 > $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow inequality if and only if there are
 > $\mu, \sigma \ge 0$ with
 >
@@ -179,30 +191,33 @@ $$\sum_{Z} \lambda_Z h(Z) = \sum_{X, Y} w_{Y \mid X} h(Y \mid X) -
 \sum_{X \subsetneq Y} \mu_{X,Y} \bigl( h(Y) - h(X) \bigr) -
 \sum_{X \perp Y} \sigma_{X,Y} \bigl( h(X) + h(Y) - h(X \cup Y) - h(X \cap Y) \bigr)$$
 
-> **Theorem** (`isShannonFlowInequality_iff_exists_identity`). Let $\lambda, w \ge 0$ with
+> **Theorem** ([`isShannonFlowInequality_iff_exists_identity`](ShannonFlow.lean#L265)).
+> Let $\lambda, w \ge 0$ with
 > $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow inequality if and only if, for some
 > $\mu, \sigma \ge 0$, the identity holds for *every* set function $h$ with $h(\emptyset) = 0$, not
 > only for polymatroids.
 
 The weights $\mu$ and $\sigma$ for which the identity holds are exactly the witnesses
-(`ShannonFlow.excess_eq_iff`). The identity form is from [[3](#ref-3)].
+([`ShannonFlow.excess_eq_iff`](ShannonFlow.lean#L185)). The identity form is from [[3](#ref-3)].
 
 One direction is easy to see: for a polymatroid, the last two sums are nonnegative, and dropping
 them gives the inequality. The proofs below work with this identity: they evaluate it at suitable
 functions $h$, or rewrite it term by term.
 
 In the balance equations, asking only for $\mathrm{excess}(Z) \ge \lambda_Z$ is equivalent
-(`isShannonFlowInequality_iff_le_excess`).
+([`isShannonFlowInequality_iff_le_excess`](ShannonFlow.lean#L282)).
 
-> **Corollary** (`isShannonFlowInequality_single_iff_le_excess`). Let $V \ne \emptyset$ be the only
+> **Corollary** ([`isShannonFlowInequality_single_iff_le_excess`](ShannonFlow.lean#L302)).
+> Let $V \ne \emptyset$ be the only
 > target, so that $\lambda_V = 1$ and every other $\lambda_Z$ is zero. Then the inequality holds for
 > every polymatroid if and only if there are $\mu, \sigma \ge 0$ with $\mathrm{excess}(V) \ge 1$ and
 > $\mathrm{excess}(Z) \ge 0$ for every other nonempty $Z$.
 
 The empty set is left out because the excesses of all sets add up to zero
-(`ShannonFlow.sum_excess`).
+([`ShannonFlow.sum_excess`](ShannonFlow.lean#L132)).
 
-> **Theorem** (`isShannonFlowInequality_iff_exists_rat_excess_eq`). If $\lambda$ and $w$ are
+> **Theorem** ([`isShannonFlowInequality_iff_exists_rat_excess_eq`](RationalWitness.lean#L104)).
+> If $\lambda$ and $w$ are
 > rational, then $\mu$ and $\sigma$ can be chosen rational.
 
 ### Shearer's lemma
@@ -211,7 +226,8 @@ Shearer's lemma [[4](#ref-4)] is a special case of the excess characterization a
 only target, with unit weight, and every term on the right is unconditional. The weights $w \ge 0$
 are a *fractional edge cover* if $\sum_{F \ni v} w_F \ge 1$ for every $v \in V$.
 
-> **Theorem** (`shearer`). Let $w \ge 0$. The inequality
+> **Theorem** ([`shearer`](Shearer.lean#L191)).
+> Let $w \ge 0$. The inequality
 >
 > $$h(V) \le \sum_F w_F h(F)$$
 >
@@ -221,7 +237,8 @@ The proof shows that weights $\mu, \sigma \ge 0$ with $\mathrm{excess}(V) \ge 1$
 $\mathrm{excess}(Z) \ge 0$ for every other nonempty $Z$ exist if and only if $w$ is a fractional
 edge cover.
 
-> **Corollary** (`shearer_of_le_card`). If every variable lies in at least $k$ of the sets
+> **Corollary** ([`shearer_of_le_card`](Shearer.lean#L213)).
+> If every variable lies in at least $k$ of the sets
 > $F_1, \dots, F_n$, then $k \cdot h(V) \le \sum_i h(F_i)$ for every polymatroid $h$.
 
 This is the classical form.
@@ -230,7 +247,8 @@ This is the classical form.
 
 In the integral form, all weights $\lambda, w, \mu, \sigma$ are natural numbers with
 $\mathrm{excess}(Z) = \lambda_Z$ for every nonempty $Z$, and there is at least one target
-(`IsIntegralShannonFlow`). This form is from [[3](#ref-3), [7](#ref-7)]. The weight of a term says
+([`IsIntegralShannonFlow`](IntegralFlow.lean#L53)). This form is from [[3](#ref-3), [7](#ref-7)].
+The weight of a term says
 how often it occurs. The weights therefore describe four bags, in which a term can occur more than
 once:
 
@@ -250,30 +268,33 @@ $$\sum_{Z \in \mathcal{Z}} h(Z) = \sum_{(Y \mid X) \in \mathcal{D}} h(Y \mid X) 
 \sum_{(X, Y) \in \mathcal{M}} \bigl( h(Y) - h(X) \bigr) -
 \sum_{(X, Y) \in \mathcal{S}} \bigl( h(X) + h(Y) - h(X \cup Y) - h(X \cap Y) \bigr)$$
 
-for every set function $h$ with $h(\emptyset) = 0$ (`Balanced`).
+for every set function $h$ with $h(\emptyset) = 0$ ([`Balanced`](IdentityForm.lean#L76)).
 
 The witness of the inequality is now the pair of bags $(\mathcal{M}, \mathcal{S})$. One inequality
 can have several witnesses, so an integral inequality is always given together with a specific one.
 The size of the witness matters below, where it bounds the length of a proof sequence.
 
-> **Theorem** (`isShannonFlowInequality_iff_exists_integral`). Let $\lambda, w \ge 0$ be rational
+> **Theorem** ([`isShannonFlowInequality_iff_exists_integral`](IntegralFlow.lean#L131)).
+> Let $\lambda, w \ge 0$ be rational
 > with $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow inequality if and only if, for some
 > integer $N \ge 1$, the weights $N\lambda$ and $Nw$ have an integral form.
 
 Here $N$ is a common denominator of $\lambda$, $w$ and a rational witness $(\mu, \sigma)$ together.
 It equals $\sum_Z N\lambda_Z$, which is the size $\lvert \mathcal{Z} \rvert$ of the bag of targets
-in the integral form (`sum_targets_eq`).
+in the integral form ([`sum_targets_eq`](IntegralFlow.lean#L119)).
 
 ### The size of a witness
 
 Let $n = \lvert V \rvert$.
 
-> **Theorem** (`ShannonFlow.sum_witness_le`). Every witness $(\mu, \sigma)$ of a Shannon-flow
+> **Theorem** ([`ShannonFlow.sum_witness_le`](WitnessSize.lean#L119)).
+> Every witness $(\mu, \sigma)$ of a Shannon-flow
 > inequality satisfies
 >
 > $$\lVert \mu \rVert_1 + \lVert \sigma \rVert_1 \le \binom{n+1}{2} \lVert w \rVert_1$$
 
-> **Theorem** (`IsIntegralShannonFlow.sum_witness_le`). Every witness $(\mathcal{M}, \mathcal{S})$
+> **Theorem** ([`IsIntegralShannonFlow.sum_witness_le`](WitnessSize.lean#L157)).
+> Every witness $(\mathcal{M}, \mathcal{S})$
 > of an integral Shannon-flow inequality satisfies
 >
 > $$\lvert \mathcal{M} \rvert + \lvert \mathcal{S} \rvert
@@ -285,7 +306,8 @@ $\lVert \lambda \rVert_1$, after changing the inequality.
 
 It remains to bound the integer $N$ that turns a rational inequality into an integral one.
 
-> **Theorem** (`IsShannonFlowInequality.exists_small_integral`). Let $N_0$ be a common denominator
+> **Theorem** ([`IsShannonFlowInequality.exists_small_integral`](WitnessSize.lean#L225)).
+> Let $N_0$ be a common denominator
 > of the rational weights $\lambda$ and $w$ of a Shannon-flow inequality. Then there is an integral
 > form with
 >
@@ -296,7 +318,8 @@ It remains to bound the integer $N$ that turns a rational inequality into an int
 In particular, $\log_2 N \le \log_2 N_0 + n 2^n$. A similar bound, with the same argument, is in
 [[2](#ref-2)]. The theorem follows from a lemma about linear systems.
 
-> **Lemma** (`exists_nat_solution`). Let $A$ be a matrix with $m$ rows and entries $-1$, $0$ or $1$,
+> **Lemma** ([`exists_nat_solution`](IntegralSolution.lean#L304)).
+> Let $A$ be a matrix with $m$ rows and entries $-1$, $0$ or $1$,
 > and let $b$ be an integral vector. If $Ax = b$ has a solution $x \ge 0$, then for some integer $d$
 > with $1 \le d \le m!$, the system $Ay = d b$ has a solution $y$ in natural numbers with at most
 > $m$ nonzero entries.
@@ -304,10 +327,12 @@ In particular, $\log_2 N \le \log_2 N_0 + n 2^n$. A similar bound, with the same
 The proof has three steps.
 
 1. There is a solution $z \ge 0$ of $Az = b$ for which the columns of $A$ with nonzero weight are
-   linearly independent (`exists_basic_solution`). This is Carathéodory's theorem for cones.
-2. Such a solution has at most $m$ nonzero entries (`card_support_le_of_linearIndepOn`).
+   linearly independent ([`exists_basic_solution`](IntegralSolution.lean#L61)). This is
+   Carathéodory's theorem for cones.
+2. Such a solution has at most $m$ nonzero entries
+   ([`card_support_le_of_linearIndepOn`](IntegralSolution.lean#L122)).
 3. By Cramer's rule, $d z$ is integral for some integer $d$ with $1 \le d \le m!$
-   (`exists_integral_multiple`). Take $y = d z$.
+   ([`exists_integral_multiple`](IntegralSolution.lean#L252)). Take $y = d z$.
 
 The factor $d$ is needed. For example, $3 x_1 + 2 x_2 = 1$ has a solution $x \ge 0$, but none in
 natural numbers. Here $m! = 1$, so the bound on $d$ also needs the assumption on the entries of $A$.
@@ -319,8 +344,10 @@ for each nonempty subset of $V$, so $m = 2^n - 1$, and the unknowns are the weig
 
 ### Proof steps
 
-A *proof sequence* (`IsProofSequence`) rewrites a bag of terms $h(Y \mid X)$ by the following
-steps (`ProofStep`). No step increases the total value. Proof sequences with these steps are from
+A *proof sequence* ([`IsProofSequence`](ProofSequence.lean#L116)) rewrites a bag of terms
+$h(Y \mid X)$ by the following
+steps ([`ProofStep`](ProofSequence.lean#L61)). No step increases the total value. Proof sequences
+with these steps are from
 [[2](#ref-2)].
 
 | Step | Replaces | By |
@@ -331,17 +358,21 @@ steps (`ProofStep`). No step increases the total value. Proof sequences with the
 | submodularity | $h(Y \mid X)$ | $h(Y \mid X \cup Z)$ |
 
 It proves a Shannon-flow inequality when it turns the bag of source terms into a bag that contains
-every target (`Proves`). The inequality then holds for every polymatroid (`Proves.sum_le`).
+every target ([`Proves`](ProofSequence.lean#L127)). The inequality then holds for every polymatroid
+([`Proves.sum_le`](ProofSequence.lean#L149)).
 
 ### Existence
 
-> **Theorem** (`exists_isIntegralShannonFlow_iff_exists_proves`). Let $\mathcal{D}$ be a bag of
+> **Theorem**
+> ([`exists_isIntegralShannonFlow_iff_exists_proves`](ProofSequenceExistence.lean#L350)).
+> Let $\mathcal{D}$ be a bag of
 > source terms and $\mathcal{Z}$ a nonempty bag of nonempty targets. There is a proof sequence
 > converting $\mathcal{D}$ to a bag that contains $\mathcal{Z}$ if and only if $\mathcal{D}$ and
 > $\mathcal{Z}$ form an integral Shannon-flow inequality for some witness
 > $(\mathcal{M}, \mathcal{S})$.
 
-> **Theorem** (`IsIntegralShannonFlow.exists_proves`). Every integral Shannon-flow inequality with
+> **Theorem** ([`IsIntegralShannonFlow.exists_proves`](ProofSequenceExistence.lean#L324)).
+> Every integral Shannon-flow inequality with
 > source terms $\mathcal{D}$ and witness $(\mathcal{M}, \mathcal{S})$, in which $\emptyset$ is not a
 > target, has a proof sequence with at most
 >
@@ -352,7 +383,8 @@ every target (`Proves`). The inequality then holds for every polymatroid (`Prove
 The theorems and their proof follow [[7](#ref-7)]. An earlier version is in [[2](#ref-2)]. The steps
 are found in rounds.
 
-> **Lemma** (`IsIntegralShannonFlow.exists_round`). Let $\mathcal{D}$ and $\mathcal{Z}$ form an
+> **Lemma** ([`IsIntegralShannonFlow.exists_round`](ProofSequenceExistence.lean#L298)).
+> Let $\mathcal{D}$ and $\mathcal{Z}$ form an
 > integral Shannon-flow inequality with witness $(\mathcal{M}, \mathcal{S})$, where $\emptyset$ is
 > not a target. If $\mathcal{D}$ does not yet contain every target, then there are $k$ steps, where
 > $1 \le k \le 2$, that turn $\mathcal{D}$ into a new bag $\mathcal{D}'$. The bags $\mathcal{D}'$
@@ -368,10 +400,11 @@ of steps.
 A round first sets aside the targets that are already in $\mathcal{D}$, together with their copies
 in $\mathcal{D}$. The remaining source terms and targets still form an integral Shannon-flow
 inequality, and at least one target remains. Then there is an unconditional source term $h(W)$ with
-$W \ne \emptyset$ (`Balanced.exists_unconditional`).
+$W \ne \emptyset$ ([`Balanced.exists_unconditional`](IdentityForm.lean#L97)).
 
 The round picks such a source term $h(W)$. It is not a target, since it would have been set aside.
-So some other term of the identity must cancel $h(W)$ (`Balanced.cancel`), and that term determines
+So some other term of the identity must cancel $h(W)$ ([`Balanced.cancel`](IdentityForm.lean#L150)),
+and that term determines
 the steps:
 
 | Cancelling term | Steps |
@@ -380,36 +413,42 @@ the steps:
 | monotonicity from $W$ down to $X$ | replace $h(W)$ by $h(X)$ |
 | submodularity of $W$ and $J$ | decompose $h(W)$ into $h(W \cap J) + h(W \mid W \cap J)$, then turn the second term into $h(W \mid J)$ |
 
-> **Corollary** (`isShannonFlowInequality_iff_exists_proves`). Let $\lambda, w \ge 0$ be rational
+> **Corollary** ([`isShannonFlowInequality_iff_exists_proves`](ProofSequenceExistence.lean#L368)).
+> Let $\lambda, w \ge 0$ be rational
 > with $\lVert \lambda \rVert_1 = 1$ and $\lambda_\emptyset = 0$. They give a Shannon-flow
 > inequality if and only if some positive integer multiple of it has a proof sequence.
 
 ### Weighted proof sequences
 
-A weighted proof sequence (`IsWeightedProofSequence`) works with the weights $w_{Y \mid X}$
+A weighted proof sequence ([`IsWeightedProofSequence`](WeightedProofSequence.lean#L77)) works with
+the weights $w_{Y \mid X}$
 directly, instead of with bags. A weighted step is one of the four proof steps together with a real
 number $c \ge 0$. It takes weight $c$ from each term that it replaces, and gives weight $c$ to each
 new term. The terms that it replaces must have enough weight, so no weight becomes negative. This is
 how proof sequences are defined in [[2](#ref-2)].
 
 The steps prove a Shannon-flow inequality when they turn $w$ into weights that give at least
-$\lambda_Z$ to every target $h(Z)$ (`WeightedProves`). The inequality then holds for every
-polymatroid (`WeightedProves.sum_le`).
+$\lambda_Z$ to every target $h(Z)$ ([`WeightedProves`](WeightedProofSequence.lean#L89)). The
+inequality then holds for every
+polymatroid ([`WeightedProves.sum_le`](WeightedProofSequence.lean#L140)).
 
 - Multiplying the weight of every step by $c \ge 0$ proves $c$ times the inequality
-  (`WeightedProves.scale`).
+  ([`WeightedProves.scale`](WeightedProofSequence.lean#L222)).
 - Running the steps for two inequalities one after the other proves their sum
-  (`WeightedProves.add`).
+  ([`WeightedProves.add`](WeightedProofSequence.lean#L231)).
 - A proof sequence on bags is a weighted one in which every step has unit weight
-  (`Proves.weightedProves`).
+  ([`Proves.weightedProves`](WeightedProofSequence.lean#L266)).
 
-> **Corollary** (`isShannonFlowInequality_iff_exists_weightedProves`). Let $\lambda, w \ge 0$ be
+> **Corollary**
+> ([`isShannonFlowInequality_iff_exists_weightedProves`](WeightedProofSequence.lean#L282)).
+> Let $\lambda, w \ge 0$ be
 > rational with $\lVert \lambda \rVert_1 = 1$ and $\lambda_\emptyset = 0$. They give a Shannon-flow
 > inequality if and only if it has a weighted proof sequence.
 
 ### The Reset Lemma
 
-> **Reset Lemma** (`IsIntegralShannonFlow.reset`). Take an integral Shannon-flow inequality with
+> **Reset Lemma** ([`IsIntegralShannonFlow.reset`](Reset.lean#L131)).
+> Take an integral Shannon-flow inequality with
 > source terms $\mathcal{D}$, targets $\mathcal{Z}$ and witness $(\mathcal{M}, \mathcal{S})$, and
 > drop an unconditional source term $h(W)$. Then there are source terms
 > $\mathcal{D}' \subseteq \mathcal{D} - \lbrace W \rbrace$ and targets
@@ -429,7 +468,7 @@ witness, follows [[7](#ref-7)].
 ## Lengths of proof sequences
 
 Let $n = \lvert V \rvert$ and $k = \lVert w \rVert_0$. All targets are nonempty.
-We show three results summarized in the table below.
+We show three upper bounds summarized in the table below.
 The first row counts ordinary steps on bags. The other rows count weighted steps.
 
 | Inequality | Upper bound on proof sequence length |
@@ -438,14 +477,17 @@ The first row counts ordinary steps on bags. The other rows count weighted steps
 | one target $B$, with $\lvert X \rvert \le 1$ for every source term | $13 \lvert B \rvert k$ |
 | general | $O(n^2 4^n)$ |
 
-The first row follows from [`IsIntegralShannonFlow.exists_proves`](#existence).
+The first row follows from [`IsIntegralShannonFlow.exists_proves`](ProofSequenceExistence.lean#L324)
+in the [Existence](#existence) section.
 The second row improves on an argument in [[2](#ref-2)]. The third bound is new.
+We also give a [lower bound](#a-lower-bound) of $\Omega(4^n)$ for the general case.
 
 ### One target and simple source terms
 
 Source terms $h(Y \mid X)$ with $\lvert X \rvert \le 1$ are called *simple source terms*.
 
-> **Theorem** (`exists_weightedProves_of_single_target_simple_source_terms`).
+> **Theorem**
+> ([`exists_weightedProves_of_single_target_simple_source_terms`](ShortProofSequence.lean#L462)).
 > Suppose $w \ge 0$, $B \ne \emptyset$,
 > and $\lvert X \rvert \le 1$ whenever $w_{Y \mid X} > 0$. If
 >
@@ -454,7 +496,7 @@ Source terms $h(Y \mid X)$ with $\lvert X \rvert \le 1$ are called *simple sourc
 > holds for every polymatroid, it has a weighted proof sequence of length at most
 > $13 \lvert B \rvert k = O(kn)$.
 
-For each $T \subseteq V$, define the weighted sum (`liftedWeights`)
+For each $T \subseteq V$, define the weighted sum ([`liftedWeights`](ShortProofSequence.lean#L99))
 
 $$\mathcal{D}_T = h(T) + \sum_{X,Y} w_{Y \mid X}\,h(Y \mid T \cup X).$$
 
@@ -482,7 +524,7 @@ $$\mathcal{D}_\emptyset \ge \mathcal{D}_{T_1} \ge \cdots \ge
 
 #### Routes
 
-A *route* from $T$ to $Z$ is a list of source terms (`IsRoute`)
+A *route* from $T$ to $Z$ is a list of source terms ([`IsRoute`](Route.lean#L60))
 
 $$h(Y_1 \mid X_1),\quad \dots,\quad h(Y_q \mid X_q)$$
 
@@ -504,12 +546,14 @@ of $h(Y\mid X)$ uses the **lifted edge** $h(Y\mid T\cup X)$ in $\mathcal{D}_T$.
 We keep these edges indexed by $(X,Y)$ so that each retains its capacity $w_{Y\mid X}$
 even when two lifts coincide.
 
-We say that we can route *one unit* from $T$ to $Z$ (`IsUnitRoutable`) if we can assign nonnegative
+We say that we can route *one unit* from $T$ to $Z$ ([`IsUnitRoutable`](Route.lean#L70)) if we can
+assign nonnegative
 weights to finitely many such routes so that their weights sum to one and the total flow
 on each lifted edge is at most its capacity. If a route of weight $f$ uses an edge $m$
 times, it counts $mf$ toward that edge's capacity.
 
-> **Lemma 1. Routing** (`isUnitRoutable_of_card_le_one`). Assume the hypotheses of the theorem.
+> **Lemma 1. Routing** ([`isUnitRoutable_of_card_le_one`](Route.lean#L274)).
+> Assume the hypotheses of the theorem.
 > Let $T\subsetneq B$ and suppose, by induction, that we have a weighted proof sequence
 > transforming $\mathcal{D}_\emptyset$ into $\mathcal{D}_T$ in at most $11k\lvert T\rvert$
 > steps. Then for any $t\in B\setminus T$, we can route one unit from $T$ to $\{t\}$
@@ -520,7 +564,8 @@ times, it counts $mf$ toward that edge's capacity.
 
 Fix $T$ and $t\in B\setminus T$, and let $T'=T\cup\{t\}$. Lemma 1 gives us routes
 of total weight one. Each route of length $q$ gives a proof sequence of $5q$ steps
-(`IsRoute.exists_pass`). But Lemma 1 tells us neither how many routes we need nor how
+([`IsRoute.exists_pass`](RoutePass.lean#L70)). But Lemma 1 tells us neither how many routes we need
+nor how
 long they are. So running a separate proof sequence for each route gives us no bound
 yet on the total number of steps.
 
@@ -528,7 +573,8 @@ Lemma 2 lets us bound the number of distinct transition edges used by all the ro
 together. We can then perform the proof steps for each such edge just once, with
 weight equal to the total flow through it.
 
-> **Lemma 2. Sparse flow** (`IsUnitRoutable.exists_sparse_flow`). We can route one unit
+> **Lemma 2. Sparse flow** ([`IsUnitRoutable.exists_sparse_flow`](SparseRoute.lean#L347)).
+> We can route one unit
 > of flow from $T$ to $T'$ using at most $2k$ distinct transition edges in total.
 > These edges form an acyclic directed graph. The total flow using each lifted edge
 > $h(Y\mid T\cup X)$ is at most its capacity $w_{Y\mid X}$.
@@ -559,12 +605,14 @@ need to be considered.
   $T'$ follows because all balances sum to zero.
 
 The original flow $y=x$ is a solution. By **Carathéodory’s theorem for cones**
-(`exists_basic_solution`), we can choose a solution whose positive entries correspond
+([`exists_basic_solution`](IntegralSolution.lean#L61)), we can choose a solution whose positive
+entries correspond
 to linearly independent columns. With at most $2k$ rows, there are at most $2k$ such
 entries. Finally, cancelling cycles preserves the balances and can only decrease the
 use of each lifted edge.
 
-> **Lemma 3. One round** (`IsUnitRoutable.exists_round`). At most $11k$ weighted steps
+> **Lemma 3. One round** ([`IsUnitRoutable.exists_round`](ShortProofSequence.lean#L276)).
+> At most $11k$ weighted steps
 > transform $\mathcal{D}_T$ into $\mathcal{D}_{T'}$.
 
 Pushing one unit of flow from $T$ to $T'$ gives us $h(T')$. But we also need every
@@ -624,7 +672,8 @@ number of weighted proof steps by $O(n^2 4^n)$.
 
 #### Integral inequalities
 
-> **Lemma 4. Conic decomposition** (`IsShannonFlowInequality.exists_conic_decomposition`).
+> **Lemma 4. Conic decomposition**
+> ([`IsShannonFlowInequality.exists_conic_decomposition`](ConicDecomposition.lean#L214)).
 > Every Shannon-flow inequality with real weights $(\lambda,w)$ is a finite conic
 > combination of integral Shannon-flow inequalities.
 > That is, there are integral inequalities $(\lambda^j,w^j)$ and coefficients
@@ -645,7 +694,7 @@ $$\mathcal{D} = \sum_{X,Y} w_{Y\mid X} h(Y\mid X)
 
 #### Superimposing the integral proofs
 
-> **Lemma 5. Superposition** (`ProofRounds.conic_combination`).
+> **Lemma 5. Superposition** ([`ProofRounds.conic_combination`](ProofRounds.lean#L162)).
 > Let $(\lambda^j,w^j)$ be a finite family of integral Shannon-flow inequalities,
 > each with a proof in at most $R$ rounds. For any $c_j\ge 0$, the conic combination
 > $\bigl(\sum_j c_j\lambda^j,\sum_j c_j w^j\bigr)$ also has a proof in at most $R$ rounds.
@@ -654,7 +703,8 @@ The proof is straightforward.
 
 #### Number of rounds
 
-> **Lemma 6. Number of rounds** (`IsIntegralShannonFlow.exists_proofRounds`).
+> **Lemma 6. Number of rounds**
+> ([`IsIntegralShannonFlow.exists_proofRounds`](IntegralRounds.lean#L585)).
 > Every integral Shannon-flow inequality $(\lambda,w)$ with $\lambda_\emptyset=0$
 > has a proof in $R=18n^2 2^n+2=O(n^2 2^n)$ rounds.
 > That is, there are weighted sums $\mathcal{D}^0,\ldots,\mathcal{D}^R$ such that
@@ -767,7 +817,7 @@ the first and last rounds from Claim 2 gives $6n^2(3\cdot 2^n)+2=18n^2 2^n+2$.
 
 We derive a quick bound on the proof sequence length.
 
-> **Lemma 7. One round** (`ProofRound.exists_short_sequence`).
+> **Lemma 7. One round** ([`ProofRound.exists_short_sequence`](SparseRounds.lean#L96)).
 > If one round transforms $\mathcal{D}$ into $\mathcal{D}'$, then a sequence of
 > at most $2\cdot 4^n$ weighted proof steps transforms $\mathcal{D}$ into $\mathcal{D}'$.
 
@@ -775,12 +825,14 @@ Give each step in the round a variable for its weight. For each of the $4^n$
 possible terms $h(Y\mid X)$, write two linear equations preserving the total
 weight consumed and the total weight produced by the round. The original weights
 give a nonnegative solution. By Carathéodory’s theorem for cones
-(`exists_basic_solution`), there is one with at most $2\cdot 4^n$ nonzero weights.
+([`exists_basic_solution`](IntegralSolution.lean#L61)), there is one with at most $2\cdot 4^n$
+nonzero weights.
 Since the total weight consumed and produced for each term is unchanged, the
 reweighted steps form a round that transforms $\mathcal{D}$ into exactly the
 same $\mathcal{D}'$.
 
-> **Corollary** (`IsShannonFlowInequality.exists_weightedProves_by_round`).
+> **Corollary**
+> ([`IsShannonFlowInequality.exists_weightedProves_by_round`](SparseRounds.lean#L167)).
 > Every Shannon-flow inequality with $\lambda_\emptyset=0$ has a weighted proof
 > sequence of length at most $36n^2 8^n+4\cdot 4^n=O(n^2 8^n)$.
 
@@ -792,7 +844,8 @@ exactly the same $\mathcal{D}^{i+1}$. But to prove the original inequality,
 we can change the intermediate sums $\mathcal{D}^1,\ldots,\mathcal{D}^{R-1}$
 as long as we still get from $\mathcal{D}^0$ to $\mathcal{D}^R$.
 
-> **Lemma 8. Sparsifying all rounds together** (`ProofRounds.exists_jointly_sparse_sequence`).
+> **Lemma 8. Sparsifying all rounds together**
+> ([`ProofRounds.exists_jointly_sparse_sequence`](JointSparsification.lean#L611)).
 > If $R$ rounds transform $\mathcal{D}^0$ into $\mathcal{D}^R$, then a weighted
 > proof sequence of length at most $6(4^n+R2^n)$ transforms $\mathcal{D}^0$
 > into $\mathcal{D}^R$.
@@ -847,7 +900,8 @@ theorem for cones, there is a solution with at most $2R\cdot 2^n+2\cdot 4^n$
 positive weights. Keeping only those pieces and charging at most three steps
 to each gives the bound $6(4^n+R2^n)$.
 
-> **Theorem** (`IsShannonFlowInequality.exists_short_weightedProves`).
+> **Theorem**
+> ([`IsShannonFlowInequality.exists_short_weightedProves`](JointSparsification.lean#L623)).
 > Every Shannon-flow inequality with $\lambda_\emptyset=0$ has a weighted proof
 > sequence of length at most $(108n^2+6)4^n+12\cdot 2^n=O(n^2 4^n)$.
 
@@ -860,6 +914,20 @@ and repeat with the rest.
 This works because all the steps were feasible together at the start of the original
 round. Each extra round accounts for $2^n$ steps, so we add at most $L/2^n$ rounds
 and still have $O(n^2 2^n)$ rounds in total, where $L$ is the total number of steps.
+
+### A lower bound
+
+Even with a single target, the $O(n^2 4^n)$ upper bound is tight up to a
+factor of $O(n^2)$ if we allow arbitrary source terms.
+
+> **Theorem** ([`exists_shannonFlow_with_length_lower_bound`](ProofSequenceLowerBound.lean#L166)).
+> Let $n = \lvert V \rvert \ge 1$. The Shannon-flow inequality
+>
+> $$h(V) \le \frac{1}{4^n} \sum_{X,Y \subseteq V}
+> \bigl(h(X) + h(Y \mid X) + h(V \mid X \cup Y)\bigr)$$
+>
+> requires a weighted proof sequence of length at least
+> $4^n - 3^n - 2^n + 1 = \Omega(4^n)$.
 
 ## Files
 
@@ -882,6 +950,7 @@ and still have $O(n^2 2^n)$ rounds in total, where $L$ is the total number of st
 - [IntegralRounds.lean](IntegralRounds.lean): bounding the number of rounds for integral inequalities.
 - [SparseRounds.lean](SparseRounds.lean): sparsifying each round separately.
 - [JointSparsification.lean](JointSparsification.lean): sparsifying all rounds together.
+- [ProofSequenceLowerBound.lean](ProofSequenceLowerBound.lean): a lower bound for one target.
 - [Route.lean](Route.lean): routes through source terms, and why few short routes exist.
 - [RoutePass.lean](RoutePass.lean): the proof sequence that follows a route.
 - [SparseRoute.lean](SparseRoute.lean): acyclic flows with few transitions.
