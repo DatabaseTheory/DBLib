@@ -11,7 +11,7 @@ import Mathlib.Tactic.Ring
 
 /-!
 Integral Shannon-flow inequalities are exactly the ones that have
-a proof sequence. Source terms and targets are given as bags, and
+a proof sequence. Source terms and target terms are given as bags, and
 the weight of a term is the number of times it occurs.
 
 A proof sequence is built from a witness in rounds. Each round

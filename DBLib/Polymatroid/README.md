@@ -147,8 +147,11 @@ A *Shannon-flow inequality* is a Shannon inequality of the form
 $$\sum_{Z} \lambda_Z h(Z) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
 
 with weights $\lambda, w \ge 0$ and $\lVert \lambda \rVert_1 = \sum_Z \lambda_Z = 1$
-(`IsShannonFlowInequality`). These inequalities, and the view of their witnesses as flows, are from
-[[2](#ref-2)]. Each term moves weight between subsets of $V$:
+(`IsShannonFlowInequality`). We call the terms $h(Y \mid X)$ on the right *source terms*
+and the terms $h(Z)$ on the left *target terms*, or simply *targets*.
+
+These inequalities, and the view of their witnesses as flows, are from [[2](#ref-2)].
+Each term moves weight between subsets of $V$:
 
 | Term | Weight | Takes from | Gives to |
 | --- | --- | --- | --- |
@@ -233,7 +236,7 @@ once:
 
 | Bag | Members | Occurrences |
 | --- | --- | --- |
-| $\mathcal{Z}$ | targets $h(Z)$ | $\lambda_Z$ |
+| $\mathcal{Z}$ | target terms $h(Z)$ | $\lambda_Z$ |
 | $\mathcal{D}$ | source terms $h(Y \mid X)$ | $w_{Y \mid X}$ |
 | $\mathcal{M}$ | monotonicity terms, with $X \subsetneq Y$ | $\mu_{X,Y}$ |
 | $\mathcal{S}$ | submodularity terms, with $X \perp Y$ | $\sigma_{X,Y}$ |
@@ -425,291 +428,438 @@ witness, follows [[7](#ref-7)].
 
 ## Lengths of proof sequences
 
-This section bounds the number of steps that are enough to prove a Shannon-flow inequality. Let
-$n = \lvert V \rvert$.
+Let $n = \lvert V \rvert$ and $k = \lVert w \rVert_0$. All targets are nonempty.
+We show three results summarized in the table below.
+The first row counts ordinary steps on bags. The other rows count weighted steps.
 
-| Inequality | Steps that are enough |
+| Inequality | Upper bound on proof sequence length |
 | --- | --- |
 | integral, with witness $(\mathcal{M}, \mathcal{S})$ | $\lvert \mathcal{D} \rvert + \lvert \mathcal{M} \rvert + 3 \lvert \mathcal{S} \rvert$ |
-| integral, in terms of $\mathcal{D}$ only | $\bigl(1 + 3 \binom{n+1}{2}\bigr) \lvert \mathcal{D} \rvert$ |
-| one target $B$, with $\lvert X \rvert \le 1$ for every source term | $14 \lvert B \rvert k (n + 1)$ |
-| integral, with weighted steps | $72 n^4 8^n (1 + \log_2 \lvert \mathcal{Z} \rvert)$ |
-| general case: any inequality, with weighted steps | $576 n^5 64^n$ |
+| one target $B$, with $\lvert X \rvert \le 1$ for every source term | $13 \lvert B \rvert k$ |
+| general | $O(n^2 4^n)$ |
 
-In the first two rows, the number of steps grows with the weights, since a source term occurs as
-often as its weight says. In the other rows, the steps are weighted. In the third row,
-$k = \lVert w \rVert_0$ is the number of source terms with nonzero weight. In the fourth row, the
-number of steps grows only with the logarithm of the number of targets. In the last row, it does not
-depend on the weights at all.
+The first row follows from [`IsIntegralShannonFlow.exists_proves`](#existence).
+The second row improves on an argument in [[2](#ref-2)]. The third bound is new.
 
-The rows are based on these papers:
+### One target and simple source terms
 
-- The first row follows [[7](#ref-7)]. An earlier version is in [[2](#ref-2)].
-- The second row combines the first one with a bound on the size of a witness, which is inspired by
-  [[2](#ref-2)].
-- The third row is based on [[8](#ref-8)], which shows that $O(k^2 n^2 + k n^3)$ steps are enough
-  when $V$ is the only target.
-- The fourth row is based on the scaling algorithm in [[2](#ref-2)], which takes
-  $O(n^3 2^{6n} 3^n \log N)$ steps for a common denominator $N$ of all weights.
-- The last row is based on [[2](#ref-2)], which shows that $O(n^4 2^{7n} 3^n)$ steps are enough for
-  one suitable inequality, chosen by an optimization problem.
+Source terms $h(Y \mid X)$ with $\lvert X \rvert \le 1$ are called *simple source terms*.
 
-### Integral inequalities
-
-> **Theorem** (`IsIntegralShannonFlow.exists_short_proof`). Every integral Shannon-flow inequality
-> in which $\emptyset$ is not a target has a proof sequence with at most
+> **Theorem** (`exists_weightedProves_of_single_target_simple_source_terms`).
+> Suppose $w \ge 0$, $B \ne \emptyset$,
+> and $\lvert X \rvert \le 1$ whenever $w_{Y \mid X} > 0$. If
 >
-> $$\left(1 + 3 \binom{n+1}{2}\right) \lvert \mathcal{D} \rvert$$
+> $$h(B) \le \sum_{X,Y} w_{Y \mid X} h(Y \mid X)$$
 >
-> steps.
+> holds for every polymatroid, it has a weighted proof sequence of length at most
+> $13 \lvert B \rvert k = O(kn)$.
 
-This combines two results stated above: the number of steps for a given witness, under
-[Existence](#existence), and the bound on $\lvert \mathcal{M} \rvert + \lvert \mathcal{S} \rvert$,
-under [The size of a witness](#the-size-of-a-witness).
+For each $T \subseteq V$, define the weighted sum (`liftedWeights`)
 
-### Routes
+$$\mathcal{D}_T = h(T) + \sum_{X,Y} w_{Y \mid X}\,h(Y \mid T \cup X).$$
 
-A *route* from a starting set $T$ of variables to a set $Z$ of variables is a list of source terms
+Since $h(\emptyset)=0$, the right-hand side of the input inequality equals
+$\mathcal{D}_\emptyset$.
 
-$$h(Y_1 \mid X_1), \quad h(Y_2 \mid X_2), \quad \dots, \quad h(Y_q \mid X_q)$$
+As in [[8](#ref-8)], we add one variable at a time. For any $t\in B\setminus T$,
+the inductive step is to give a weighted proof sequence of at most $11k$ steps proving
 
-such that (`IsRoute`)
+$$\mathcal{D}_T \ge \mathcal{D}_{T'}, \qquad T'=T\cup\{t\}.$$
 
-$$X_1 \subseteq T, \qquad X_{i+1} \subseteq T \cup X_i \cup Y_i \quad \text{for } 1 \le i \lt q,
-\qquad Z \subseteq T \cup X_q \cup Y_q$$
+Each round produces $h(T')$ with unit weight and lifts each source term
+$h(Y \mid T \cup X)$ to $h(Y \mid T \cup \{t\} \cup X)$ without changing its weight.
+Thus the output of one round is exactly the input to the next.
 
-One can visualize a route as a path from $T$ to $Z$, going up and down the Boolean algebra lattice,
-where every up edge corresponds to a source term. So each source term can be used once its $X_i$ has
-been reached, and the variables in $T$ stay available all along. The empty list, with $q = 0$, is a
-route if $Z \subseteq T$.
+Intuitively, each inductive step pushes one unit of flow from $h(T)$ to $h(T\cup\{t\})$
+along edges $h(Y\mid T\cup X)$ with capacities $w_{Y\mid X}$. After the push, the lifted
+edges $h(Y\mid T\cup\{t\}\cup X)$ have the same capacities.
+
+Choose any ordering $t_1,\ldots,t_m$ of $B$ and let $T_i=\{t_1,\ldots,t_i\}$.
+Then $T_0=\emptyset$ and $T_m=B$. Concatenating the $m=\lvert B\rvert$ rounds gives
+
+$$\mathcal{D}_\emptyset \ge \mathcal{D}_{T_1} \ge \cdots \ge
+\mathcal{D}_B \ge h(B).$$
+
+#### Routes
+
+A *route* from $T$ to $Z$ is a list of source terms (`IsRoute`)
+
+$$h(Y_1 \mid X_1),\quad \dots,\quad h(Y_q \mid X_q)$$
+
+such that
+
+$$X_1 \subseteq T,\qquad X_{i+1} \subseteq T \cup X_i \cup Y_i
+\quad (1 \le i < q),\qquad Z \subseteq T \cup X_q \cup Y_q.$$
+
+The first term needs only variables in $T$. After using term $i$, we can use any
+next term whose condition lies in $T \cup X_i \cup Y_i$. The empty list is a route
+exactly when $Z \subseteq T$.
 
 For example, $h(AB), h(C \mid A)$ is a route from $\emptyset$ to $C$.
+The first term gives $AB$, which contains the $A$ needed by the second term.
+The second term then gives $AC$, which contains $C$.
 
-We say that unit weight can be *routed* from $T$ to $Z$ (`IsUnitRoutable`) if there are routes
-$r_1, \dots, r_\ell$ from $T$ to $Z$ with weights $f_1, \dots, f_\ell \ge 0$ such that:
+The route lists the original source terms. In the round starting at $T$, each occurrence
+of $h(Y\mid X)$ uses the **lifted edge** $h(Y\mid T\cup X)$ in $\mathcal{D}_T$.
+We keep these edges indexed by $(X,Y)$ so that each retains its capacity $w_{Y\mid X}$
+even when two lifts coincide.
 
-- The weights add up to one: $\sum_i f_i = 1$.
-- No source term is used for more than its weight: for all $X$ and $Y$, the weights $f_i$ of the
-  routes that use $h(Y \mid X)$ add up to at most $w_{Y \mid X}$.
+We say that we can route *one unit* from $T$ to $Z$ (`IsUnitRoutable`) if we can assign nonnegative
+weights to finitely many such routes so that their weights sum to one and the total flow
+on each lifted edge is at most its capacity. If a route of weight $f$ uses an edge $m$
+times, it counts $mf$ toward that edge's capacity.
 
-If a route uses a source term several times, then its weight counts that many times.
+> **Lemma 1. Routing** (`isUnitRoutable_of_card_le_one`). Assume the hypotheses of the theorem.
+> Let $T\subsetneq B$ and suppose, by induction, that we have a weighted proof sequence
+> transforming $\mathcal{D}_\emptyset$ into $\mathcal{D}_T$ in at most $11k\lvert T\rvert$
+> steps. Then for any $t\in B\setminus T$, we can route one unit from $T$ to $\{t\}$
+> using the lifted edges $h(Y\mid T\cup X)$ of $\mathcal{D}_T$, each with capacity
+> $w_{Y\mid X}$.
 
-> **Theorem** (`isUnitRoutable_of_card_le_one`). Let $w \ge 0$. Suppose that $\lvert X \rvert \le 1$
-> for every source term with nonzero weight, and that
+#### Sharing steps among routes
+
+Fix $T$ and $t\in B\setminus T$, and let $T'=T\cup\{t\}$. Lemma 1 gives us routes
+of total weight one. Each route of length $q$ gives a proof sequence of $5q$ steps
+(`IsRoute.exists_pass`). But Lemma 1 tells us neither how many routes we need nor how
+long they are. So running a separate proof sequence for each route gives us no bound
+yet on the total number of steps.
+
+Lemma 2 lets us bound the number of distinct transition edges used by all the routes
+together. We can then perform the proof steps for each such edge just once, with
+weight equal to the total flow through it.
+
+> **Lemma 2. Sparse flow** (`IsUnitRoutable.exists_sparse_flow`). We can route one unit
+> of flow from $T$ to $T'$ using at most $2k$ distinct transition edges in total.
+> These edges form an acyclic directed graph. The total flow using each lifted edge
+> $h(Y\mid T\cup X)$ is at most its capacity $w_{Y\mid X}$.
+
+Here a *transition edge* records which lifted edge a route uses and where it sends
+the flow next. If the route uses $h(Y\mid A)$ with $A=T\cup X$, the transition is
+
+$$A \xrightarrow{h(Y\mid A)} D, \qquad T\subseteq D\subseteq A\cup Y,$$
+
+where $D$ is the conditioning set of the next lifted edge, or $T'$ at the end of the
+route. All transitions using the same lifted edge share its capacity.
+
+To see why $2k$ suffices, first add up the flow on each transition, counting repeated
+uses. Write $x_{X,Y,D}$ for the resulting flow from $T\cup X$ to $D$ using the lifted
+edge indexed by $(X,Y)$. Set $x_{X,Y,D}=0$ for every triple $(X,Y,D)$ that no route uses.
+
+We seek new nonnegative flows $y_{X,Y,D}$ satisfying two families of linear equations.
+We keep every zero entry of $x$ at zero, so only transitions with positive flow in $x$
+need to be considered.
+
+- **Use of each lifted edge.** For each of the $k$ pairs $(X,Y)$ with $w_{Y\mid X}>0$,
+  require $\sum_D y_{X,Y,D}=\sum_D x_{X,Y,D}$. The right-hand side is at most
+  $w_{Y\mid X}$.
+- **Flow balance.** The outgoing flow minus the incoming flow must be $1$ at $T$,
+  $-1$ at $T'$ and zero elsewhere. Every positive transition starts at some $T\cup X$,
+  and only $T'$ can receive flow without sending any on. We therefore need equations
+  only for the at most $k$ distinct sets $T\cup X$ other than $T'$. The balance at
+  $T'$ follows because all balances sum to zero.
+
+The original flow $y=x$ is a solution. By **Carathéodory’s theorem for cones**
+(`exists_basic_solution`), we can choose a solution whose positive entries correspond
+to linearly independent columns. With at most $2k$ rows, there are at most $2k$ such
+entries. Finally, cancelling cycles preserves the balances and can only decrease the
+use of each lifted edge.
+
+> **Lemma 3. One round** (`IsUnitRoutable.exists_round`). At most $11k$ weighted steps
+> transform $\mathcal{D}_T$ into $\mathcal{D}_{T'}$.
+
+Pushing one unit of flow from $T$ to $T'$ gives us $h(T')$. But we also need every
+term $h(Y\mid T'\cup X)$ with its full weight $w_{Y\mid X}$, even if the flow used
+up all of $h(Y\mid T\cup X)$. The key is to save the residual term from each
+decomposition and use it on the way back.
+
+**Forward pass.** Run the transitions in topological order, so all the flow entering
+$A$ has arrived before we send any of it on. Consider a transition from $A=T\cup X$
+to $D$ carrying flow $c$. Perform both steps below with weight $c$.
+
+$$h(A)+h(Y\mid A) \longrightarrow h(A\cup Y) \longrightarrow h(D)+h(A\cup Y\mid D)$$
+
+We pass $h(D)$ on to the next transitions and set aside the residual $h(A\cup Y\mid D)$.
+At the end of the forward pass we have one unit of $h(T')$ and all the residuals.
+
+**Backward pass.** Write $U'=U\cup\{t\}$. Visit the transitions in reverse order.
+Wherever we sent $h(D)$ forward, we now get $h(D')$ back. This starts at the
+destination $D=T'$, where $D'=D$. Condition the saved residual on $t$, compose it
+with $h(D')$, and decompose the result at $A'$. All three steps have weight $c$.
+
+$$h(D')+h(A\cup Y\mid D) \longrightarrow h(D')+h(A\cup Y\mid D')
+\longrightarrow h(A'\cup Y) \longrightarrow h(A')+h(Y\mid A')$$
+
+Thus $h(A')$ carries weight $c$ back to the preceding transitions, while we keep
+weight $c$ of the new lifted term $h(Y\mid A')=h(Y\mid T'\cup X)$.
+The backward pass retraces the flow to its starting set $T$, but keeps $t$ at every
+step, so the unit that returns to $T$ is $h(T\cup\{t\})=h(T')$.
+
+We used five steps per transition and at most one submodularity step per lifted edge
+for any unused weight, for a total of at most $5(2k)+k=11k$ steps.
+
+After $\lvert B\rvert$ rounds, $\mathcal{D}_B$ contains $h(B)$ with unit weight.
+The rounds take at most $11\lvert B\rvert k$ steps in total. The Lean proof uses at most
+$2\lvert B\rvert k$ additional steps to make $h(\emptyset)$ explicit in the base case,
+giving the stated bound of $13\lvert B\rvert k$.
+
+### General inequalities
+
+In the general case, we first write the given Shannon-flow inequality as a finite
+conic combination of [integral Shannon-flow inequalities](#integral-shannon-flow-inequalities).
+For each integral inequality in this combination, we construct a proof in at most
+$R=O(n^2 2^n)$ *rounds*. As in the proof above, each round transforms one weighted
+sum of terms $\mathcal{D}^i$ into the next, $\mathcal{D}^{i+1}$. These intermediate
+sums play the same role as $\mathcal{D}_T$ did for a single target.
+
+We then superimpose the proofs. We pad the shorter proofs with empty rounds, scale
+each proof by its coefficient in the conic combination, and add the corresponding
+rounds. The resulting proof of the original inequality has **as many rounds as the
+longest individual proof** of an integral inequality from the collection. Consequently,
+we need no bound on the number of integral inequalities in the combination, as long as
+it is finite.
+
+We now know how many rounds suffice, but a single round may contain many weighted
+proof steps. Finally, we sparsify the entire sequence of rounds to bound the total
+number of weighted proof steps by $O(n^2 4^n)$.
+
+#### Integral inequalities
+
+> **Lemma 4. Conic decomposition** (`IsShannonFlowInequality.exists_conic_decomposition`).
+> Every Shannon-flow inequality with real weights $(\lambda,w)$ is a finite conic
+> combination of integral Shannon-flow inequalities.
+> That is, there are integral inequalities $(\lambda^j,w^j)$ and coefficients
+> $c_j>0$ such that
 >
-> $$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
+> $$\lambda=\sum_j c_j\lambda^j,\qquad w=\sum_j c_j w^j.$$
+
+The *inputs* of a weighted proof step are the terms it replaces.
+
+A *round* starting from $\mathcal{D}$ is a finite batch of weighted proof steps
+such that, for each term $h(Y\mid X)$, the **total weight** that all the steps
+take from that term is at most its weight in $\mathcal{D}$. Thus no step needs
+to wait for another step to produce any of its inputs. We can perform the steps
+in any order and obtain the same weighted sum $\mathcal{D}'$. The round proves
+
+$$\mathcal{D} = \sum_{X,Y} w_{Y\mid X} h(Y\mid X)
+\;\ge\; \sum_{X,Y} w'_{Y\mid X} h(Y\mid X) = \mathcal{D}'.$$
+
+#### Superimposing the integral proofs
+
+> **Lemma 5. Superposition** (`ProofRounds.conic_combination`).
+> Let $(\lambda^j,w^j)$ be a finite family of integral Shannon-flow inequalities,
+> each with a proof in at most $R$ rounds. For any $c_j\ge 0$, the conic combination
+> $\bigl(\sum_j c_j\lambda^j,\sum_j c_j w^j\bigr)$ also has a proof in at most $R$ rounds.
+
+The proof is straightforward.
+
+#### Number of rounds
+
+> **Lemma 6. Number of rounds** (`IsIntegralShannonFlow.exists_proofRounds`).
+> Every integral Shannon-flow inequality $(\lambda,w)$ with $\lambda_\emptyset=0$
+> has a proof in $R=18n^2 2^n+2=O(n^2 2^n)$ rounds.
+> That is, there are weighted sums $\mathcal{D}^0,\ldots,\mathcal{D}^R$ such that
+> $\mathcal{D}^0=\sum_{X,Y}w_{Y\mid X}h(Y\mid X)$, one round transforms
+> $\mathcal{D}^i$ into $\mathcal{D}^{i+1}$ for each $0\le i<R$, and
+> $\mathcal{D}^R$ contains each target $h(Z)$ with weight at least $\lambda_Z$.
+
+We prove Lemma 6 through the following five claims. The first two reduce
+the problem to an integral inequality with few source terms and no
+monotonicity terms. The remaining three show how to satisfy at least half
+of the outstanding targets in $6n^2$ rounds.
+
+> **Claim 1. Bounded integral decomposition**
+> ([`IsIntegralShannonFlow.exists_bounded_decomposition`](ConicDecomposition.lean#L303)).
+> We can write the inequality as a finite conic combination of integral
+> Shannon-flow inequalities, each with at most $5^{2^n}$ source terms counted
+> with repetition, plus possibly some unused source weight.
+
+We prove the claim by adding a constraint on the total weight to the balance
+equations and using Carathéodory’s theorem for cones to split off one basic
+solution at a time.
+Each term appears in at most five of the $2^n$ equations, so Cramer’s rule
+gives the bound $5^{2^n}$. By Lemma 5, it suffices to consider one such
+integral inequality.
+
+> **Claim 2. Eliminating monotonicity**
+> ([`Balanced.exists_without_monotonicity`](IntegralRounds.lean#L513)).
+> Given an integral inequality with source terms $\mathcal D$, nonempty targets
+> $\mathcal Z$ and witness $(\mathcal M,\mathcal S)$, there is one with source
+> terms $\mathcal D'$, nonempty targets $\mathcal Z'$ and witness
+> $(\emptyset,\mathcal S')$ such that
 >
-> holds for every polymatroid. Then unit weight can be routed from any $T$ to every variable of $B$.
+> - One round transforms $\mathcal D$ into $\mathcal D'$ with
+>   $\lvert\mathcal D'\rvert=\lvert\mathcal D\rvert$.
+> - One round transforms $\mathcal Z'$ into a bag containing $\mathcal Z$.
 
-Let $k = \lVert w \rVert_0$ and
-$p = \lvert \lbrace X \mid w_{Y \mid X} \ne 0 \text{ for some } Y \rbrace \rvert$.
+We prove Claim 2 by postponing all monotonicity steps to the last round
+([`Balanced.exists_postponed`](PostponeMonotonicity.lean#L53)). In the first
+round, we use submodularity to replace each source term $h(Y\mid X)$ by
+$h(Y\mid X')$ for some $X'\supseteq X$. We then prove the inequality with
+these new source terms and an enlarged target $Z'\supseteq Z$ for each
+original target $Z$. Any remaining monotonicity term $h(W)-h(\emptyset)$
+with $W\ne\emptyset$ becomes an additional target $h(W)$. In the last round,
+we use monotonicity to turn each $h(Z')$ back into $h(Z)$.
 
-> **Theorem** (`IsUnitRoutable.exists_few_routes`). If unit weight can be routed from $T$ to $Z$,
-> then at most $k + 1$ routes are needed, and each of them uses at most $p$ source terms.
+For the rest of the proof, write $\mathcal D,\mathcal Z,\mathcal S$ for
+the bags in the resulting inequality. By the
+[identity form](IdentityForm.lean#L360) of Proposition 2.2 in [[7](#ref-7)],
+for every set function $g$ with $g(\emptyset)=0$ we have
 
-The number of routes comes from Carathéodory's theorem for cones (`exists_basic_solution`), applied
-to the total weight and the use of each of the $k$ source terms. The routes are short because we can
-skip the part between two source terms with the same $X$.
+$$\sum_{(Y\mid X)\in\mathcal D} \bigl(g(X\cup Y)-g(X)\bigr)
+= \sum_{Z\in\mathcal Z} g(Z)
++ \sum_{(X,Y)\in\mathcal S}
+\bigl(g(X)+g(Y)-g(X\cup Y)-g(X\cap Y)\bigr).$$
 
-Routing weight to each variable separately is based on the network flows in [[8](#ref-8)].
-
-### Following a route
-
-For a set $S$, the $S$-lift of a term $h(Y \mid X)$ is $h(Y \mid S \cup X)$ (`CondTerm.lift`). For a
-list $r$ of source terms, the bag $\mathcal{D}(r, S)$ of $S$-lifted terms consists of $h(S)$ and the
-$S$-lifts of all source terms in $r$.
-
-> **Lemma** (`IsRoute.exists_pass`). If $r$ is a route from $T$ to $Z$ that uses $q$ source terms,
-> then there is a proof sequence of $5q$ steps converting $\mathcal{D}(r, T)$ to
-> $\mathcal{D}(r, T \cup Z)$.
-
-The proof sequence first follows the route from $T$ to $Z$, which uses up the $T$-lifts of the source
-terms in $r$. It then goes through $r$ in reverse order and gets each source term back as a
-$(T \cup Z)$-lift. The details are in the proof, in [RoutePass.lean](RoutePass.lean).
-
-We start with $T = \emptyset$, where the $T$-lifts are the source terms themselves. After following a
-route to $Z$, we have $h(T \cup Z)$ and the $(T \cup Z)$-lifts, so we can follow the next route from
-$T \cup Z$.
-
-In this way we can move from the inequality
-
-$$h(B) \le h(T) + \sum_{X, Y} w_{Y \mid X} h(Y \mid T \cup X)$$
-
-to the same inequality with $T \cup Z$ in place of $T$.
-
-> **Lemma** (`le_add_sum_cond_union`). If the inequality with $T = \emptyset$ holds for every
-> polymatroid, then so does the one for every other $T$.
-
-The function $Z \mapsto h(Z \mid T)$ is again a polymatroid, the *contraction* of $h$ by $T$
-(`contract`). Applying the inequality with $T = \emptyset$ to the contraction gives
-
-$$h(B \mid T) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid T \cup X)$$
-
-Adding $h(T)$ to both sides proves the lemma, since $h(B) \le h(T \cup B) = h(T) + h(B \mid T)$.
-
-Going forward along a route and then backward is the idea of the construction in [[8](#ref-8)].
-
-### One target
-
-Let $B \ne \emptyset$ be the only target, let $w \ge 0$ be real weights, and let $k$ and $p$ be as
-above. Suppose that unit weight can be routed from $T$ to $Z$. Then one *round* moves from the
-inequality for $T$ to the one for $T \cup Z$ (`IsUnitRoutable.exists_round`). It starts with $h(T)$
-and the $T$-lifts of the source terms. It ends with $h(T \cup Z)$ and the $(T \cup Z)$-lifts, with
-the same weights (`liftedWeights`). Each route is followed with its own weight, and submodularity
-lifts the weight that no route uses.
-
-Starting from $T = \emptyset$, we reach $B$ one variable at a time.
-
-> **Theorem** (`exists_weightedProves_of_isUnitRoutable`). Let $t_1, \dots, t_m$ be a list that
-> contains every variable of $B$, such that unit weight can be routed from
-> $\lbrace t_1, \dots, t_{i-1} \rbrace$ to $t_i$ for every $i$. Then the inequality
+> **Claim 3. Two counting inequalities**
+> ([`Balanced.counting_bounds`](IntegralRounds.lean#L282)).
+> Drop terms that vanish identically. Partition $\mathcal D$ into the bag
+> $\mathcal D_0$ of unconditional terms and the bag $\mathcal D_1$ of
+> conditional terms. Then
 >
-> $$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
+> $$P:=\lvert\mathcal D\rvert+2\lvert\mathcal S\rvert
+> \le n^2\lvert\mathcal Z\rvert,\qquad
+> \lvert\mathcal D_0\rvert\ge\lvert\mathcal Z\rvert.$$
+
+The claim is proved by setting $g(X)=\lvert X\rvert^2$ for the first
+inequality and $g(X)=\mathbf 1[X\ne\emptyset]$ for the second. In the first
+case, each source contributes at least $1$, each target at most $n^2$, and
+each submodularity term at most $-2$. In the second case, the left-hand side
+counts the unconditional terms, and the right-hand side counts all targets
+plus a nonnegative contribution from $\mathcal S$.
+
+> **Claim 4. Progress in three rounds**
+> ([`Balanced.exists_three_rounds`](IntegralRounds.lean#L354)).
+> In three rounds we can set aside the targets we have met and obtain
+> a residual identity with bags $\mathcal D',\mathcal Z',\mathcal S'$
+> and no monotonicity terms, such that
 >
-> has a weighted proof sequence with at most $14 m k p$ steps.
+> $$P'=\lvert\mathcal D'\rvert+2\lvert\mathcal S'\rvert
+> \le P-\lvert\mathcal Z\rvert.$$
 
-The list may contain variables outside $B$.
+We apply the [cancellation argument from the Existence section](#existence)
+to **every occurrence** of $h(W)$ in $\mathcal D_0$. Since Claim 2 eliminated
+monotonicity, we either set $h(W)$ aside as a target, compose it with a
+conditional term, or use a submodularity term. The first two cases remove
+one source. The third adds one source but removes one submodularity term.
+Thus each occurrence decreases $P$ by one.
 
-> **Corollary** (`exists_weightedProves_of_card_le_one`). Let $B \ne \emptyset$ and $w \ge 0$.
-> Suppose that $\lvert X \rvert \le 1$ for every source term with nonzero weight, and that
->
-> $$h(B) \le \sum_{X, Y} w_{Y \mid X} h(Y \mid X)$$
->
-> holds for every polymatroid. Then this inequality has a weighted proof sequence with at most
->
-> $$14 \lvert B \rvert k (n + 1)$$
->
-> steps, where $k = \lVert w \rVert_0$ and $n = \lvert V \rvert$.
+We reserve newly produced unconditional terms for the next pass. This lets
+us perform all decompositions in the first round, all submodularity steps
+in the second, and all compositions in the third, when the new conditional
+terms are available. By Claim 3, the decrease in $P$ is at least
+$\lvert\mathcal D_0\rvert\ge\lvert\mathcal Z\rvert$.
 
-This is $O(k n^2)$, whatever the weights are. It follows from the theorem because every order of $B$
-works, and $p \le n + 1$.
+> **Claim 5. Halving the target count**
+> ([`Balanced.exists_half_targets`](IntegralRounds.lean#L418)).
+> Starting with $m$ targets, at most $6n^2$ rounds suffice to leave at
+> most $\lfloor m/2\rfloor$ targets in the residual identity.
 
-The proof reaches one variable at a time, as in [[8](#ref-8)]. It needs fewer steps because the
-routes are fewer and shorter.
+Initially $P\le n^2m$ by Claim 3. While more than $m/2$ targets remain,
+each three-round pass decreases $P$ by more than $m/2$ by Claim 4.
+Since $P\ge 0$, at most $2n^2$ passes suffice.
 
-### Heavy terms
+Finally, even counting the extra targets from Claim 2, the initial bags satisfy
+$\lvert\mathcal Z\rvert\le\lvert\mathcal D_0\rvert\le\lvert\mathcal D\rvert
+\le 5^{2^n}<2^{3\cdot 2^n}$. Thus $3\cdot 2^n$ halvings suffice. Including
+the first and last rounds from Claim 2 gives $6n^2(3\cdot 2^n)+2=18n^2 2^n+2$.
 
-This section and the next two lead to the fourth row of the table, for integral Shannon-flow
-inequalities. Let $(\mu, \sigma)$ be a witness of the inequality given by $\lambda$ and $w$, and fix
-a threshold $\theta \ge 0$. A term is *heavy* if its weight is at least $\theta$. Let
-$\mathcal{K}(\theta)$ be the collection of all sets $Z$ with a route from $\emptyset$ to $Z$ that
-uses only heavy source terms (`IsHeavilyReachable`).
+#### A quick by-product
 
-> **Lemma** (`exists_heavy_target_or_submodularity`). If
-> $3 \cdot 4^n \cdot \theta \lt \lVert \lambda \rVert_1$, then at least one of these holds:
->
-> - Some target $B \in \mathcal{K}(\theta)$ is heavy: $\lambda_B \ge \theta$.
-> - Some $I, J \in \mathcal{K}(\theta)$ with $I \cup J \notin \mathcal{K}(\theta)$ have a heavy
->   submodularity term: $\sigma_{I,J} \ge \theta$.
+We derive a quick bound on the proof sequence length.
 
-For the proof, let $g(Z) = 0$ if $Z \in \mathcal{K}(\theta)$, and $g(Z) = 1$ otherwise. Recall
-that the identity form holds for every set function that is $0$ at $\emptyset$, so we can replace
-$h$ by $g$ in it. Only two kinds of terms then make the right-hand side larger:
+> **Lemma 7. One round** (`ProofRound.exists_short_sequence`).
+> If one round transforms $\mathcal{D}$ into $\mathcal{D}'$, then a sequence of
+> at most $2\cdot 4^n$ weighted proof steps transforms $\mathcal{D}$ into $\mathcal{D}'$.
 
-- source terms $h(Y \mid X)$ with $X \in \mathcal{K}(\theta)$ and
-  $X \cup Y \notin \mathcal{K}(\theta)$, which are never heavy, and
-- submodularity terms of $I, J \in \mathcal{K}(\theta)$ with
-  $I \cup J \notin \mathcal{K}(\theta)$.
+Give each step in the round a variable for its weight. For each of the $4^n$
+possible terms $h(Y\mid X)$, write two linear equations preserving the total
+weight consumed and the total weight produced by the round. The original weights
+give a nonnegative solution. By Carathéodory’s theorem for cones
+(`exists_basic_solution`), there is one with at most $2\cdot 4^n$ nonzero weights.
+Since the total weight consumed and produced for each term is unchanged, the
+reweighted steps form a round that transforms $\mathcal{D}$ into exactly the
+same $\mathcal{D}'$.
 
-If none of these submodularity terms is heavy, then the right-hand side is small. The left-hand side
-is the total weight of the targets outside $\mathcal{K}(\theta)$, so this weight is small too. Since
-$\lVert \lambda \rVert_1$ is large, some target in $\mathcal{K}(\theta)$ must be heavy.
+> **Corollary** (`IsShannonFlowInequality.exists_weightedProves_by_round`).
+> Every Shannon-flow inequality with $\lambda_\emptyset=0$ has a weighted proof
+> sequence of length at most $36n^2 8^n+4\cdot 4^n=O(n^2 8^n)$.
 
-The collection of reachable sets and the two cases of the lemma are from [[2](#ref-2)]. There, every
-term with positive weight counts. The threshold is added here.
+#### Sparsifying the proof sequence
 
-### The number of source terms
+When we apply Lemma 7 to each round separately, we replace the round from
+$\mathcal{D}^i$ to $\mathcal{D}^{i+1}$ by a short proof sequence that produces
+exactly the same $\mathcal{D}^{i+1}$. But to prove the original inequality,
+we can change the intermediate sums $\mathcal{D}^1,\ldots,\mathcal{D}^{R-1}$
+as long as we still get from $\mathcal{D}^0$ to $\mathcal{D}^R$.
 
-An integral Shannon-flow inequality may have many more source terms than its targets need.
+> **Lemma 8. Sparsifying all rounds together** (`ProofRounds.exists_jointly_sparse_sequence`).
+> If $R$ rounds transform $\mathcal{D}^0$ into $\mathcal{D}^R$, then a weighted
+> proof sequence of length at most $6(4^n+R2^n)$ transforms $\mathcal{D}^0$
+> into $\mathcal{D}^R$.
 
-> **Theorem** (`Balanced.exists_few_source_terms`). Take an integral Shannon-flow inequality with
-> targets $\mathcal{Z}$ and source terms $\mathcal{D}$. Then some
-> $\mathcal{D}' \subseteq \mathcal{D}$ with
->
-> $$\lvert \mathcal{D}' \rvert \le n^2 \lvert \mathcal{Z} \rvert$$
->
-> and the same targets $\mathcal{Z}$ also form an integral Shannon-flow inequality, with a new
-> witness.
+**Following conditional terms.** Suppose a decomposition produces $h(Y\mid X)$.
+As long as this term stays conditional, the only steps that can use it are
+submodularity and composition. Submodularity can only enlarge its conditioning
+set. For example, when $X\subseteq X'$, we can follow the term from a
+decomposition to a composition in three steps.
 
-The proof first changes the identity form in two ways:
+$$\begin{aligned}
+h(X\cup Y)&\longrightarrow h(X)+h(Y\mid X),\\
+h(Y\mid X)&\longrightarrow h(Y\mid X'),\\
+h(X')+h(Y\mid X')&\longrightarrow h(X'\cup Y).
+\end{aligned}$$
 
-- *Conditioning on a variable.* If more than $\lvert \mathcal{Z} \rvert$ source terms $h(Y)$ contain
-  a variable $v$, keep $\lvert \mathcal{Z} \rvert$ of them and condition the other source terms on
-  $v$. So few source terms are unconditional.
-- *Postponing monotonicity.* A monotonicity term that goes down from $Y$ to $X \ne \emptyset$ gives
-  up $Y \setminus X$ early. Some other term uses $h(X)$, and it can use $h(Y)$ instead. Then
-  $Y \setminus X$ is given up later. Repeating this, every monotonicity term goes down to
-  $\emptyset$ (`Balanced.exists_postponed`).
+If several submodularity steps enlarge the conditioning set from
+$X=X_0\subseteq X_1\subseteq\cdots\subseteq X_m=X'$, we can combine them
+into a single submodularity step from $X$ to $X'$. If different steps use
+different shares of the term's weight, we follow each share separately.
 
-Evaluating the new identity at $h(X) = \lvert X \rvert - n$ for $X \ne \emptyset$ gives the bound.
-Both changes only condition source terms on larger sets and make targets larger, so the original
-ones can be put back at the end.
+In Lemma 7 we counted steps one round at a time. Here we follow each share
+across all rounds and charge it **at most three steps** in total, one each
+for decomposition, submodularity and composition. We call these steps a
+*piece* of the proof. Each step involving only unconditional terms
+(such as $h(X\cup Y)\longrightarrow h(X)$) forms a piece of its own.
 
-Conditioning on a variable and postponing monotonicity are both from [[2](#ref-2)]. There, the weight
-of the source terms after these changes is at most $n^3 \lVert \lambda \rVert_1$.
+**Keeping the pieces in balance.** We form a proof sequence by interleaving
+the steps of the pieces in round order. Initially, each piece $p$ has the
+weight $c_p$ of the share we followed. We have bounded the number of steps
+per piece, but we may still have far too many pieces.
 
-### Integral inequalities with weighted steps
+As in Lemma 7, we want to change the weights so that few are positive.
+This time we give each *piece* a variable $x_p\ge 0$ and change the weight
+of every step in it from $c_p$ to $x_pc_p$. Each piece keeps its own
+conditional terms, so we only need
+to coordinate how pieces exchange unconditional terms. In the example above,
+the decomposition makes weight $c_p$ of $h(X)$ available to other pieces,
+and the composition later needs weight $c_p$ of $h(X')$ from them.
 
-> **Theorem** (`IsIntegralShannonFlow.exists_weightedProves`). Take an integral Shannon-flow
-> inequality with source terms $\mathcal{D}$ and targets $\mathcal{Z}$, where $\emptyset$ is not a
-> target. It has a weighted proof sequence with at most
->
-> $$72 n^4 8^n \bigl( 1 + \log_2 \lvert \mathcal{Z} \rvert \bigr)$$
->
-> steps, where the logarithm is rounded down.
+We allow one exchange just before and one just after each round. For each
+exchange $e$ and each $h(W)$, let $a_{p,e,W}$ be the weight of $h(W)$ that
+piece $p$ receives minus the weight it gives away, before rescaling. To ensure
+that the pieces supply exactly what the others need at that time, we impose
 
-The sequence repeats *pushes*. Fix a threshold $\theta$. A push follows a route of heavy source
-terms, and every step has weight $\theta$:
+$$\sum_p x_p\,a_{p,e,W}=0.$$
 
-| Part of the push | Steps |
-| --- | --- |
-| use $h(Y \mid X)$, when we hold $h(S)$ with $X \subseteq S$ | decompose $h(S)$ into $h(X) + h(S \mid X)$, then compose $h(X)$ with $h(Y \mid X)$ |
-| reach a heavy target $B$ | decompose to get $h(B)$, and set it aside |
-| reach $I$ with a heavy submodularity term of $I$ and $J$ | decompose $h(I)$ into $h(I \cap J) + h(I \mid I \cap J)$, then turn the second term into $h(I \mid J)$ |
+This gives $2R\cdot 2^n$ balance equations. We add $2\cdot 4^n$ equations
+to preserve the weight of each term in $\mathcal{D}^0$ and $\mathcal{D}^R$.
+The original pieces give a solution with every $x_p=1$. By Carathéodory’s
+theorem for cones, there is a solution with at most $2R\cdot 2^n+2\cdot 4^n$
+positive weights. Keeping only those pieces and charging at most three steps
+to each gives the bound $6(4^n+R2^n)$.
 
-Following a route loses nothing, so the witness stays the same (`IsRoute.exists_walk`). A push takes
-at most $2 \cdot 2^n + 2$ steps and uses up $\theta$ targets or $\theta$ submodularity terms.
+> **Theorem** (`IsShannonFlowInequality.exists_short_weightedProves`).
+> Every Shannon-flow inequality with $\lambda_\emptyset=0$ has a weighted proof
+> sequence of length at most $(108n^2+6)4^n+12\cdot 2^n=O(n^2 4^n)$.
 
-Pushes are grouped into phases. A phase first sets aside the source terms that are not needed, so
-that the witness is small. It then pushes with
+Apply Lemma 8 with $R=18n^2 2^n+2$ from Lemmas 4–6.
 
-$$\theta = \left\lfloor \frac{\lvert \mathcal{Z} \rvert}{6 \cdot 4^n} \right\rfloor$$
-
-until at most half of the targets are left. Once fewer than $6 \cdot 4^n$ targets are left, the
-proof sequence from "Integral inequalities" above finishes the proof.
-
-This is based on [[2](#ref-2)], which also pushes weight to targets and submodularity terms with a
-threshold that is halved. There, maximum flows find the paths, and the number of steps is
-$O(n^3 2^{6n} 3^n \log N)$ for a common denominator $N$ of all weights.
-
-### The general case
-
-> **Theorem** (`IsShannonFlowInequality.exists_short_weightedProves`). Every Shannon-flow inequality
-> with $\lambda_\emptyset = 0$ has a weighted proof sequence with at most
->
-> $$576 n^5 64^n$$
->
-> steps.
-
-The weights $\lambda$ and $w$ can be any nonnegative real numbers, not only rational ones.
-
-> **Corollary** (`isShannonFlowInequality_iff_exists_short_weightedProves`). Let $\lambda, w \ge 0$
-> be real with $\lVert \lambda \rVert_1 = 1$ and $\lambda_\emptyset = 0$. They give a Shannon-flow
-> inequality if and only if it has a weighted proof sequence of this length.
-
-Apart from source terms that are not needed, the proof writes the inequality as a combination of at
-most $4 \cdot 4^n$ integral ones, each with at most $(2^n)!$ targets. The weights
-$(\lambda, w, \mu, \sigma)$ solve a linear system with one equation for each subset of $V$. By
-Cramer's rule, a multiple of a small integral solution can be subtracted from them until one more
-weight is zero (`exists_nat_part`). This is repeated until no target is left. Each integral
-inequality has a proof sequence from the section above, where
-$\log_2 ((2^n)!) \le n 2^n$.
-
-This is based on [[2](#ref-2)], which also bounds the common denominator by $(2^n)!$ with Cramer's
-rule. The result there is a proof sequence of length $O(n^4 2^{7n} 3^n)$ for one suitable
-inequality, chosen by an optimization problem. Here the bound holds for every inequality, because
-the weights are first split into integral parts. Repeatedly subtracting a small solution is how
-Carathéodory's theorem for cones is proved.
+The pieces perform at most one step each between exchanges, giving at most
+$2R+1$ rounds. We can also limit each round to $2^n$ steps. Whenever a round
+contains more than $2^n$ steps, perform the first $2^n$ in a separate round
+and repeat with the rest.
+This works because all the steps were feasible together at the start of the original
+round. Each extra round accounts for $2^n$ steps, so we add at most $L/2^n$ rounds
+and still have $O(n^2 2^n)$ rounds in total, where $L$ is the total number of steps.
 
 ## Files
 
@@ -721,20 +871,22 @@ Carathéodory's theorem for cones is proved.
 - [ShannonFlow.lean](ShannonFlow.lean): Shannon-flow inequalities and flow balance.
 - [RationalWitness.lean](RationalWitness.lean): rational weights for rational inequalities.
 - [IntegralFlow.lean](IntegralFlow.lean): integral Shannon-flow inequalities.
+- [ConicDecomposition.lean](ConicDecomposition.lean): decomposing real Shannon-flow inequalities
+  into integral ones.
 - [ProofSequence.lean](ProofSequence.lean): proof steps and proof sequences.
 - [IdentityForm.lean](IdentityForm.lean): integral inequalities as identities between bags.
 - [ProofSequenceExistence.lean](ProofSequenceExistence.lean): integral Shannon-flow inequalities
   are the ones with a proof sequence.
 - [WeightedProofSequence.lean](WeightedProofSequence.lean): proof sequences with weighted steps.
+- [ProofRounds.lean](ProofRounds.lean): parallel rounds of weighted proof steps.
+- [IntegralRounds.lean](IntegralRounds.lean): bounding the number of rounds for integral inequalities.
+- [SparseRounds.lean](SparseRounds.lean): sparsifying each round separately.
+- [JointSparsification.lean](JointSparsification.lean): sparsifying all rounds together.
 - [Route.lean](Route.lean): routes through source terms, and why few short routes exist.
 - [RoutePass.lean](RoutePass.lean): the proof sequence that follows a route.
+- [SparseRoute.lean](SparseRoute.lean): acyclic flows with few transitions.
 - [ShortProofSequence.lean](ShortProofSequence.lean): short proof sequences for one target.
-- [HeavyTerm.lean](HeavyTerm.lean): heavy targets and submodularity terms that can be reached.
-- [SourceSize.lean](SourceSize.lean): how many source terms are needed.
-- [ScalingProofSequence.lean](ScalingProofSequence.lean): short proof sequences for integral
-  inequalities.
-- [GeneralProofSequence.lean](GeneralProofSequence.lean): short proof sequences for all Shannon-flow
-  inequalities.
+- [PostponeMonotonicity.lean](PostponeMonotonicity.lean): postponing monotonicity in an integral identity.
 - [IntegralSolution.lean](IntegralSolution.lean): small integral solutions of linear systems.
 - [WitnessSize.lean](WitnessSize.lean): the size of a witness and the common denominator.
 - [Reset.lean](Reset.lean): the Reset Lemma.
