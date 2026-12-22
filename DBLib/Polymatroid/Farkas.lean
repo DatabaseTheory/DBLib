@@ -228,6 +228,16 @@ public theorem exists_witness {K : Type*} [Field K] [LinearOrder K] [IsStrictOrd
     simp only [ite_mul, zero_mul]
     convert hh <;> congr
 
+/-- Applying a monotone function that keeps zero, such as a cast, to all weights. -/
+public theorem IsWitnessWeights.map {V K L : Type*} [Zero K] [Preorder K] [Zero L]
+    [Preorder L] {f : K → L} (hf₀ : f 0 = 0) (hf : Monotone f) {μ σ : Finset V → Finset V → K}
+    (hW : IsWitnessWeights μ σ) :
+    IsWitnessWeights (fun X Y => f (μ X Y)) fun X Y => f (σ X Y) where
+  nonneg_mono X Y := hf₀.ge.trans (hf (hW.nonneg_mono X Y))
+  nonneg_sub X Y := hf₀.ge.trans (hf (hW.nonneg_sub X Y))
+  ssubset X Y h := hW.ssubset X Y fun h₀ => h (by rw [h₀, hf₀])
+  incomparable X Y h := hW.incomparable X Y fun h₀ => h (by rw [h₀, hf₀])
+
 omit [Fintype V] in
 /-- A monotonicity inequality with its weight, at a polymatroid. -/
 public theorem IsWitnessWeights.mono_term_nonneg {μ σ : Finset V → Finset V → ℝ}

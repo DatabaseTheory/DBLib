@@ -9,6 +9,7 @@ public import DBLib.Polymatroid.Farkas
 public import DBLib.Polymatroid.ShannonInequality
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 Shannon-flow inequalities on a finite ground set `V`. They are
@@ -33,6 +34,7 @@ Key declarations:
 * `Polymatroid.ShannonFlow.excess`
 * `Polymatroid.ShannonFlow.excess_eq_iff`
 * `Polymatroid.isShannonFlowInequality_iff_excess_eq`
+* `Polymatroid.isShannonFlowInequality_iff_exists_identity`
 * `Polymatroid.isShannonFlowInequality_iff_le_excess`
 * `Polymatroid.isShannonFlowInequality_single_iff_le_excess`
 -/
@@ -133,6 +135,14 @@ public theorem ShannonFlow.sum_excess (w μ σ : Finset V → Finset V → ℝ) 
   simp only [mul_one, sub_self, add_sub_cancel_right, mul_zero, Finset.sum_const_zero] at h
   exact h
 
+/-- Scaling all weights by `c` scales the excess by `c`. -/
+public theorem ShannonFlow.excess_mul (c : ℝ) (w μ σ : Finset V → Finset V → ℝ)
+    (Z : Finset V) :
+    excess (fun X Y => c * w X Y) (fun X Y => c * μ X Y) (fun X Y => c * σ X Y) Z =
+      c * excess w μ σ Z := by
+  simp only [excess, ← Finset.mul_sum]
+  ring
+
 /- The terms of a Shannon-flow inequality collected by set. -/
 private theorem sum_coeff_mul (lam : Finset V → ℝ) (w : Finset V → Finset V → ℝ)
     (g : Finset V → ℝ) :
@@ -193,8 +203,12 @@ public theorem ShannonFlow.excess_eq_iff {lam : Finset V → ℝ} {w μ σ : Fin
       Finset.mem_univ, ite_true] at h
     exact h.symm
 
-/- Enough excess at every nonempty set proves the inequality. -/
-private theorem sum_le_of_le_excess {lam : Finset V → ℝ} {w μ σ : Finset V → Finset V → ℝ}
+/--
+Enough excess at every nonempty set proves the inequality. The
+weights `lam` and `w` are arbitrary here.
+-/
+public theorem ShannonFlow.sum_le_of_le_excess {lam : Finset V → ℝ}
+    {w μ σ : Finset V → Finset V → ℝ}
     (hW : IsWitnessWeights μ σ) (hbal : ∀ Z, Z ≠ ∅ → lam Z ≤ excess w μ σ Z) (h : Polymatroid V) :
     ∑ B, lam B * h B ≤ ∑ X, ∑ Y, w X Y * h.cond Y X := by
   have h₁ : ∑ B, lam B * h B ≤ ∑ B, excess w μ σ B * h B := by
@@ -239,6 +253,26 @@ public theorem isShannonFlowInequality_iff_excess_eq {lam : Finset V → ℝ}
   refine ⟨exists_excess_eq, ?_⟩
   rintro ⟨μ, σ, hW, hbal⟩
   exact ⟨hlam, hsum, hw, sum_le_of_le_excess hW fun Z hZ => (hbal Z hZ).ge⟩
+
+/--
+The identity form. Weights `lam` and `w`, with `lam` adding up to
+one, give a Shannon-flow inequality exactly when there are
+nonnegative weights `μ` and `σ` for which the target terms equal
+the conditional terms minus the monotonicity and submodularity
+terms. This is an identity between all set functions `g` with
+`g ∅ = 0`, not only polymatroids.
+-/
+public theorem isShannonFlowInequality_iff_exists_identity {lam : Finset V → ℝ}
+    {w : Finset V → Finset V → ℝ} (hlam : ∀ B, 0 ≤ lam B) (hsum : ∑ B, lam B = 1)
+    (hw : ∀ X Y, 0 ≤ w X Y) :
+    IsShannonFlowInequality lam w ↔
+      ∃ μ σ : Finset V → Finset V → ℝ, IsWitnessWeights μ σ ∧
+        ∀ g : Finset V → ℝ, g ∅ = 0 →
+          ∑ Z, lam Z * g Z =
+            ∑ X, ∑ Y, w X Y * (g (X ∪ Y) - g X) -
+            ∑ X, ∑ Y, μ X Y * (g Y - g X) -
+            ∑ X, ∑ Y, σ X Y * (g X + g Y - g (X ∪ Y) - g (X ∩ Y)) := by
+  simp only [isShannonFlowInequality_iff_excess_eq hlam hsum hw, excess_eq_iff]
 
 /--
 The flow balance condition with inequalities: it is enough that
