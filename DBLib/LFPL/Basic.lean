@@ -235,13 +235,10 @@ decreasing_by exact lt_of_le_of_ne h (Ne.symm _stable)
 private theorem iterateFrom_eq_lfp [CompleteLattice α] [Fintype Rel] [Fintype κ] [DecidableEq α]
     [Finite α] (Φ : System Rel κ α) [Φ.Monotone] (env : Environment Rel κ α)
     (h : env ≤ Φ.ico env) (below : env ≤ Φ.lfp) : iterateFrom Φ env h = Φ.lfp := by
-  rw [iterateFrom]
-  split
-  next stable => exact le_antisymm below (OrderHom.lfp_le_fixed ⟨Φ.ico, Φ.monotone⟩ stable)
-  next =>
-    exact iterateFrom_eq_lfp Φ _ _ ((Φ.monotone below).trans_eq Φ.isFixedPt_lfp.eq)
-termination_by wellFounded_gt.wrap env
-decreasing_by exact lt_of_le_of_ne h (Ne.symm ‹_›)
+  fun_induction iterateFrom Φ env h with
+  | case1 env h stable =>
+    exact le_antisymm below (OrderHom.lfp_le_fixed ⟨Φ.ico, Φ.monotone⟩ stable)
+  | case2 env h _ ih => exact ih ((Φ.monotone below).trans_eq Φ.isFixedPt_lfp.eq)
 
 /-- The computed environment is the least fixed point. -/
 theorem iterateLfp_eq_lfp [CompleteLattice α] [Fintype Rel] [Fintype κ] [DecidableEq α]
