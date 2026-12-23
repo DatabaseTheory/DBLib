@@ -1,0 +1,147 @@
+# Least fixed points
+
+Recursive queries are solved by least fixed points. This directory defines systems of recursive
+equations over relations valued in an ordered type, and shows that their least fixed points can be
+computed by iteration. The same definitions describe Datalog, and a large part of Datalog°.
+
+The Lean files are authoritative. This page is a summary in conventional notation. Names such as
+`ico` are short for `LFPL.System.ico`. The main results are set off as theorems, with their Lean
+names. Numbers in brackets point to the [references](#references).
+
+## Definitions
+
+### Relations and operators
+
+Fix a set $K$ of *points* and a set $A$ of *values*. A *relation* is a function $R : K \to A$
+(`Relation`). An $N$-ary *operator* takes $N$ relations to one relation (`Operator`). An operator
+may read its arguments at any points, so it can express joins and projections.
+
+### Formulas and systems
+
+Fix a set of *relation variables*. An *environment* assigns a relation to each variable
+(`Environment`). A *formula* is a relation variable, or an operator applied to formulas (`Formula`). Its
+value in an environment $\rho$ is defined by
+
+$$[\![ X ]\!] \rho = \rho(X)$$
+
+$$[\![ f(\varphi_1, \dots, \varphi_N) ]\!] \rho =
+f([\![ \varphi_1 ]\!] \rho, \dots, [\![ \varphi_N ]\!] \rho)$$
+
+A *system* $\Phi$ assigns one formula $\Phi_X$ to each variable $X$ (`System`). Its *immediate
+consequence operator* evaluates all of them at once (`ico`):
+
+$$T_\Phi(\rho)(X) = [\![ \Phi_X ]\!] \rho$$
+
+A *solution* of the system is a fixed point of $T_\Phi$.
+
+## Least fixed points
+
+Suppose that $A$ is ordered, and order relations and environments pointwise. An operator, formula
+or system is *monotone* if enlarging its input never shrinks its output. Variables and constants
+are monotone, and a monotone operator applied to monotone formulas is monotone. Lean finds these
+proofs automatically, once each operator is shown to be monotone.
+
+> **Theorem** (`fixedPointCompleteLattice`). If $A$ is a complete lattice and $\Phi$ is monotone,
+> then the solutions of $\Phi$ form a complete lattice. In particular, there is a least one
+> (`lfp`).
+
+This is the Knaster–Tarski theorem [[2](#ref-2)]. Every iterate
+$T_\Phi^n(\bot)$ lies below the least solution (`iterate_ico_le_lfp`).
+
+> **Theorem** (`exists_iterate_ico_eq_lfp`). Suppose that there are finitely many variables, points
+> and values, that $A$ is a complete lattice and that $\Phi$ is monotone. Then there is an $n$ with
+> $T_\Phi^m(\bot) = \mathrm{lfp}(\Phi)$ for every $m \ge n$.
+
+The function `iterateLfp` computes this limit: it applies $T_\Phi$ to $\bot$ until nothing changes.
+It agrees with `lfp` (`iterateLfp_eq_lfp`). This is *naive evaluation*.
+
+## Datalog
+
+A Datalog program [[1](#ref-1)] is a monotone system with Boolean values.
+
+| Datalog | Here |
+| --- | --- |
+| IDB predicate | relation variable |
+| ground tuple | point |
+| instance of the predicates | environment with values in `Bool` |
+| EDB predicate | constant formula (`Formula.const`) |
+| body of a rule | operator that joins and projects its arguments |
+| rules with the same head | union of their bodies |
+| immediate consequence operator | `ico` |
+| minimal model | `lfp` |
+
+All variables of a system share one set of points $K$. For predicates of different arities, $K$ can
+be taken to contain the tuples of all of them.
+
+For example, take the program
+
+```
+path(x, y) :- edge(x, y).
+path(x, y) :- edge(x, z), path(z, y).
+```
+
+Here $K$ is the set of pairs of vertices, `path` is the only variable and `edge` is a constant. The
+system is
+
+$$\mathsf{path} = \mathsf{union}(\mathsf{edge}, \mathsf{join}(\mathsf{edge}, \mathsf{path}))$$
+
+where $\mathsf{union}(R, S)(x, y) = R(x, y) \lor S(x, y)$ and
+$\mathsf{join}(R, S)(x, y) = \exists z\, (R(x, z) \land S(z, y))$. Both operators are monotone.
+[TransitiveClosure.lean](../../Tests/LFPL/TransitiveClosure.lean) builds this system and checks its
+least fixed point on a small graph.
+
+## Datalog°
+
+Datalog° [[3](#ref-3)] replaces the Booleans by a *POPS*, a partially ordered pre-semiring. This is
+a set with an addition $\oplus$, a multiplication $\otimes$ and an order with a least element
+$\bot$, in which both operations are monotone. A rule has the form
+
+$$T(x, y) \mathrel{:-} E(x, y) \oplus \bigoplus_z T(x, z) \otimes E(z, y)$$
+
+Rule bodies are built from $\oplus$ and $\otimes$, so each body is a monotone operator, and a
+program is a monotone system with values in the POPS. The semantics of [[3](#ref-3)] is the limit
+of naive evaluation, when it is reached. A limit reached from $\bot$ is the least fixed point.
+
+### Which value spaces are covered
+
+The definition of a formula and of `ico` put no condition on $A$. The results on least fixed points
+do, and a POPS need not satisfy it.
+
+| Value space | Order | `lfp` exists | Finite convergence theorem applies |
+| --- | --- | --- | --- |
+| Booleans | false below true | yes | yes, with finitely many variables and points |
+| finite complete lattice | the lattice order | yes | yes, with finitely many variables and points |
+| tropical semiring $(\min, +)$ on $[0, \infty]$ | reverse of the usual order | yes | no, the values are infinite |
+| lifted reals $\mathbb{R}_\bot$ | $\bot$ below every number | no, not a complete lattice | no |
+
+For shortest paths, take $\oplus = \min$ and $\otimes = +$. The least element is then $\infty$, and
+iteration from it lowers distances until they are shortest. In Lean, this order is the order dual
+`ℝ≥0∞ᵒᵈ`. Naive evaluation does converge for this semiring [[3](#ref-3)], but that does not follow
+from the theorems here.
+
+## Not yet covered
+
+- **Syntax.** There is no syntax for Datalog or Datalog° programs, and no translation of programs
+  into systems. Operators are arbitrary functions.
+- **Semi-naive evaluation.** Each round of naive evaluation derives the old facts again. Semi-naive
+  evaluation works from the facts that are new. For Datalog°, it is proved correct in
+  [[3](#ref-3)] when the values form a *complete, distributive dioid*: $\oplus$ is idempotent, the
+  order is the one that makes $\oplus$ the join, and this order is a complete distributive lattice.
+  The key property is that rule bodies distribute over $\oplus$ in each occurrence of a predicate.
+  Here, that means giving each occurrence its own argument of an operator.
+- **Convergence.** For which value spaces naive evaluation terminates, and after how many rounds,
+  beyond the finite case above.
+- **Stratification.** Solving a system one group of variables at a time.
+
+## Files
+
+- [Basic.lean](Basic.lean): relations, operators, formulas, systems and their least fixed points.
+
+## References
+
+1. <a id="ref-1"></a>S. Abiteboul, R. Hull, and V. Vianu. *Foundations of Databases*.
+   Addison-Wesley, 1995.
+2. <a id="ref-2"></a>A. Tarski. A lattice-theoretical fixpoint theorem and its applications.
+   *Pacific Journal of Mathematics*, 5(2), 1955.
+3. <a id="ref-3"></a>M. Abo Khamis, H. Q. Ngo, R. Pichler, D. Suciu, and Y. R. Wang. Convergence of
+   Datalog over (pre-)semirings. [arXiv:2105.14435](https://arxiv.org/abs/2105.14435).
