@@ -1056,10 +1056,10 @@ is always at least the minimum target value.
 > cost of a fractional edge cover of the hypergraph with vertices $V$ and edges $Y_i$.
 >
 > $$\begin{aligned}
-> \mathrm{PB}(\mathrm{DC},\{V\})
+> \mathrm{PB}(\mathrm{DC},\lbrace V\rbrace)
 > &= \max_{h\models\mathrm{DC}\wedge\Gamma_n} h(V) \\
-> &= \min_{w\ge 0}\left\{\sum_i w_i c_i \;\middle|\;
->     \sum_{i:\,v\in Y_i} w_i \ge 1 \quad \text{for every } v\in V\right\}.
+> &= \min_{w\ge 0}\left\lbrace \sum_i w_i c_i \mid
+>     \sum_{i: v\in Y_i} w_i \ge 1 \quad \text{for every } v\in V\right\rbrace.
 > \end{aligned}$$
 >
 > If some variable belongs to no edge, the bound is infinite
@@ -1090,16 +1090,16 @@ the $2^n$ subsets of $V$, in addition to $t$.
 
 We reduce from Independent Set. Given a simple graph $G=(V,E)$ with $n$
 vertices, $m$ edges and independence number $\alpha(G)$, take
-$U=V\sqcup E\sqcup\{a,b,z\}$. We [construct](Hardness.lean#L135)
-[$4n+m+4$ degree constraints](Hardness.lean#L146) using only the degrees
+$U=V\sqcup E\sqcup\lbrace a,b,z\rbrace$. We [construct](Hardness.lean#L135)
+$4n+m+4$ [degree constraints](Hardness.lean#L146) using only the degrees
 and incidences of $G$, so the construction takes polynomial time.
 The [integer bounds](Hardness.lean#L152) are linear in $|U|$, and the
 [exact optimum](Hardness.lean#L518) is
 
-$$\mathrm{PB}(\mathrm{DC}_G,\{U\})=3n+7m-\frac{\alpha(G)}{2}.$$
+$$\mathrm{PB}(\mathrm{DC}_G,\lbrace U\rbrace)=3n+7m-\frac{\alpha(G)}{2}.$$
 
 Thus $G$ has an independent set of size at least $k$ if and only if
-$\mathrm{PB}(\mathrm{DC}_G,\{U\})\le 3n+7m-k/2$.
+$\mathrm{PB}(\mathrm{DC}_G,\lbrace U\rbrace)\le 3n+7m-k/2$.
 
 #### Polynomial-time cases for a single target
 
@@ -1120,9 +1120,9 @@ extends to an arbitrary target $B$. Only the variables in $B$ need to be covered
 > Suppose $B$ is the only target and $X_i=\emptyset$ for every $i$.
 > If the sets $Y_i$ cover $B$, then
 >
-> $$\mathrm{PB}(\mathrm{DC},\{B\})
-> =\min_{w\ge 0}\left\{\sum_i w_i c_i\;\middle|\;
->   \sum_{i:\,v\in Y_i}w_i\ge 1\quad\text{for every }v\in B\right\}.$$
+> $$\mathrm{PB}(\mathrm{DC},\lbrace B\rbrace)
+> =\min_{w\ge 0}\left\lbrace \sum_i w_i c_i \mid
+>   \sum_{i: v\in Y_i}w_i\ge 1\quad\text{for every }v\in B\right\rbrace.$$
 >
 > If some $v\in B$ belongs to no $Y_i$, the bound is infinite
 > ([`unbounded_of_uncovered_mem`](BoundDuality.lean#L445)).
@@ -1134,7 +1134,7 @@ For every fractional cover of $B$, monotonicity gives
 $$h(B)\le\sum_i w_i h(Y_i\cap B)\le\sum_i w_i h(Y_i).$$
 
 Conversely, for each $v\in B$, substituting $h(S)=\mathbf 1_{v\in S}$ in
-the dual inequality gives $\sum_{i:\,v\in Y_i}w_i\ge 1$. Thus the
+the dual inequality gives $\sum_{i: v\in Y_i}w_i\ge 1$. Thus the
 [dual in Theorem 21](BoundDuality.lean#L404) has one weight per constraint
 and $|B|$ covering inequalities.
 
@@ -1149,7 +1149,7 @@ Here we choose the capacities of minimum cost that allow all these flows.
 > [flow LP](SimpleBound.lean#L212). If the LP is infeasible, the bound is infinite.
 
 Add a source $s$ to $V$. Let $u_i=s$ if $X_i=\emptyset$, and $u_i=x$ if
-$X_i=\{x\}$. For each $v\in Y_i$, draw an arc $u_i\to v$ labelled $i$.
+$X_i=\lbrace x\rbrace$. For each $v\in Y_i$, draw an arc $u_i\to v$ labelled $i$.
 All arcs with label $i$ share capacity $w_i$. Let $m$ be the number of
 degree constraints.
 
@@ -1160,8 +1160,7 @@ $$\begin{aligned}
 \text{minimize}\quad & \sum_i w_i c_i \\
 \text{subject to}\quad & w,f\ge 0, \\
 & \sum_{v\in Y_i} f^t_{i,v}\le w_i && (1\le i\le m,\ t\in B), \\
-& \sum_{i:\,x\in Y_i} f^t_{i,x}
-- \sum_{i:\,u_i=x}\sum_{v\in Y_i}f^t_{i,v}
+& \sum_{i: x\in Y_i} f^t_{i,x} - \sum_{i: u_i=x}\sum_{v\in Y_i}f^t_{i,v}
 = \mathbf 1_{x=t} && (x\in V,\ t\in B).
 \end{aligned}$$
 
@@ -1175,7 +1174,7 @@ is that the flows exist if and only if
 $h(B)\le\sum_i w_i h(Y_i\mid X_i)$ holds for every polymatroid.
 
 For the forward direction, add the variables of $B$ one at a time as in
-Theorem 17. The flow to $t$ gives $\mathcal D_T\ge\mathcal D_{T\cup\{t\}}$.
+Theorem 17. The flow to $t$ gives $\mathcal D_T\ge\mathcal D_{T\cup\lbrace t\rbrace}$.
 For the converse, apply the routing argument of Lemma 1 with $T=\emptyset$.
 Each route to $t$ gives a walk from $s$ to $t$ by starting at the last
 unconditional term and skipping steps that stay at the same variable.
@@ -1201,7 +1200,7 @@ $v$. Given any feasible $h$, define
 $$w_v=h(v\mid P_v),\qquad g(S)=\sum_{v\in S}w_v.$$
 
 By monotonicity, $w_v\ge 0$, so $g$ is modular. By the chain rule,
-$g(V)=h(V)$. We show that [$g$ is feasible](AcyclicBound.lean#L63).
+$g(V)=h(V)$. We show that $g$ is [feasible](AcyclicBound.lean#L63).
 Fix a constraint $h(Y\mid X)\le c$ and write $S=Y\setminus X$.
 For every $v\in S$, acyclicity gives $X\subseteq P_v$. Hence by
 submodularity and the chain rule in the chosen order,
