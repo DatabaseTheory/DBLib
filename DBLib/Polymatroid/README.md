@@ -948,7 +948,7 @@ $B\subseteq V$. Write $h\models\mathrm{DC}$ if $h$ satisfies all the degree
 constraints in $\mathrm{DC}$, and $h\models\mathrm{DC}\wedge\Gamma_n$ if,
 in addition, $h\in\Gamma_n$. The *polymatroid bound* is defined to be:
 
-$$\operatorname{PB}(\mathrm{DC},\mathcal B)
+$$\mathrm{PB}(\mathrm{DC},\mathcal B)
 =\max_{h\models\mathrm{DC}\wedge\Gamma_n}\ \min_{B\in\mathcal B} h(B).$$
 
 ### Characterizations
@@ -1035,7 +1035,7 @@ that the inequality hold for every polymatroid into linear constraints.
 > Theorem 21, we can compute coefficients $\lambda \ge 0$ with
 > $\lVert\lambda\rVert_1=1$ such that
 >
-> $$\operatorname{PB}(\mathrm{DC},\mathcal B)
+> $$\mathrm{PB}(\mathrm{DC},\mathcal B)
 > =\max_{h\models\mathrm{DC}\wedge\Gamma_n}\ \sum_{B\in\mathcal B}\lambda_B h(B).$$
 >
 > If the polymatroid bound is infinite, the weighted sum is unbounded for
@@ -1056,7 +1056,7 @@ is always at least the minimum target value.
 > cost of a fractional edge cover of the hypergraph with vertices $V$ and edges $Y_i$.
 >
 > $$\begin{aligned}
-> \operatorname{PB}(\mathrm{DC},\{V\})
+> \mathrm{PB}(\mathrm{DC},\{V\})
 > &= \max_{h\models\mathrm{DC}\wedge\Gamma_n} h(V) \\
 > &= \min_{w\ge 0}\left\{\sum_i w_i c_i \;\middle|\;
 >     \sum_{i:\,v\in Y_i} w_i \ge 1 \quad \text{for every } v\in V\right\}.
@@ -1096,10 +1096,10 @@ and incidences of $G$, so the construction takes polynomial time.
 The [integer bounds](Hardness.lean#L152) are linear in $|U|$, and the
 [exact optimum](Hardness.lean#L518) is
 
-$$\operatorname{PB}(\mathrm{DC}_G,\{U\})=3n+7m-\frac{\alpha(G)}{2}.$$
+$$\mathrm{PB}(\mathrm{DC}_G,\{U\})=3n+7m-\frac{\alpha(G)}{2}.$$
 
 Thus $G$ has an independent set of size at least $k$ if and only if
-$\operatorname{PB}(\mathrm{DC}_G,\{U\})\le 3n+7m-k/2$.
+$\mathrm{PB}(\mathrm{DC}_G,\{U\})\le 3n+7m-k/2$.
 
 #### Polynomial-time cases for a single target
 
@@ -1120,7 +1120,7 @@ extends to an arbitrary target $B$. Only the variables in $B$ need to be covered
 > Suppose $B$ is the only target and $X_i=\emptyset$ for every $i$.
 > If the sets $Y_i$ cover $B$, then
 >
-> $$\operatorname{PB}(\mathrm{DC},\{B\})
+> $$\mathrm{PB}(\mathrm{DC},\{B\})
 > =\min_{w\ge 0}\left\{\sum_i w_i c_i\;\middle|\;
 >   \sum_{i:\,v\in Y_i}w_i\ge 1\quad\text{for every }v\in B\right\}.$$
 >
