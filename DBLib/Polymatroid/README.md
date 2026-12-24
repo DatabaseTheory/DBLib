@@ -1048,6 +1048,45 @@ chain of inequalities above equal the polymatroid bound, so the weighted
 average attains that value too. In the infinite case, the weighted average
 is always at least the minimum target value.
 
+<a id="symmetrization"></a>
+
+The corollary expresses the polymatroid bound as a maximum weighted average.
+In the other direction, we can express the maximum **uniform average** as
+the polymatroid bound of a larger instance.
+
+> **Lemma 9. Symmetrization** ([`Symmetrization.average`](Symmetrization.lean#L189)).
+> Given degree constraints $\mathrm{DC}$ on $n$ variables and $k\ge 1$ targets
+> $B_0,\ldots,B_{k-1}$, we can construct degree constraints $\mathrm{DC}'$ on
+> $kn$ variables and $k$ targets $B'_0,\ldots,B'_{k-1}$ such that
+>
+> $$\max_{h'\models\mathrm{DC}'\wedge\Gamma_{kn}}\ \min_{0\le i<k}h'(B'_i)
+> =\max_{h\models\mathrm{DC}\wedge\Gamma_n}\ \frac{1}{k}\sum_{i=0}^{k-1}h(B_i).$$
+
+Make $k$ [disjoint copies](Symmetrization.lean#L48) of the instance and divide
+every degree bound by $k$. Write $B_i^{(j)}$ for target $B_i$ in copy $j$.
+In each successive copy, [shift the targets](Symmetrization.lean#L67) by one
+position, taking indices modulo $k$.
+
+$$B'_i=\bigcup_{j=0}^{k-1} B_{i+j}^{(j)}.$$
+
+Each new target contains one copy of every original target. Thus for any
+feasible $h$, the direct sum of $k$ copies of $h/k$ gives **every** new
+target the same value, namely the original average.
+
+Conversely, suppose a feasible $h'$ gives every new target value at least $t$.
+By subadditivity and the cyclic shifts,
+
+$$kt\le\sum_i h'(B'_i)\le\sum_j\sum_i h'(B_i^{(j)}).$$
+
+Hence in some copy $j$ the sum of the target values is at least $t$.
+Restricting $h'$ to that copy and multiplying by $k$ gives a feasible
+polymatroid for $\mathrm{DC}$ whose average target value is at least $t$.
+
+If we leave the degree bounds unchanged, the same construction gives the
+[maximum sum](Symmetrization.lean#L196) instead of the maximum average.
+In either case, [the size of each conditioning set](Symmetrization.lean#L57)
+stays the same.
+
 <a id="fractional-edge-cover"></a>
 
 > **Corollary** ([`bound_eq_min_fractionalCover`](BoundDuality.lean#L468)).
@@ -1079,12 +1118,12 @@ Assume the sets are listed explicitly and the bounds $c_i$ are rational.
 We can test finiteness in polynomial time by computing the closure of the
 empty set. At most $n$ applications of the FDs can strictly enlarge the set.
 
-**Computing the bound.** The primal LP has one variable $h(S)$ for each of
+**Hardness.** The primal LP has one variable $h(S)$ for each of
 the $2^n$ subsets of $V$, in addition to $t$.
 
 > **Theorem 22** ([`IndependentSet.reduction`](Hardness.lean#L535)).
 > Computing the polymatroid bound is NP-hard, even with a single target
-> equal to the whole ground set $U$ and nonnegative integer bounds
+> equal to the whole ground set $U$ and integer bounds
 > $c_i\le 4|U|$. In fact, deciding whether the bound is **at most** a
 > given rational threshold is NP-hard.
 
@@ -1100,6 +1139,68 @@ $$\mathrm{PB}(\mathrm{DC}_G,\lbrace U\rbrace)=3n+7m-\frac{\alpha(G)}{2}.$$
 
 Thus $G$ has an independent set of size at least $k$ if and only if
 $\mathrm{PB}(\mathrm{DC}_G,\lbrace U\rbrace)\le 3n+7m-k/2$.
+
+We call a degree constraint $h(Y_i\mid X_i)\le c_i$ *simple* if $|X_i|\le 1$.
+With simple degree constraints, we can compute the bound in polynomial time
+for one target (Theorem 24). Two targets already suffice for NP-hardness.
+
+> **Theorem 23** ([`SimpleHardness.reduction`](SimpleHardness.lean#L574)).
+> Deciding whether the polymatroid bound is at most a given integer is NP-hard
+> even when all degree constraints are [simple](SimpleHardness.lean#L527),
+> all bounds are [integers](SimpleHardness.lean#L537), and
+> [two disjoint targets partition the ground set](SimpleHardness.lean#L512).
+
+We again reduce from Independent Set. Given a graph $G$ and an integer $k$,
+we want to decide whether $G$ has an independent set of size at least $k$.
+Since we can add every isolated vertex to any independent set, we may remove
+all isolated vertices and decrease $k$ by their number.
+Let $n$ and $m$ be the numbers of vertices and edges in the remaining graph.
+
+Our goal is to construct simple degree constraints and two targets $B'_1,B'_2$
+such that every polymatroid $h$ satisfying the constraints obeys
+
+$$\min\bigl(h(B'_1),h(B'_2)\bigr)\le 18m-n-\alpha(G),$$
+
+and to construct a feasible $h$ attaining equality. We do this in two steps.
+First, we give constraints and two targets $B_1,B_2$ for which every feasible
+$h$ satisfies $h(B_1)+h(B_2)\le 18m-n-\alpha(G)$ and some feasible $h$
+attains equality.
+
+Even when the sum is as large as possible, one target value may be much
+smaller than the other. We therefore apply [Lemma 9](#symmetrization) with
+two copies, leaving the degree bounds unchanged. If the original optimal
+polymatroid gives the targets values $x$ and $y$, the two new targets
+receive $x+y$ and $y+x$.
+
+We first bound the **sum** of the two target values. Replace each edge by
+two oppositely directed arcs. The first target $B_1$ consists of the vertices,
+and the second target $B_2$ consists of the arcs and two auxiliary variables
+$a,b$. For each vertex $v$,
+let $d_v$ be its degree and let $O(v),I(v)$ be its outgoing and incoming arcs.
+Our [constraints](SimpleHardness.lean#L120) are $h(a),h(b)\le 4m$, $h(e)\le 1$
+for every arc $e$, and, for every vertex $v$,
+
+$$h(v)\le 4d_v-1,\quad
+h(vO(v)\mid a)\le 3d_v-1,\quad
+h(vI(v)\mid b)\le 3d_v-1.$$
+
+For any independent set $S$, the outgoing arcs $O(S)$ and incoming arcs
+$I(S)$ are disjoint. Apply submodularity to $aSO(S)$ and $bSI(S)$.
+Their intersection is $S$, and their union contains $a,b$ and every arc
+incident to $S$. Adding the missing vertices to the intersection and the
+missing arcs to the union gives $h(B_1)+h(B_2)\le 18m-n-|S|$. A matching
+polymatroid gives the [exact maximum](SimpleHardness.lean#L491).
+
+$$\max_{h\models\mathrm{DC}\wedge\Gamma_{n+2m+2}}
+\bigl(h(B_1)+h(B_2)\bigr)=18m-n-\alpha(G).$$
+
+In the [two disjoint copies](SimpleHardness.lean#L506), the
+[new targets](SimpleHardness.lean#L509) are $B'_1=B_1^{(1)}\cup B_2^{(2)}$
+and $B'_2=B_2^{(1)}\cup B_1^{(2)}$. By [Lemma 9](#symmetrization), the
+[polymatroid bound](SimpleHardness.lean#L565) equals $18m-n-\alpha(G)$. Thus it
+is at most $18m-n-k$ if and only if $G$ has an independent set of size at least $k$.
+The construction uses [linearly many constraints](SimpleHardness.lean#L554)
+and takes polynomial time.
 
 #### Polynomial-time cases for a single target
 
@@ -1143,7 +1244,7 @@ and $|B|$ covering inequalities.
 given capacities $w_i$ and routed one unit of flow to each $t\in B$.
 Here we choose the capacities of minimum cost that allow all these flows.
 
-> **Theorem 23** ([[8](#ref-8)], [`simple_bound_duality`](SimpleBound.lean#L233)).
+> **Theorem 24** ([[8](#ref-8)], [`simple_bound_duality`](SimpleBound.lean#L233)).
 > Suppose $B$ is the only target and $|X_i|\le 1$ for every $i$. Then we can
 > compute the polymatroid bound in polynomial time by solving the following
 > [flow LP](SimpleBound.lean#L212). If the LP is infeasible, the bound is infinite.
@@ -1187,7 +1288,7 @@ Theorem 21.
 every variable in $X_i$ precedes every variable in $Y_i\setminus X_i$,
 for every $i$.
 
-> **Theorem 24** (Proposition 4.4 of [[9](#ref-9)],
+> **Theorem 25** (Proposition 4.4 of [[9](#ref-9)],
 > [`IsAcyclicDC.exists_modular_optimum`](AcyclicBound.lean#L84)).
 > Suppose $V$ is the only target and $\mathrm{DC}$ is acyclic. If the
 > polymatroid bound is finite, there is an optimal modular polymatroid.
