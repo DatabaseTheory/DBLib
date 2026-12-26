@@ -756,8 +756,7 @@ the bags in the resulting inequality. By the
 for every set function $g$ with $g(\emptyset)=0$ we have
 
 $$\sum_{(Y\mid X)\in\mathcal D} \bigl(g(X\cup Y)-g(X)\bigr)
-= \sum_{Z\in\mathcal Z} g(Z)
-+ \sum_{(X,Y)\in\mathcal S}
+= \sum_{Z\in\mathcal Z} g(Z) + \sum_{(X,Y)\in\mathcal S}
 \bigl(g(X)+g(Y)-g(X\cup Y)-g(X\cap Y)\bigr).$$
 
 > **Claim 3. Two counting inequalities**
