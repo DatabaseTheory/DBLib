@@ -11,7 +11,7 @@ import Mathlib.Tactic.Ring
 
 /-!
 Integral Shannon-flow inequalities are exactly the ones that have
-a proof sequence. Source terms and targets are given as bags, and
+a proof sequence. Source terms and target terms are given as bags, and
 the weight of a term is the number of times it occurs.
 
 A proof sequence is built from a witness in rounds. Each round
@@ -107,8 +107,8 @@ private theorem Proves.exists_balanced {steps : List (ProofStep V)} {𝒟 : Mult
 -- From Witnesses to Proof Sequences
 ------------------------------------------------------------
 
-/- Terms that no step touches can be added to the bag. -/
-private theorem IsProofSequence.add_right {steps : List (ProofStep V)}
+/-- Terms that no step touches can be added to the bag. -/
+public theorem IsProofSequence.add_right {steps : List (ProofStep V)}
     {𝒟 𝒟' : Multiset (CondTerm V)} (hSeq : IsProofSequence steps 𝒟 𝒟')
     (C : Multiset (CondTerm V)) : IsProofSequence steps (𝒟 + C) (𝒟' + C) := by
   induction steps generalizing 𝒟 with
@@ -120,8 +120,8 @@ private theorem IsProofSequence.add_right {steps : List (ProofStep V)}
     rwa [show 𝒟 - s.consumes + s.produces + C = 𝒟 + C - s.consumes + s.produces by
       rw [add_right_comm, tsub_add_eq_add_tsub hMem]] at h
 
-/- Proof sequences can be joined. -/
-private theorem IsProofSequence.append {steps steps' : List (ProofStep V)}
+/-- Proof sequences can be joined. -/
+public theorem IsProofSequence.append {steps steps' : List (ProofStep V)}
     {𝒟 𝒟' 𝒟'' : Multiset (CondTerm V)} (hSeq : IsProofSequence steps 𝒟 𝒟')
     (hSeq' : IsProofSequence steps' 𝒟' 𝒟'') : IsProofSequence (steps ++ steps') 𝒟 𝒟'' := by
   induction steps generalizing 𝒟 with
@@ -130,8 +130,15 @@ private theorem IsProofSequence.append {steps steps' : List (ProofStep V)}
     exact hSeq'
   | cons s rest ih => exact ⟨hSeq.1, ih hSeq.2⟩
 
-/- A single step whose terms are in the bag. -/
-private theorem ProofStep.isProofSequence (s : ProofStep V) (C : Multiset (CondTerm V)) :
+/-- Proof sequences can be joined when the bags in the middle are equal. -/
+public theorem IsProofSequence.append_of_eq {steps steps' : List (ProofStep V)}
+    {𝒟 𝒟₁ 𝒟₂ 𝒟' : Multiset (CondTerm V)} (hSeq : IsProofSequence steps 𝒟 𝒟₁)
+    (hSeq' : IsProofSequence steps' 𝒟₂ 𝒟') (hEq : 𝒟₁ = 𝒟₂) :
+    IsProofSequence (steps ++ steps') 𝒟 𝒟' :=
+  hSeq.append (hEq ▸ hSeq')
+
+/-- A single step whose terms are in the bag. -/
+public theorem ProofStep.isProofSequence (s : ProofStep V) (C : Multiset (CondTerm V)) :
     IsProofSequence [s] (C + s.consumes) (C + s.produces) := by
   refine ⟨Multiset.le_add_left _ _, ?_⟩
   rw [add_tsub_cancel_right]
@@ -153,7 +160,7 @@ private theorem Balanced.exists_round_aux {𝒵 : Multiset (Finset V)} {𝒟 : M
     ∃ steps 𝒟' ℳ' 𝒮', steps ≠ [] ∧ steps.length ≤ 2 ∧
       IsProofSequence steps (⟨∅, W⟩ ::ₘ 𝒟) 𝒟' ∧ Balanced 𝒵 𝒟' ℳ' 𝒮' ∧
       𝒟'.card + ℳ'.card + 3 * 𝒮'.card + steps.length ≤ 𝒟.card + 1 + ℳ.card + 3 * 𝒮.card := by
-  rcases hBal.cancel hW hW𝒵 with ⟨X, Y, ℳ₁, rfl, hUnion⟩ | ⟨J, 𝒮₁, h𝒮Card, h𝒮Val⟩ | ⟨Y, 𝒟₁, rfl⟩
+  rcases hBal.cancel hW hW𝒵 with ⟨X, Y, ℳ₁, rfl, hUnion⟩ | ⟨J, 𝒮₁, h𝒮Card, h𝒮Val, _⟩ | ⟨Y, 𝒟₁, rfl⟩
   · -- A monotonicity term cancels `h(W)`.
     refine ⟨[.monotonicity X Y], 𝒟 + (ProofStep.monotonicity X Y).produces, ℳ₁, 𝒮,
       List.cons_ne_nil _ _, Nat.le_succ 1, ?_, fun g hg => ?_, ?_⟩
