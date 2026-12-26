@@ -64,7 +64,7 @@ A polymatroid is *normal* if it is a conic combination of step functions, and *m
 the form $h(X) = \sum_{i \in X} w_i$ with every $w_i \ge 0$. Step functions and normal polymatroids
 are studied in [[1](#ref-1)].
 
-> **Theorem.** Let $V$ be finite.
+> **Theorem 1.** Let $V$ be finite.
 >
 > - The modular polymatroids are the conic combinations of Dirac polymatroids
 >    ([`isModular_iff`](Instances.lean#L183)).
@@ -76,7 +76,7 @@ are studied in [[1](#ref-1)].
 > - If $\lvert V \rvert \ge 3$, some polymatroid is not normal, for example
 >   $\min(\lvert X \rvert, 2)$ ([`exists_not_isNormal`](Instances.lean#L368)).
 
-> **Theorem** ([`IsNormal.union_add_union_add_union_le`](Instances.lean#L351)).
+> **Theorem 2** ([`IsNormal.union_add_union_add_union_le`](Instances.lean#L351)).
 > Every normal polymatroid satisfies the
 > following inequality for all finite $A$, $B$ and $C$:
 >
@@ -99,7 +99,7 @@ $$r(a) \le r(b) \quad \text{if } a \le b \qquad \text{(monotone)}$$
 
 $$r(a \vee b) + r(a \wedge b) \le r(a) + r(b) \qquad \text{(submodular)}$$
 
-> **Theorem** ([`ofLattice`](Lattice.lean#L105)).
+> **Theorem 3** ([`ofLattice`](Lattice.lean#L105)).
 > The composition $r \circ F$, which maps $X$ to $r(F(X))$, is a
 > polymatroid on $V$.
 
@@ -109,16 +109,16 @@ The lattice $L$ is *(upper) semimodular* if, whenever $a$ covers $a \wedge b$, t
 $a \vee b$ covers $b$. Here $x$ covers $y$ if $y \lt x$ with nothing strictly between them.
 Modular, distributive and geometric lattices are all semimodular.
 
-> **Theorem** ([`latticeRank`](Lattice.lean#L121)).
+> **Theorem 4** ([`latticeRank`](Lattice.lean#L121)).
 > If $L$ is semimodular and $r$ is its rank function, with values in
 > $\mathbb{N}$, then $r \circ F$ is a polymatroid on $V$.
 
-This is a special case of the previous theorem, because the rank function of a semimodular lattice
+This is a special case of Theorem 3, because the rank function of a semimodular lattice
 is submodular [[6](#ref-6)] ([`grade_sup_add_grade_inf_le`](Lattice.lean#L85)).
 
 #### Distributive lattices
 
-> **Theorem** ([`isNormal_latticeRank`](Lattice.lean#L204)).
+> **Theorem 5** ([`isNormal_latticeRank`](Lattice.lean#L204)).
 > If $L$ is distributive, $r$ is its rank function and $V$ is
 > finite, then $r \circ F$ is a normal polymatroid.
 
@@ -139,7 +139,7 @@ inequality* if it holds for every polymatroid $h$ on $V$
 Every conic combination of Shannon inequalities is a Shannon inequality
 ([`IsShannonInequality.conic`](ShannonInequality.lean#L65)).
 
-> **Theorem** ([`isShannonInequality_iff_exists_witness`](Farkas.lean#L265)).
+> **Theorem 6** ([`isShannonInequality_iff_exists_witness`](Farkas.lean#L265)).
 > An inequality is a Shannon inequality if
 > and only if it is a conic combination of monotonicity and submodularity inequalities.
 
@@ -174,7 +174,7 @@ $X \perp Y$ ([`IsWitnessWeights`](Farkas.lean#L159)). Let $\mathrm{excess}(Z)$ b
 $Z$ receives minus the
 weight that it gives away ([`ShannonFlow.excess`](ShannonFlow.lean#L82)).
 
-> **Theorem** ([`isShannonFlowInequality_iff_excess_eq`](ShannonFlow.lean#L247)).
+> **Theorem 7** ([`isShannonFlowInequality_iff_excess_eq`](ShannonFlow.lean#L247)).
 > Let $\lambda, w \ge 0$ with
 > $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow inequality if and only if there are
 > $\mu, \sigma \ge 0$ with
@@ -191,7 +191,7 @@ $$\sum_{Z} \lambda_Z h(Z) = \sum_{X, Y} w_{Y \mid X} h(Y \mid X) -
 \sum_{X \subsetneq Y} \mu_{X,Y} \bigl( h(Y) - h(X) \bigr) -
 \sum_{X \perp Y} \sigma_{X,Y} \bigl( h(X) + h(Y) - h(X \cup Y) - h(X \cap Y) \bigr)$$
 
-> **Theorem** ([`isShannonFlowInequality_iff_exists_identity`](ShannonFlow.lean#L265)).
+> **Theorem 8** ([`isShannonFlowInequality_iff_exists_identity`](ShannonFlow.lean#L265)).
 > Let $\lambda, w \ge 0$ with
 > $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow inequality if and only if, for some
 > $\mu, \sigma \ge 0$, the identity holds for *every* set function $h$ with $h(\emptyset) = 0$, not
@@ -216,7 +216,7 @@ In the balance equations, asking only for $\mathrm{excess}(Z) \ge \lambda_Z$ is 
 The empty set is left out because the excesses of all sets add up to zero
 ([`ShannonFlow.sum_excess`](ShannonFlow.lean#L132)).
 
-> **Theorem** ([`isShannonFlowInequality_iff_exists_rat_excess_eq`](RationalWitness.lean#L104)).
+> **Theorem 9** ([`isShannonFlowInequality_iff_exists_rat_excess_eq`](RationalWitness.lean#L104)).
 > If $\lambda$ and $w$ are
 > rational, then $\mu$ and $\sigma$ can be chosen rational.
 
@@ -226,7 +226,7 @@ Shearer's lemma [[4](#ref-4)] is a special case of the excess characterization a
 only target, with unit weight, and every term on the right is unconditional. The weights $w \ge 0$
 are a *fractional edge cover* if $\sum_{F \ni v} w_F \ge 1$ for every $v \in V$.
 
-> **Theorem** ([`shearer`](Shearer.lean#L191)).
+> **Theorem 10** ([`shearer`](Shearer.lean#L191)).
 > Let $w \ge 0$. The inequality
 >
 > $$h(V) \le \sum_F w_F h(F)$$
@@ -274,7 +274,7 @@ The witness of the inequality is now the pair of bags $(\mathcal{M}, \mathcal{S}
 can have several witnesses, so an integral inequality is always given together with a specific one.
 The size of the witness matters below, where it bounds the length of a proof sequence.
 
-> **Theorem** ([`isShannonFlowInequality_iff_exists_integral`](IntegralFlow.lean#L131)).
+> **Theorem 11** ([`isShannonFlowInequality_iff_exists_integral`](IntegralFlow.lean#L131)).
 > Let $\lambda, w \ge 0$ be rational
 > with $\lVert \lambda \rVert_1 = 1$. They give a Shannon-flow inequality if and only if, for some
 > integer $N \ge 1$, the weights $N\lambda$ and $Nw$ have an integral form.
@@ -287,13 +287,13 @@ in the integral form ([`sum_targets_eq`](IntegralFlow.lean#L119)).
 
 Let $n = \lvert V \rvert$.
 
-> **Theorem** ([`ShannonFlow.sum_witness_le`](WitnessSize.lean#L119)).
+> **Theorem 12** ([`ShannonFlow.sum_witness_le`](WitnessSize.lean#L119)).
 > Every witness $(\mu, \sigma)$ of a Shannon-flow
 > inequality satisfies
 >
 > $$\lVert \mu \rVert_1 + \lVert \sigma \rVert_1 \le \binom{n+1}{2} \lVert w \rVert_1$$
 
-> **Theorem** ([`IsIntegralShannonFlow.sum_witness_le`](WitnessSize.lean#L157)).
+> **Theorem 13** ([`IsIntegralShannonFlow.sum_witness_le`](WitnessSize.lean#L157)).
 > Every witness $(\mathcal{M}, \mathcal{S})$
 > of an integral Shannon-flow inequality satisfies
 >
@@ -306,7 +306,7 @@ $\lVert \lambda \rVert_1$, after changing the inequality.
 
 It remains to bound the integer $N$ that turns a rational inequality into an integral one.
 
-> **Theorem** ([`IsShannonFlowInequality.exists_small_integral`](WitnessSize.lean#L225)).
+> **Theorem 14** ([`IsShannonFlowInequality.exists_small_integral`](WitnessSize.lean#L225)).
 > Let $N_0$ be a common denominator
 > of the rational weights $\lambda$ and $w$ of a Shannon-flow inequality. Then there is an integral
 > form with
@@ -363,7 +363,7 @@ every target ([`Proves`](ProofSequence.lean#L127)). The inequality then holds fo
 
 ### Existence
 
-> **Theorem**
+> **Theorem 15**
 > ([`exists_isIntegralShannonFlow_iff_exists_proves`](ProofSequenceExistence.lean#L350)).
 > Let $\mathcal{D}$ be a bag of
 > source terms and $\mathcal{Z}$ a nonempty bag of nonempty targets. There is a proof sequence
@@ -371,7 +371,7 @@ every target ([`Proves`](ProofSequence.lean#L127)). The inequality then holds fo
 > $\mathcal{Z}$ form an integral Shannon-flow inequality for some witness
 > $(\mathcal{M}, \mathcal{S})$.
 
-> **Theorem** ([`IsIntegralShannonFlow.exists_proves`](ProofSequenceExistence.lean#L324)).
+> **Theorem 16** ([`IsIntegralShannonFlow.exists_proves`](ProofSequenceExistence.lean#L324)).
 > Every integral Shannon-flow inequality with
 > source terms $\mathcal{D}$ and witness $(\mathcal{M}, \mathcal{S})$, in which $\emptyset$ is not a
 > target, has a proof sequence with at most
@@ -486,7 +486,7 @@ We also give a [lower bound](#a-lower-bound) of $\Omega(4^n)$ for the general ca
 
 Source terms $h(Y \mid X)$ with $\lvert X \rvert \le 1$ are called *simple source terms*.
 
-> **Theorem**
+> **Theorem 17**
 > ([`exists_weightedProves_of_single_target_simple_source_terms`](ShortProofSequence.lean#L462)).
 > Suppose $w \ge 0$, $B \ne \emptyset$,
 > and $\lvert X \rvert \le 1$ whenever $w_{Y \mid X} > 0$. If
@@ -553,7 +553,7 @@ on each lifted edge is at most its capacity. If a route of weight $f$ uses an ed
 times, it counts $mf$ toward that edge's capacity.
 
 > **Lemma 1. Routing** ([`isUnitRoutable_of_card_le_one`](Route.lean#L274)).
-> Assume the hypotheses of the theorem.
+> Assume the hypotheses of Theorem 17.
 > Let $T\subsetneq B$ and suppose, by induction, that we have a weighted proof sequence
 > transforming $\mathcal{D}_\emptyset$ into $\mathcal{D}_T$ in at most $11k\lvert T\rvert$
 > steps. Then for any $t\in B\setminus T$, we can route one unit from $T$ to $\{t\}$
@@ -900,7 +900,7 @@ theorem for cones, there is a solution with at most $2R\cdot 2^n+2\cdot 4^n$
 positive weights. Keeping only those pieces and charging at most three steps
 to each gives the bound $6(4^n+R2^n)$.
 
-> **Theorem**
+> **Theorem 18**
 > ([`IsShannonFlowInequality.exists_short_weightedProves`](JointSparsification.lean#L623)).
 > Every Shannon-flow inequality with $\lambda_\emptyset=0$ has a weighted proof
 > sequence of length at most $(108n^2+6)4^n+12\cdot 2^n=O(n^2 4^n)$.
@@ -920,7 +920,7 @@ and still have $O(n^2 2^n)$ rounds in total, where $L$ is the total number of st
 Even with a single target, the $O(n^2 4^n)$ upper bound is tight up to a
 factor of $O(n^2)$ if we allow arbitrary source terms.
 
-> **Theorem** ([`exists_shannonFlow_with_length_lower_bound`](ProofSequenceLowerBound.lean#L166)).
+> **Theorem 19** ([`exists_shannonFlow_with_length_lower_bound`](ProofSequenceLowerBound.lean#L166)).
 > Let $n = \lvert V \rvert \ge 1$. The Shannon-flow inequality
 >
 > $$h(V) \le \frac{1}{4^n} \sum_{X,Y \subseteq V}
@@ -928,6 +928,404 @@ factor of $O(n^2)$ if we allow arbitrary source terms.
 >
 > requires a weighted proof sequence of length at least
 > $4^n - 3^n - 2^n + 1 = \Omega(4^n)$.
+
+## The polymatroid bound
+
+We will use the polymatroid bound for pessimistic cardinality estimation of
+disjunctive Datalog rules and conjunctive queries. This section characterizes
+the bound and its computational complexity.
+
+### Definition
+
+Let $V$ be a set of $n$ variables and let $\Gamma_n$ be the set of all
+polymatroids on $V$. A [*degree constraint*](Bound.lean#L27) is an inequality
+$h(Y \mid X) \le c$, where $X,Y \subseteq V$ and $c \ge 0$. For example,
+$X=\emptyset$ gives $h(Y)\le c$, and $c=0$ gives $h(X\cup Y)=h(X)$.
+
+Let $\mathrm{DC}$ be a finite list of degree constraints
+$h(Y_i\mid X_i)\le c_i$, and let $\mathcal B$ be a nonempty list of targets
+$B\subseteq V$. Write $h\models\mathrm{DC}$ if $h$ satisfies all the degree
+constraints in $\mathrm{DC}$, and $h\models\mathrm{DC}\wedge\Gamma_n$ if,
+in addition, $h\in\Gamma_n$. The *polymatroid bound* is defined to be:
+
+$$\mathrm{PB}(\mathrm{DC},\mathcal B)
+=\max_{h\models\mathrm{DC}\wedge\Gamma_n}\ \min_{B\in\mathcal B} h(B).$$
+
+### Characterizations
+
+We take an unbounded maximum to be $+\infty$.
+
+**When is the bound finite?** To test finiteness, associate with each degree
+constraint $h(Y_i\mid X_i)\le c_i$ a *functional dependency* (FD) $X_i\to Y_i$.
+Denote the [*FD-closure of the empty set*](Bound.lean#L68) under these FDs by $C$. To compute
+$C$, start with $S=\emptyset$. Whenever $X_i\subseteq S$, replace $S$ by
+$S\cup Y_i$. Stop when no FD can enlarge $S$.
+
+The following theorem is straightforward.
+
+> **Theorem 20** ([`hasFiniteBound_iff`](Bound.lean#L111)).
+> The polymatroid bound is finite if and only if $B\subseteq C$ for some target
+> $B\in\mathcal B$. In particular, verifying whether the bound is finite can be
+> done in polynomial time.
+
+**The dual formulation.** The following theorem uses LP duality to show that
+computing the polymatroid bound is equivalent to solving a linear program
+whose numbers of variables and constraints grow exponentially with $n$.
+When finite, the polymatroid bound is the minimum cost $\sum_i w_i c_i$
+of a [Shannon-flow inequality](#shannon-flow-inequalities) with source
+terms from $\mathrm{DC}$ and targets from $\mathcal B$.
+
+> **Theorem 21** (Lemma 6.2 of [[7](#ref-7)],
+> [`bound_duality`](BoundDuality.lean#L294)).
+> Assume the polymatroid bound is finite. Then it equals the optimal value
+> of the following linear program, and both optima are attained.
+>
+> $$\begin{aligned}
+> \text{minimize}\quad & \sum_i w_i c_i \\
+> \text{subject to}\quad & \lambda,w \ge 0, \\
+> & \lVert\lambda\rVert_1 = 1, \\
+> & \sum_{B\in\mathcal B}\lambda_B h(B)\le \sum_i w_i h(Y_i\mid X_i)
+> \quad \text{for every } h\in\Gamma_n.
+> \end{aligned}$$
+>
+> If the polymatroid bound is infinite, the linear program is infeasible
+> ([`dualValues_eq_empty_iff`](BoundDuality.lean#L308)).
+
+Indeed, for every $h\models\mathrm{DC}\wedge\Gamma_n$ and every feasible $(\lambda,w)$,
+
+$$\min_{B\in\mathcal B}h(B)
+\le\sum_{B\in\mathcal B}\lambda_B h(B)
+\le\sum_i w_i h(Y_i\mid X_i)
+\le\sum_i w_i c_i.$$
+
+Thus any feasible dual solution gives a finite upper bound.
+
+To see why the best upper bound is exact, let $t$ be a variable such that
+$t\le h(B)$ for every $B\in\mathcal B$. For fixed $h$, the largest such $t$
+is $\min_{B\in\mathcal B}h(B)$. Thus the polymatroid bound is the optimal
+value of the following primal LP.
+
+$$\begin{aligned}
+\text{maximize}\quad & t \\
+\text{subject to}\quad & h\in\Gamma_n,\quad t\in\mathbb R, \\
+& t\le h(B) && \text{for every } B\in\mathcal B, \\
+& h(Y_i\mid X_i)\le c_i && \text{for every } i.
+\end{aligned}$$
+
+To derive the dual of this LP, assign Lagrange multipliers $\lambda_B\ge 0$
+to the constraints $t\le h(B)$ and $w_i\ge 0$ to the degree constraints.
+We maximize the following Lagrangian over $t\in\mathbb R$ and $h\in\Gamma_n$
+before minimizing over $\lambda$ and $w$.
+
+$$\sum_i w_i c_i + \left(1-\sum_B\lambda_B\right)t +
+\sum_B\lambda_B h(B) - \sum_i w_i h(Y_i\mid X_i).$$
+
+The coefficient of $t$ must vanish. The last two sums together must be
+nonpositive for every polymatroid, since otherwise we could scale $h$ to
+make the expression arbitrarily large. These are exactly the two conditions
+on the weights. The maximum then equals $\sum_i w_i c_i$, attained at $h=0$.
+When the bound is finite, strong LP duality shows that the primal maximum
+and the dual minimum are attained and equal.
+
+The [flow balance equations](#shannon-flow-inequalities) turn the requirement
+that the inequality hold for every polymatroid into linear constraints.
+
+> **Corollary** ([`exists_optimal_target_weights`](BoundDuality.lean#L320)).
+> Assume the polymatroid bound is finite. Then, by solving the LP stated in
+> Theorem 21, we can compute coefficients $\lambda \ge 0$ with
+> $\lVert\lambda\rVert_1=1$ such that
+>
+> $$\mathrm{PB}(\mathrm{DC},\mathcal B)
+> =\max_{h\models\mathrm{DC}\wedge\Gamma_n}\ \sum_{B\in\mathcal B}\lambda_B h(B).$$
+>
+> If the polymatroid bound is infinite, the weighted sum is unbounded for
+> every $\lambda\ge 0$ with $\lVert\lambda\rVert_1=1$
+> ([`weightedValues_unbounded`](BoundDuality.lean#L281)).
+
+In the finite case, take $\lambda$ from an optimal dual solution.
+At a primal optimum, both ends of the
+chain of inequalities above equal the polymatroid bound, so the weighted
+average attains that value too. In the infinite case, the weighted average
+is always at least the minimum target value.
+
+<a id="symmetrization"></a>
+
+The corollary expresses the polymatroid bound as a maximum weighted average.
+In the other direction, we can express the maximum **uniform average** as
+the polymatroid bound of a larger instance.
+
+> **Lemma 9. Symmetrization** ([`Symmetrization.average`](Symmetrization.lean#L189)).
+> Given degree constraints $\mathrm{DC}$ on $n$ variables and $k\ge 1$ targets
+> $B_0,\ldots,B_{k-1}$, we can construct degree constraints $\mathrm{DC}'$ on
+> $kn$ variables and $k$ targets $B'_0,\ldots,B'_{k-1}$ such that
+>
+> $$\max_{h'\models\mathrm{DC}'\wedge\Gamma_{kn}}\ \min_{0\le i<k}h'(B'_i)
+> =\max_{h\models\mathrm{DC}\wedge\Gamma_n}\ \frac{1}{k}\sum_{i=0}^{k-1}h(B_i).$$
+
+Make $k$ [disjoint copies](Symmetrization.lean#L48) of the instance and divide
+every degree bound by $k$. Write $B_i^{(j)}$ for target $B_i$ in copy $j$.
+In each successive copy, [shift the targets](Symmetrization.lean#L67) by one
+position, taking indices modulo $k$.
+
+$$B'_i=\bigcup_{j=0}^{k-1} B_{i+j}^{(j)}.$$
+
+Each new target contains one copy of every original target. Thus for any
+feasible $h$, the direct sum of $k$ copies of $h/k$ gives **every** new
+target the same value, namely the original average.
+
+Conversely, suppose a feasible $h'$ gives every new target value at least $t$.
+By subadditivity and the cyclic shifts,
+
+$$kt\le\sum_i h'(B'_i)\le\sum_j\sum_i h'(B_i^{(j)}).$$
+
+Hence in some copy $j$ the sum of the target values is at least $t$.
+Restricting $h'$ to that copy and multiplying by $k$ gives a feasible
+polymatroid for $\mathrm{DC}$ whose average target value is at least $t$.
+
+If we leave the degree bounds unchanged, the same construction gives the
+[maximum sum](Symmetrization.lean#L196) instead of the maximum average.
+In either case, [the size of each conditioning set](Symmetrization.lean#L57)
+stays the same.
+
+<a id="fractional-edge-cover"></a>
+
+> **Corollary** ([`bound_eq_min_fractionalCover`](BoundDuality.lean#L468)).
+> Suppose $V$ is the only target and $X_i=\emptyset$ for every $i$.
+> If the edges $Y_i$ cover $V$, the polymatroid bound equals the minimum
+> cost of a fractional edge cover of the hypergraph with vertices $V$ and edges $Y_i$.
+>
+> $$\begin{aligned}
+> \mathrm{PB}(\mathrm{DC},\lbrace V\rbrace)
+> &= \max_{h\models\mathrm{DC}\wedge\Gamma_n} h(V) \\
+> &= \min_{w\ge 0}\left\lbrace \sum_i w_i c_i \mid
+>     \sum_{i: v\in Y_i} w_i \ge 1 \quad \text{for every } v\in V\right\rbrace.
+> \end{aligned}$$
+>
+> If some variable belongs to no edge, the bound is infinite
+> ([`unbounded_of_uncovered`](BoundDuality.lean#L476)).
+> In particular, for rational $c_i$, we can compute the bound in polynomial time.
+
+In Theorem 21, $\lambda_V=1$ and the dual inequality reduces to
+$h(V)\le\sum_i w_i h(Y_i)$. By [Shearer's lemma](#shearers-lemma), this
+inequality holds for every polymatroid exactly when $w$ is a
+[fractional edge cover](BoundDuality.lean#L461). The resulting LP has one
+variable per edge and one covering constraint per vertex.
+
+### Complexity
+
+Assume the sets are listed explicitly and the bounds $c_i$ are rational.
+
+We can test finiteness in polynomial time by computing the closure of the
+empty set. At most $n$ applications of the FDs can strictly enlarge the set.
+
+**Hardness.** The primal LP has one variable $h(S)$ for each of
+the $2^n$ subsets of $V$, in addition to $t$.
+
+> **Theorem 22** ([`IndependentSet.reduction`](Hardness.lean#L535)).
+> Computing the polymatroid bound is NP-hard, even with a single target
+> equal to the whole ground set $U$ and integer bounds
+> $c_i\le 4|U|$. In fact, deciding whether the bound is **at most** a
+> given rational threshold is NP-hard.
+
+We reduce from Independent Set. Given a simple graph $G=(V,E)$ with $n$
+vertices, $m$ edges and independence number $\alpha(G)$, take
+$U=V\sqcup E\sqcup\lbrace a,b,z\rbrace$. We [construct](Hardness.lean#L135)
+$4n+m+4$ [degree constraints](Hardness.lean#L146) using only the degrees
+and incidences of $G$, so the construction takes polynomial time.
+The [integer bounds](Hardness.lean#L152) are linear in $|U|$, and the
+[exact optimum](Hardness.lean#L518) is
+
+$$\mathrm{PB}(\mathrm{DC}_G,\lbrace U\rbrace)=3n+7m-\frac{\alpha(G)}{2}.$$
+
+Thus $G$ has an independent set of size at least $k$ if and only if
+$\mathrm{PB}(\mathrm{DC}_G,\lbrace U\rbrace)\le 3n+7m-k/2$.
+
+We call a degree constraint $h(Y_i\mid X_i)\le c_i$ *simple* if $|X_i|\le 1$.
+With simple degree constraints, we can compute the bound in polynomial time
+for one target (Theorem 24). Two targets already suffice for NP-hardness.
+
+> **Theorem 23** ([`SimpleHardness.reduction`](SimpleHardness.lean#L574)).
+> Deciding whether the polymatroid bound is at most a given integer is NP-hard
+> even when all degree constraints are [simple](SimpleHardness.lean#L527),
+> all bounds are [integers](SimpleHardness.lean#L537), and
+> [two disjoint targets partition the ground set](SimpleHardness.lean#L512).
+
+We again reduce from Independent Set. Given a graph $G$ and an integer $k$,
+we want to decide whether $G$ has an independent set of size at least $k$.
+Since we can add every isolated vertex to any independent set, we may remove
+all isolated vertices and decrease $k$ by their number.
+Let $n$ and $m$ be the numbers of vertices and edges in the remaining graph.
+
+Our goal is to construct simple degree constraints and two targets $B'_1,B'_2$
+such that every polymatroid $h$ satisfying the constraints obeys
+
+$$\min\bigl(h(B'_1),h(B'_2)\bigr)\le 18m-n-\alpha(G),$$
+
+and to construct a feasible $h$ attaining equality. We do this in two steps.
+First, we give constraints and two targets $B_1,B_2$ for which every feasible
+$h$ satisfies $h(B_1)+h(B_2)\le 18m-n-\alpha(G)$ and some feasible $h$
+attains equality.
+
+Even when the sum is as large as possible, one target value may be much
+smaller than the other. We therefore apply [Lemma 9](#symmetrization) with
+two copies, leaving the degree bounds unchanged. If the original optimal
+polymatroid gives the targets values $x$ and $y$, the two new targets
+receive $x+y$ and $y+x$.
+
+We first bound the **sum** of the two target values. Replace each edge by
+two oppositely directed arcs. The first target $B_1$ consists of the vertices,
+and the second target $B_2$ consists of the arcs and two auxiliary variables
+$a,b$. For each vertex $v$,
+let $d_v$ be its degree and let $O(v),I(v)$ be its outgoing and incoming arcs.
+Our [constraints](SimpleHardness.lean#L120) are $h(a),h(b)\le 4m$, $h(e)\le 1$
+for every arc $e$, and, for every vertex $v$,
+
+$$h(v)\le 4d_v-1,\quad
+h(vO(v)\mid a)\le 3d_v-1,\quad
+h(vI(v)\mid b)\le 3d_v-1.$$
+
+For any independent set $S$, the outgoing arcs $O(S)$ and incoming arcs
+$I(S)$ are disjoint. Apply submodularity to $aSO(S)$ and $bSI(S)$.
+Their intersection is $S$, and their union contains $a,b$ and every arc
+incident to $S$. Adding the missing vertices to the intersection and the
+missing arcs to the union gives $h(B_1)+h(B_2)\le 18m-n-|S|$. A matching
+polymatroid gives the [exact maximum](SimpleHardness.lean#L491).
+
+$$\max_{h\models\mathrm{DC}\wedge\Gamma_{n+2m+2}}
+\bigl(h(B_1)+h(B_2)\bigr)=18m-n-\alpha(G).$$
+
+In the [two disjoint copies](SimpleHardness.lean#L506), the
+[new targets](SimpleHardness.lean#L509) are $B'_1=B_1^{(1)}\cup B_2^{(2)}$
+and $B'_2=B_2^{(1)}\cup B_1^{(2)}$. By [Lemma 9](#symmetrization), the
+[polymatroid bound](SimpleHardness.lean#L565) equals $18m-n-\alpha(G)$. Thus it
+is at most $18m-n-k$ if and only if $G$ has an independent set of size at least $k$.
+The construction uses [linearly many constraints](SimpleHardness.lean#L554)
+and takes polynomial time.
+
+#### Polynomial-time cases for a single target
+
+For the single target $V$, three cases illustrate how to avoid the
+exponential-size linear program. The unconditional and simple cases also
+work for any single target $B\subseteq V$.
+
+| Degree constraints | How to compute the bound |
+| --- | --- |
+| Unconditional, $X_i=\emptyset$ | Find a minimum-cost fractional edge cover by [Shearer's lemma](#shearers-lemma). |
+| Simple, $\lvert X_i\rvert\le 1$ | Express the dual using a polynomial-size flow formulation [[8](#ref-8)]. |
+| Acyclic, with an ordering in which $X_i$ precedes $Y_i\setminus X_i$ for every $i$ | Use Lovász modularization to reduce the primal to one weight per variable [[9](#ref-9)]. |
+
+**Unconditional degree constraints.** The [fractional edge cover corollary](#fractional-edge-cover)
+extends to an arbitrary target $B$. Only the variables in $B$ need to be covered.
+
+> **Corollary** ([`bound_eq_min_fractionalCoverOn`](BoundDuality.lean#L424)).
+> Suppose $B$ is the only target and $X_i=\emptyset$ for every $i$.
+> If the sets $Y_i$ cover $B$, then
+>
+> $$\mathrm{PB}(\mathrm{DC},\lbrace B\rbrace)
+> =\min_{w\ge 0}\left\lbrace \sum_i w_i c_i \mid
+>   \sum_{i: v\in Y_i}w_i\ge 1\quad\text{for every }v\in B\right\rbrace.$$
+>
+> If some $v\in B$ belongs to no $Y_i$, the bound is infinite
+> ([`unbounded_of_uncovered_mem`](BoundDuality.lean#L445)).
+> In either case, we can compute the bound in polynomial time.
+
+Apply [Shearer's lemma](#shearers-lemma) on $B$ to the edges $Y_i\cap B$.
+For every fractional cover of $B$, monotonicity gives
+
+$$h(B)\le\sum_i w_i h(Y_i\cap B)\le\sum_i w_i h(Y_i).$$
+
+Conversely, for each $v\in B$, substituting $h(S)=\mathbf 1_{v\in S}$ in
+the dual inequality gives $\sum_{i: v\in Y_i}w_i\ge 1$. Thus the
+[dual in Theorem 21](BoundDuality.lean#L404) has one weight per constraint
+and $|B|$ covering inequalities.
+
+**Simple degree constraints.** Recall the routing argument in the
+[proof of Theorem 17](#one-target-and-simple-source-terms). There we were
+given capacities $w_i$ and routed one unit of flow to each $t\in B$.
+Here we choose the capacities of minimum cost that allow all these flows.
+
+> **Theorem 24** ([[8](#ref-8)], [`simple_bound_duality`](SimpleBound.lean#L233)).
+> Suppose $B$ is the only target and $|X_i|\le 1$ for every $i$. Then we can
+> compute the polymatroid bound in polynomial time by solving the following
+> [flow LP](SimpleBound.lean#L212). If the LP is infeasible, the bound is infinite.
+
+Add a source $s$ to $V$. Let $u_i=s$ if $X_i=\emptyset$, and $u_i=x$ if
+$X_i=\lbrace x\rbrace$. For each $v\in Y_i$, draw an arc $u_i\to v$ labelled $i$.
+All arcs with label $i$ share capacity $w_i$. Let $m$ be the number of
+degree constraints.
+
+For each $t\in B$, let $f^t_{i,v}$ be the flow on arc $u_i\to v$ in a
+[unit flow](SimpleBound.lean#L47) from $s$ to $t$. We solve
+
+$$\begin{aligned}
+\text{minimize}\quad & \sum_i w_i c_i \\
+\text{subject to}\quad & w,f\ge 0, \\
+& \sum_{v\in Y_i} f^t_{i,v}\le w_i && (1\le i\le m,\ t\in B), \\
+& \sum_{i: x\in Y_i} f^t_{i,x} - \sum_{i: u_i=x}\sum_{v\in Y_i}f^t_{i,v}
+= \mathbf 1_{x=t} && (x\in V,\ t\in B).
+\end{aligned}$$
+
+Each flow can use the full capacity $w_i$. We pay for it only once because
+each round of Theorem 17 restores the capacity on the lifted term.
+The LP has $m+|B|\sum_i|Y_i|$ variables and
+$|B|(m+|V|)$ capacity and balance constraints.
+
+To see why this works, fix $w\ge 0$. The [key equivalence](SimpleBound.lean#L191)
+is that the flows exist if and only if
+$h(B)\le\sum_i w_i h(Y_i\mid X_i)$ holds for every polymatroid.
+
+For the forward direction, add the variables of $B$ one at a time as in
+Theorem 17. The flow to $t$ gives $\mathcal D_T\ge\mathcal D_{T\cup\lbrace t\rbrace}$.
+For the converse, apply the routing argument of Lemma 1 with $T=\emptyset$.
+Each route to $t$ gives a walk from $s$ to $t$ by starting at the last
+unconditional term and skipping steps that stay at the same variable.
+This can only decrease the use of each capacity. Thus the flow LP has
+[exactly the same feasible costs](SimpleBound.lean#L218) as the dual in
+Theorem 21.
+
+**Acyclic degree constraints.** We say that $\mathrm{DC}$ is
+[*acyclic*](AcyclicBound.lean#L35) if there is an ordering of $V$ in which
+every variable in $X_i$ precedes every variable in $Y_i\setminus X_i$,
+for every $i$.
+
+> **Theorem 25** (Proposition 4.4 of [[9](#ref-9)],
+> [`IsAcyclicDC.exists_modular_optimum`](AcyclicBound.lean#L84)).
+> Suppose $V$ is the only target and $\mathrm{DC}$ is acyclic. If the
+> polymatroid bound is finite, there is an optimal modular polymatroid.
+> In particular, we can compute the bound in polynomial time.
+
+We use Lovász modularization as in [Eq. (46) of the paper](https://arxiv.org/pdf/1803.09930#page=12).
+Fix an ordering as above and let $P_v$ be the set of variables preceding
+$v$. Given any feasible $h$, define
+
+$$w_v=h(v\mid P_v),\qquad g(S)=\sum_{v\in S}w_v.$$
+
+By monotonicity, $w_v\ge 0$, so $g$ is modular. By the chain rule,
+$g(V)=h(V)$. We show that $g$ is [feasible](AcyclicBound.lean#L63).
+Fix a constraint $h(Y\mid X)\le c$ and write $S=Y\setminus X$.
+For every $v\in S$, acyclicity gives $X\subseteq P_v$. Hence by
+submodularity and the chain rule in the chosen order,
+
+$$\begin{aligned}
+g(Y\mid X)
+&=\sum_{v\in S}h(v\mid P_v)\\
+&\le\sum_{v\in S}h\bigl(v\mid X\cup(S\cap P_v)\bigr)\\
+&=h(Y\mid X)\le c.
+\end{aligned}$$
+
+Applying this construction to an optimal $h$ gives a modular optimum.
+In fact, the following [LP](AcyclicBound.lean#L95) has
+[exactly the same attainable objective values](AcyclicBound.lean#L101)
+as the original problem, even when the bound is infinite.
+
+$$\begin{aligned}
+\text{maximize}\quad & \sum_{v\in V}w_v\\
+\text{subject to}\quad & w\ge 0,\\
+& \sum_{v\in Y_i\setminus X_i} w_v\le c_i \qquad \text{for every }i.
+\end{aligned}$$
+
+This LP has $|V|$ variables and one inequality per degree constraint in
+addition to nonnegativity, so we can solve it in polynomial time.
 
 ## Files
 
@@ -981,3 +1379,5 @@ factor of $O(n^2)$ if we allow arbitrary source terms.
    cardinality estimation and conjunctive query evaluation with simple degree constraints.
    *Proceedings of the ACM on Management of Data*, 3(2), 2025.
    [arXiv:2504.02770](https://arxiv.org/abs/2504.02770).
+9. <a id="ref-9"></a>H. Q. Ngo. Worst-Case Optimal Join Algorithms: Techniques, Results,
+   and Open Problems. In *PODS*, 2018. [arXiv:1803.09930](https://arxiv.org/abs/1803.09930).
