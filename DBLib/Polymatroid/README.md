@@ -916,23 +916,17 @@ and still have $O(n^2 2^n)$ rounds in total, where $L$ is the total number of st
 
 ### A lower bound
 
-We identify $h(Y \mid X)$ with $h(Y \setminus X \mid X)$, so we count only
-ordered pairs $(X,Y)$ with $X \cap Y = \emptyset$.
+**Remark.** Averaging the chain rule over all ordered disjoint pairs
+$(X,Y)$ gives
 
-> **Theorem 19** ([`exists_shannonFlow_with_length_lower_bound`](ProofSequenceLowerBound.lean#L194)).
-> Let $n = \lvert V \rvert \ge 1$. The Shannon-flow inequality
->
-> $$h(V) \le \frac{1}{3^n} \sum_{X,Y \subseteq V,\ X \cap Y = \emptyset}
-> \bigl(h(X) + h(Y \mid X) + h(V \setminus (X \cup Y) \mid X \cup Y)\bigr)$$
->
-> requires a weighted proof sequence of length at least
-> $3^n - 2^{n+1} + 1 = \Omega(3^n)$.
+$$h(V) \le \frac{1}{3^n} \sum_{X,Y \subseteq V,\ X \cap Y = \emptyset}
+\bigl(h(X) + h(Y \mid X) + h(V \setminus (X \cup Y) \mid X \cup Y)\bigr).$$
 
-Each element of $V$ belongs to $X$, to $Y$, or to neither. Of the $3^n$
-pairs, $3^n - 2^{n+1} + 1$ have both sets nonempty. For the cardinality
-polymatroid, the inequality is tight and each such $h(Y \mid X)$ is positive.
-Thus every one of these terms must be consumed, and each step consumes at
-most one of them.
+Even after identifying $h(Y \mid X)$ with $h(Y \setminus X \mid X)$, there
+are $3^n - 2^{n+1} + 1$ distinct source terms with both $X$ and $Y$ nonempty.
+The inequality is tight for $h(S)=|S|$, so all these terms must be consumed.
+Each step consumes at most one of them. This gives an $\Omega(3^n)$ lower
+bound, but the inequality already has exponentially many source terms.
 
 ## The polymatroid bound
 
@@ -968,7 +962,7 @@ $S\cup Y_i$. Stop when no FD can enlarge $S$.
 
 The following theorem is straightforward.
 
-> **Theorem 20** ([`hasFiniteBound_iff`](Bound.lean#L111)).
+> **Theorem 19** ([`hasFiniteBound_iff`](Bound.lean#L111)).
 > The polymatroid bound is finite if and only if $B\subseteq C$ for some target
 > $B\in\mathcal B$. In particular, verifying whether the bound is finite can be
 > done in polynomial time.
@@ -980,7 +974,7 @@ When finite, the polymatroid bound is the minimum cost $\sum_i w_i c_i$
 of a [Shannon-flow inequality](#shannon-flow-inequalities) with source
 terms from $\mathrm{DC}$ and targets from $\mathcal B$.
 
-> **Theorem 21** (Lemma 6.2 of [[7](#ref-7)],
+> **Theorem 20** (Lemma 6.2 of [[7](#ref-7)],
 > [`bound_duality`](BoundDuality.lean#L294)).
 > Assume the polymatroid bound is finite. Then it equals the optimal value
 > of the following linear program, and both optima are attained.
@@ -1037,7 +1031,7 @@ that the inequality hold for every polymatroid into linear constraints.
 
 > **Corollary** ([`exists_optimal_target_weights`](BoundDuality.lean#L320)).
 > Assume the polymatroid bound is finite. Then, by solving the LP stated in
-> Theorem 21, we can compute coefficients $\lambda \ge 0$ with
+> Theorem 20, we can compute coefficients $\lambda \ge 0$ with
 > $\lVert\lambda\rVert_1=1$ such that
 >
 > $$\mathrm{PB}(\mathrm{DC},\mathcal B)
@@ -1110,7 +1104,7 @@ stays the same.
 > ([`unbounded_of_uncovered`](BoundDuality.lean#L476)).
 > In particular, for rational $c_i$, we can compute the bound in polynomial time.
 
-In Theorem 21, $\lambda_V=1$ and the dual inequality reduces to
+In Theorem 20, $\lambda_V=1$ and the dual inequality reduces to
 $h(V)\le\sum_i w_i h(Y_i)$. By [Shearer's lemma](#shearers-lemma), this
 inequality holds for every polymatroid exactly when $w$ is a
 [fractional edge cover](BoundDuality.lean#L461). The resulting LP has one
@@ -1126,7 +1120,7 @@ empty set. At most $n$ applications of the FDs can strictly enlarge the set.
 **Hardness.** The primal LP has one variable $h(S)$ for each of
 the $2^n$ subsets of $V$, in addition to $t$.
 
-> **Theorem 22** ([`IndependentSet.reduction`](Hardness.lean#L535)).
+> **Theorem 21** ([`IndependentSet.reduction`](Hardness.lean#L535)).
 > Computing the polymatroid bound is NP-hard, even with a single target
 > equal to the whole ground set $U$ and integer bounds
 > $c_i\le 4|U|$. In fact, deciding whether the bound is **at most** a
@@ -1147,9 +1141,9 @@ $\mathrm{PB}(\mathrm{DC}_G,\lbrace U\rbrace)\le 3n+7m-k/2$.
 
 We call a degree constraint $h(Y_i\mid X_i)\le c_i$ *simple* if $|X_i|\le 1$.
 With simple degree constraints, we can compute the bound in polynomial time
-for one target (Theorem 24). Two targets already suffice for NP-hardness.
+for one target (Theorem 23). Two targets already suffice for NP-hardness.
 
-> **Theorem 23** ([`SimpleHardness.reduction`](SimpleHardness.lean#L574)).
+> **Theorem 22** ([`SimpleHardness.reduction`](SimpleHardness.lean#L574)).
 > Deciding whether the polymatroid bound is at most a given integer is NP-hard
 > even when all degree constraints are [simple](SimpleHardness.lean#L527),
 > all bounds are [integers](SimpleHardness.lean#L537), and
@@ -1241,7 +1235,7 @@ $$h(B)\le\sum_i w_i h(Y_i\cap B)\le\sum_i w_i h(Y_i).$$
 
 Conversely, for each $v\in B$, substituting $h(S)=\mathbf 1_{v\in S}$ in
 the dual inequality gives $\sum_{i: v\in Y_i}w_i\ge 1$. Thus the
-[dual in Theorem 21](BoundDuality.lean#L404) has one weight per constraint
+[dual in Theorem 20](BoundDuality.lean#L404) has one weight per constraint
 and $|B|$ covering inequalities.
 
 **Simple degree constraints.** Recall the routing argument in the
@@ -1249,7 +1243,7 @@ and $|B|$ covering inequalities.
 given capacities $w_i$ and routed one unit of flow to each $t\in B$.
 Here we choose the capacities of minimum cost that allow all these flows.
 
-> **Theorem 24** ([[8](#ref-8)], [`simple_bound_duality`](SimpleBound.lean#L233)).
+> **Theorem 23** ([[8](#ref-8)], [`simple_bound_duality`](SimpleBound.lean#L233)).
 > Suppose $B$ is the only target and $|X_i|\le 1$ for every $i$. Then we can
 > compute the polymatroid bound in polynomial time by solving the following
 > [flow LP](SimpleBound.lean#L212). If the LP is infeasible, the bound is infinite.
@@ -1286,14 +1280,14 @@ Each route to $t$ gives a walk from $s$ to $t$ by starting at the last
 unconditional term and skipping steps that stay at the same variable.
 This can only decrease the use of each capacity. Thus the flow LP has
 [exactly the same feasible costs](SimpleBound.lean#L218) as the dual in
-Theorem 21.
+Theorem 20.
 
 **Acyclic degree constraints.** We say that $\mathrm{DC}$ is
 [*acyclic*](AcyclicBound.lean#L35) if there is an ordering of $V$ in which
 every variable in $X_i$ precedes every variable in $Y_i\setminus X_i$,
 for every $i$.
 
-> **Theorem 25** (Proposition 4.4 of [[9](#ref-9)],
+> **Theorem 24** (Proposition 4.4 of [[9](#ref-9)],
 > [`IsAcyclicDC.exists_modular_optimum`](AcyclicBound.lean#L84)).
 > Suppose $V$ is the only target and $\mathrm{DC}$ is acyclic. If the
 > polymatroid bound is finite, there is an optimal modular polymatroid.
@@ -1353,7 +1347,6 @@ addition to nonnegativity, so we can solve it in polynomial time.
 - [IntegralRounds.lean](IntegralRounds.lean): bounding the number of rounds for integral inequalities.
 - [SparseRounds.lean](SparseRounds.lean): sparsifying each round separately.
 - [JointSparsification.lean](JointSparsification.lean): sparsifying all rounds together.
-- [ProofSequenceLowerBound.lean](ProofSequenceLowerBound.lean): a lower bound for one target.
 - [Route.lean](Route.lean): routes through source terms, and why few short routes exist.
 - [RoutePass.lean](RoutePass.lean): the proof sequence that follows a route.
 - [SparseRoute.lean](SparseRoute.lean): acyclic flows with few transitions.
