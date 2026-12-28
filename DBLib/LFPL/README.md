@@ -1,63 +1,92 @@
 # Least fixed points
 
-Recursive queries are solved by least fixed points. This directory defines systems of recursive
-equations over relations valued in an ordered type, and shows that their least fixed points can be
-computed by iteration. The same definitions describe Datalog, and a large part of Datalog°.
+Recursive queries are solved by least fixed points.
+This directory defines systems of recursive equations over relations valued in an ordered type,
+and shows that their least fixed points can be computed by iteration.
+The same definitions describe Datalog, and a large part of Datalog°.
 
-The Lean files are authoritative. This page is a summary in conventional notation. Names such as
-`ico` are short for `LFPL.System.ico`. The main results are set off as theorems, with their Lean
-names. Numbers in brackets point to the [references](#references).
+The Lean files are authoritative.
+This page is a summary in conventional notation.
+Names such as `ico` are short for `LFPL.System.ico`.
+The main results are set off as theorems, with their Lean names.
+Numbers in brackets point to the [references](#references).
 
 ## Definitions
 
 ### Relations and operators
 
-Fix a set $K$ of *points* and a set $A$ of *values*. A *relation* is a function $R : K \to A$
-(`Relation`). An $N$-ary *operator* takes $N$ relations to one relation (`Operator`). An operator
-may read its arguments at any points, so it can express joins and projections.
+Fix a set $K$ of *points* and a set $A$ of *values*.
+A *relation* is a function $R : K \to A$ (`Relation`).
+An $N$-ary *operator* transforms $N$ input relations to one output relation (`Operator`).
+An operator may represent not only joins, projections, and filters,
+but also more complex operations such as negation and aggregation.
 
-### Formulas and systems
+In Datalog and relational algebra, a point stands for a tuple,
+and the value of a relation at a tuple says whether the tuple belongs to it.
+So $A$ is the Booleans, and $R$ is the set of tuples $t$ with $R(t)$ true.
+In [Datalog°](#datalog-1), a point is still a tuple, but $A$ can be another ordered set of values.
+The value $R(t)$ is then an annotation on the tuple,
+such as the length of the shortest path between a pair of vertices.
 
-Fix a set of *relation variables*. An *environment* assigns a relation to each variable
-(`Environment`). A *formula* is a relation variable, or an operator applied to formulas (`Formula`). Its
-value in an environment $\rho$ is defined by
+### Formulas and systems of equations
+
+Fix a set of *relation variables*, which name the relations in a system of equations.
+An *environment* assigns a relation to each variable (`Environment`).
+A *formula* either reads the relation assigned to a relation variable,
+or applies an operator to other formulas (`Formula`).
+The *value* of a formula $\varphi$ in an environment $\rho$ is a relation,
+written $[\![ \varphi ]\!] \rho$.
+The brackets $[\![ \cdot ]\!]$ come from denotational semantics [[4](#ref-4)],
+where they separate a piece of syntax from the mathematical object that it denotes.
+The value is defined by
 
 $$[\![ X ]\!] \rho = \rho(X)$$
 
 $$[\![ f(\varphi_1, \dots, \varphi_N) ]\!] \rho =
 f([\![ \varphi_1 ]\!] \rho, \dots, [\![ \varphi_N ]\!] \rho)$$
 
-A *system* $\Phi$ assigns one formula $\Phi_X$ to each variable $X$ (`System`). Its *immediate
-consequence operator* evaluates all of them at once (`ico`):
+A *system of equations* $\Phi$ assigns one formula $\Phi_X$ to each variable $X$ (`System`).
+It stands for the equations $X = \Phi_X$, one for each variable.
+Its *immediate consequence operator* evaluates all of them at once (`ico`):
 
 $$T_\Phi(\rho)(X) = [\![ \Phi_X ]\!] \rho$$
 
-A *solution* of the system is a fixed point of $T_\Phi$.
+A *solution* of the system of equations is a fixed point of $T_\Phi$.
+
+A system of equations is analogous to a Datalog program.
+Each relation variable plays the role of an IDB predicate,
+and its equation plays the role of the rules with that predicate in the head.
+The [Datalog](#datalog) section gives the full correspondence.
 
 ## Least fixed points
 
-Suppose that $A$ is ordered, and order relations and environments pointwise. An operator, formula
-or system is *monotone* if enlarging its input never shrinks its output. Variables and constants
-are monotone, and a monotone operator applied to monotone formulas is monotone. Lean finds these
-proofs automatically, once each operator is shown to be monotone.
+Suppose that $A$ is ordered, and order relations and environments pointwise.
+An operator, formula or system of equations is *monotone*
+if enlarging its input never shrinks its output.
+Variables and constants are monotone,
+and a monotone operator applied to monotone formulas is monotone.
+Lean finds these proofs automatically, once each operator is shown to be monotone.
 
-> **Theorem** (`fixedPointCompleteLattice`). If $A$ is a complete lattice and $\Phi$ is monotone,
-> then the solutions of $\Phi$ form a complete lattice. In particular, there is a least one
-> (`lfp`).
+> **Theorem** (`fixedPointCompleteLattice`).
+> If $A$ is a complete lattice and $\Phi$ is monotone,
+> then the solutions of $\Phi$ form a complete lattice.
+> In particular, there is a least one (`lfp`).
 
-This is the Knaster–Tarski theorem [[2](#ref-2)]. Every iterate
-$T_\Phi^n(\bot)$ lies below the least solution (`iterate_ico_le_lfp`).
+This is the Knaster–Tarski theorem [[2](#ref-2)].
+Every iterate $T_\Phi^n(\bot)$ lies below the least solution (`iterate_ico_le_lfp`).
 
-> **Theorem** (`exists_iterate_ico_eq_lfp`). Suppose that there are finitely many variables, points
-> and values, that $A$ is a complete lattice and that $\Phi$ is monotone. Then there is an $n$ with
-> $T_\Phi^m(\bot) = \mathrm{lfp}(\Phi)$ for every $m \ge n$.
+> **Theorem** (`exists_iterate_ico_eq_lfp`).
+> Suppose that there are finitely many variables, points and values,
+> that $A$ is a complete lattice and that $\Phi$ is monotone.
+> Then there is an $n$ with $T_\Phi^m(\bot) = \mathrm{lfp}(\Phi)$ for every $m \ge n$.
 
 The function `iterateLfp` computes this limit: it applies $T_\Phi$ to $\bot$ until nothing changes.
-It agrees with `lfp` (`iterateLfp_eq_lfp`). This is *naive evaluation*.
+It agrees with `lfp` (`iterateLfp_eq_lfp`).
+This is *naive evaluation*.
 
 ## Datalog
 
-A Datalog program [[1](#ref-1)] is a monotone system with Boolean values.
+A Datalog program [[1](#ref-1)] is a monotone system of equations with Boolean values.
 
 | Datalog | Here |
 | --- | --- |
@@ -70,8 +99,8 @@ A Datalog program [[1](#ref-1)] is a monotone system with Boolean values.
 | immediate consequence operator | `ico` |
 | minimal model | `lfp` |
 
-All variables of a system share one set of points $K$. For predicates of different arities, $K$ can
-be taken to contain the tuples of all of them.
+All variables of a system of equations share one set of points $K$.
+For predicates of different arities, $K$ can be taken to contain the tuples of all of them.
 
 For example, take the program
 
@@ -80,32 +109,36 @@ path(x, y) :- edge(x, y).
 path(x, y) :- edge(x, z), path(z, y).
 ```
 
-Here $K$ is the set of pairs of vertices, `path` is the only variable and `edge` is a constant. The
-system is
+Here $K$ is the set of pairs of vertices, `path` is the only variable and `edge` is a constant.
+The system of equations is
 
 $$\mathsf{path} = \mathsf{union}(\mathsf{edge}, \mathsf{join}(\mathsf{edge}, \mathsf{path}))$$
 
 where $\mathsf{union}(R, S)(x, y) = R(x, y) \lor S(x, y)$ and
-$\mathsf{join}(R, S)(x, y) = \exists z\, (R(x, z) \land S(z, y))$. Both operators are monotone.
-[TransitiveClosure.lean](../../Tests/LFPL/TransitiveClosure.lean) builds this system and checks its
-least fixed point on a small graph.
+$\mathsf{join}(R, S)(x, y) = \exists z\, (R(x, z) \land S(z, y))$.
+Both operators are monotone.
+[TransitiveClosure.lean](../../Tests/LFPL/TransitiveClosure.lean) builds this system of equations
+and checks its least fixed point on a small graph.
 
 ## Datalog°
 
-Datalog° [[3](#ref-3)] replaces the Booleans by a *POPS*, a partially ordered pre-semiring. This is
-a set with an addition $\oplus$, a multiplication $\otimes$ and an order with a least element
-$\bot$, in which both operations are monotone. A rule has the form
+Datalog° [[3](#ref-3)] replaces the Booleans by a *POPS*, a partially ordered pre-semiring.
+This is a set with an addition $\oplus$,
+a multiplication $\otimes$ and an order with a least element $\bot$,
+in which both operations are monotone.
+A rule has the form
 
 $$T(x, y) \mathrel{:-} E(x, y) \oplus \bigoplus_z T(x, z) \otimes E(z, y)$$
 
-Rule bodies are built from $\oplus$ and $\otimes$, so each body is a monotone operator, and a
-program is a monotone system with values in the POPS. The semantics of [[3](#ref-3)] is the limit
-of naive evaluation, when it is reached. A limit reached from $\bot$ is the least fixed point.
+Rule bodies are built from $\oplus$ and $\otimes$, so each body is a monotone operator,
+and a program is a monotone system of equations with values in the POPS.
+The semantics of [[3](#ref-3)] is the limit of naive evaluation, when it is reached.
+A limit reached from $\bot$ is the least fixed point.
 
 ### Which value spaces are covered
 
-The definition of a formula and of `ico` put no condition on $A$. The results on least fixed points
-do, and a POPS need not satisfy it.
+The definition of a formula and of `ico` put no condition on $A$.
+The results on least fixed points do, and a POPS need not satisfy it.
 
 | Value space | Order | `lfp` exists | Finite convergence theorem applies |
 | --- | --- | --- | --- |
@@ -114,28 +147,33 @@ do, and a POPS need not satisfy it.
 | tropical semiring $(\min, +)$ on $[0, \infty]$ | reverse of the usual order | yes | no, the values are infinite |
 | lifted reals $\mathbb{R}_\bot$ | $\bot$ below every number | no, not a complete lattice | no |
 
-For shortest paths, take $\oplus = \min$ and $\otimes = +$. The least element is then $\infty$, and
-iteration from it lowers distances until they are shortest. In Lean, this order is the order dual
-`ℝ≥0∞ᵒᵈ`. Naive evaluation does converge for this semiring [[3](#ref-3)], but that does not follow
-from the theorems here.
+For shortest paths, take $\oplus = \min$ and $\otimes = +$.
+The least element is then $\infty$, and iteration from it lowers distances until they are shortest.
+In Lean, this order is the order dual `ℝ≥0∞ᵒᵈ`.
+Naive evaluation does converge for this semiring [[3](#ref-3)],
+but that does not follow from the theorems here.
 
 ## Not yet covered
 
-- **Syntax.** There is no syntax for Datalog or Datalog° programs, and no translation of programs
-  into systems. Operators are arbitrary functions.
-- **Semi-naive evaluation.** Each round of naive evaluation derives the old facts again. Semi-naive
-  evaluation works from the facts that are new. For Datalog°, it is proved correct in
-  [[3](#ref-3)] when the values form a *complete, distributive dioid*: $\oplus$ is idempotent, the
-  order is the one that makes $\oplus$ the join, and this order is a complete distributive lattice.
+- **Syntax.** There is no syntax for Datalog or Datalog° programs,
+  and no translation of programs into systems of equations.
+  Operators are arbitrary functions.
+- **Semi-naive evaluation.** Each round of naive evaluation derives the old facts again.
+  Semi-naive evaluation works from the facts that are new.
+  For Datalog°,
+  it is proved correct in [[3](#ref-3)] when the values form a *complete, distributive dioid*:
+  $\oplus$ is idempotent, the order is the one that makes $\oplus$ the join,
+  and this order is a complete distributive lattice.
   The key property is that rule bodies distribute over $\oplus$ in each occurrence of a predicate.
   Here, that means giving each occurrence its own argument of an operator.
 - **Convergence.** For which value spaces naive evaluation terminates, and after how many rounds,
   beyond the finite case above.
-- **Stratification.** Solving a system one group of variables at a time.
+- **Stratification.** Solving a system of equations one group of variables at a time.
 
 ## Files
 
-- [Basic.lean](Basic.lean): relations, operators, formulas, systems and their least fixed points.
+- [Basic.lean](Basic.lean): relations, operators, formulas, systems of equations
+  and their least fixed points.
 
 ## References
 
@@ -145,3 +183,6 @@ from the theorems here.
    *Pacific Journal of Mathematics*, 5(2), 1955.
 3. <a id="ref-3"></a>M. Abo Khamis, H. Q. Ngo, R. Pichler, D. Suciu, and Y. R. Wang. Convergence of
    Datalog over (pre-)semirings. [arXiv:2105.14435](https://arxiv.org/abs/2105.14435).
+4. <a id="ref-4"></a>D. Scott and C. Strachey. Toward a mathematical semantics for computer
+   languages. Technical Monograph PRG-6, Oxford University Computing Laboratory, 1971.
+   [PDF](https://www.cs.ox.ac.uk/files/3228/PRG06.pdf).
