@@ -14,13 +14,13 @@ import Mathlib.Tactic.NormNum
 
 /-!
 A lower bound on the length of weighted proof sequences. Average the
-chain rule along ∅, X, X ∪ Y, V over all ordered pairs of sets X, Y.
-This gives a single target V and positive weight on every source term.
+chain rule along ∅, X, X ∪ Y, V over all ordered disjoint pairs X, Y.
+The only target is V. We represent h(Y | X) by the pair (X, Y ∖ X),
+so each source term has a unique disjoint representative.
 
 The identity is tight for the cardinality polymatroid, so no term
 with nonempty condition and positive value can remain at the end.
-Each step consumes at most one such term. Terms are compared as
-written, even when X and Y overlap.
+Each step consumes at most one such normalized term.
 
 Key declarations:
 
@@ -35,34 +35,37 @@ variable {V : Type*} [DecidableEq V]
 
 /- At most one pair with nonempty condition can lose weight in a step. -/
 private theorem one_input (s : ProofStep V) :
-    ∃ p : Finset V × Finset V, ∀ X Y, X ≠ ∅ → (X, Y) ≠ p →
+    ∃ p : Finset V × Finset V, ∀ X Y, X ≠ ∅ → (X, Y \ X) ≠ p →
       s.consumes.count ⟨X, Y⟩ = 0 := by
   cases s with
   | decomposition A B | monotonicity A B =>
     refine ⟨(∅, ∅), fun X Y hX _ => Multiset.count_eq_zero.mpr ?_⟩
     simp [ProofStep.consumes, hX]
   | composition A B | submodularity A B _ =>
-    refine ⟨(A, B), fun X Y hX h => Multiset.count_eq_zero.mpr ?_⟩
-    simp only [ne_eq, Prod.mk.injEq] at h
-    simp [ProofStep.consumes, hX, h]
+    refine ⟨(A, B \ A), fun X Y hX h => Multiset.count_eq_zero.mpr ?_⟩
+    have hne : ¬(X = A ∧ Y = B) := by
+      rintro ⟨rfl, rfl⟩
+      exact h rfl
+    simp [ProofStep.consumes, hX, hne]
 
 private theorem length_of_decreases {steps : List (WeightedStep V)}
     {w u : Finset V → Finset V → ℝ} (hs : IsWeightedProofSequence steps w u)
     (S : Finset (Finset V × Finset V))
-    (hS : ∀ p ∈ S, p.1 ≠ ∅ ∧ u p.1 p.2 < w p.1 p.2) :
+    (hS : ∀ p ∈ S, p.1 ≠ ∅ ∧ Disjoint p.1 p.2 ∧ u p.1 p.2 < w p.1 p.2) :
     S.card ≤ steps.length := by
   induction steps generalizing w S with
   | nil =>
     obtain rfl : w = u := hs
-    have h : S = ∅ := eq_empty_iff_forall_notMem.mpr fun p hp => (lt_irrefl _ (hS p hp).2)
+    have h : S = ∅ := eq_empty_iff_forall_notMem.mpr fun p hp => (lt_irrefl _ (hS p hp).2.2)
     simp [h]
   | cons s rest ih =>
     obtain ⟨p, hp⟩ := one_input s.step
     have h := ih hs.2.2 (S.erase p) fun q hq => by
       obtain ⟨hne, hmem⟩ := mem_erase.mp hq
-      obtain ⟨hX, hlt⟩ := hS q hmem
-      refine ⟨hX, hlt.trans_le ?_⟩
-      rw [WeightedStep.apply, hp _ _ hX hne, Nat.cast_zero, mul_zero, sub_zero]
+      obtain ⟨hX, hd, hlt⟩ := hS q hmem
+      refine ⟨hX, hd, hlt.trans_le ?_⟩
+      rw [WeightedStep.apply, hp _ _ hX (by rw [sdiff_eq_self_of_disjoint hd.symm]; exact hne),
+        Nat.cast_zero, mul_zero, sub_zero]
       exact le_add_of_nonneg_right (mul_nonneg hs.1 (Nat.cast_nonneg _))
     rw [List.length_cons]
     rw [card_erase_eq_ite] at h
@@ -70,50 +73,78 @@ private theorem length_of_decreases {steps : List (WeightedStep V)}
 
 variable [Fintype V]
 
-/- Count excluded pairs by fixing X. There are 2^|X| choices of Y ⊆ X,
-and for X = ∅ we must exclude all the other Y as well. -/
-private theorem count_pairs :
-    (univ.filter fun p : Finset V × Finset V => p.1 ≠ ∅ ∧ ¬p.2 ⊆ p.1).card =
-      4 ^ Fintype.card V + 1 - 3 ^ Fintype.card V - 2 ^ Fintype.card V := by
-  have hsum : ∑ X : Finset V, 2 ^ X.card = (3 : ℕ) ^ Fintype.card V := by
-    simpa only [prod_const, powerset_univ, card_univ] using
-      (prod_one_add (f := fun _ : V => (2 : ℕ)) univ).symm
-  have hbad : (univ.filter fun p : Finset V × Finset V =>
-      ¬(p.1 ≠ ∅ ∧ ¬p.2 ⊆ p.1)).card = 3 ^ Fintype.card V + (2 ^ Fintype.card V - 1) := by
-    rw [card_filter, Fintype.sum_prod_type, ← hsum,
-      ← show (∑ X : Finset V, if X = ∅ then 2 ^ Fintype.card V - 1 else 0) =
-        (2 : ℕ) ^ Fintype.card V - 1 by simp, ← sum_add_distrib]
-    refine sum_congr rfl fun X _ => ?_
-    by_cases hx : X = ∅
-    · subst X
-      simp only [ne_eq, not_true_eq_false, false_and, not_false_eq_true, ite_true, sum_const,
-        card_univ, Fintype.card_finset, smul_eq_mul, mul_one, card_empty, pow_zero]
-      have : 0 < 2 ^ Fintype.card V := Nat.pow_pos (by decide)
-      omega
-    · simp only [hx, ne_eq, not_false_eq_true, true_and, not_not, ite_false, add_zero,
-        ← card_filter, ← card_powerset]
+private def pairs (V : Type*) [DecidableEq V] [Fintype V] : Finset (Finset V × Finset V) :=
+  univ.filter fun p => Disjoint p.1 p.2
+
+/- For each X, the second component can be any subset of its complement. -/
+private theorem pairs_card : (pairs V).card = 3 ^ Fintype.card V := by
+  let e : Equiv.Perm (Finset V) := ⟨fun X => Xᶜ, fun X => Xᶜ, compl_compl, compl_compl⟩
+  rw [pairs, card_filter, Fintype.sum_prod_type]
+  calc
+    _ = ∑ X : Finset V, 2 ^ (Xᶜ).card := by
+      refine sum_congr rfl fun X _ => ?_
+      rw [← card_filter, ← card_powerset]
       congr 1
       ext Y
-      simp
-  have h := card_filter_add_card_filter_not (s := univ)
-    (fun p : Finset V × Finset V => p.1 ≠ ∅ ∧ ¬p.2 ⊆ p.1)
-  rw [hbad, card_univ, Fintype.card_prod, Fintype.card_finset, ← mul_pow,
-    show 2 * 2 = 4 from rfl] at h
-  have : 0 < 2 ^ Fintype.card V := Nat.pow_pos (by decide)
+      simp only [mem_filter, mem_univ, true_and, mem_powerset]
+      exact ⟨fun h _ hy => mem_compl.mpr (disjoint_left.mp h.symm hy),
+        fun h => disjoint_left.mpr fun _ hx hy => mem_compl.mp (h hy) hx⟩
+    _ = ∑ X : Finset V, 2 ^ X.card := Equiv.sum_comp e (fun X => 2 ^ X.card)
+    _ = _ := by
+      simpa only [prod_const, powerset_univ, card_univ] using
+        (prod_one_add (f := fun _ : V => (2 : ℕ)) univ).symm
+
+/- Exclude the two families with an empty component. They intersect at (∅, ∅). -/
+private theorem count_pairs :
+    ((pairs V).filter fun p => p.1 ≠ ∅ ∧ p.2 ≠ ∅).card =
+      3 ^ Fintype.card V + 1 - 2 ^ (Fintype.card V + 1) := by
+  let A := ({∅} : Finset (Finset V)) ×ˢ (univ : Finset (Finset V))
+  let B := (univ : Finset (Finset V)) ×ˢ ({∅} : Finset (Finset V))
+  have he : ((pairs V).filter fun p => ¬(p.1 ≠ ∅ ∧ p.2 ≠ ∅)) = A ∪ B := by
+    ext ⟨X, Y⟩
+    by_cases hx : X = ∅ <;> by_cases hy : Y = ∅ <;>
+      simp [pairs, A, B, hx, hy, ← ne_empty_iff_nonempty]
+  have hi : A ∩ B = {(∅, ∅)} := by
+    ext ⟨X, Y⟩
+    simp [A, B, eq_comm]
+  have hab := card_union_add_card_inter A B
+  rw [hi, card_singleton, show A.card = 2 ^ Fintype.card V by simp [A],
+    show B.card = 2 ^ Fintype.card V by simp [B]] at hab
+  have h := card_filter_add_card_filter_not (s := pairs V) fun p => p.1 ≠ ∅ ∧ p.2 ≠ ∅
+  rw [he, pairs_card] at h
+  rw [pow_succ]
   omega
 
 private def chain (p : Finset V × Finset V) : Multiset (CondTerm V) :=
-  {⟨∅, p.1⟩, ⟨p.1, p.2⟩, ⟨p.1 ∪ p.2, univ⟩}
+  {⟨∅, p.1⟩, ⟨p.1, p.2⟩, ⟨p.1 ∪ p.2, univ \ (p.1 ∪ p.2)⟩}
 
 private noncomputable def averageWeight (X Y : Finset V) : ℝ :=
-  (∑ p : Finset V × Finset V, ((chain p).count ⟨X, Y⟩ : ℝ)) / 4 ^ Fintype.card V
+  (∑ p ∈ pairs V, ((chain p).count ⟨X, Y⟩ : ℝ)) / 3 ^ Fintype.card V
 
-private theorem averageWeight_pos (X Y : Finset V) : 0 < averageWeight X Y := by
-  unfold averageWeight
-  apply div_pos _ (pow_pos (by norm_num) _)
-  apply sum_pos' (fun _ _ => Nat.cast_nonneg _)
-  refine ⟨(X, Y), mem_univ _, ?_⟩
-  exact Nat.cast_pos.mpr (Multiset.count_pos.mpr (by simp [chain]))
+private theorem averageWeight_nonneg (X Y : Finset V) : 0 ≤ averageWeight X Y :=
+  div_nonneg (sum_nonneg fun _ _ => Nat.cast_nonneg _) (pow_nonneg (by norm_num) _)
+
+private theorem averageWeight_pos (X Y : Finset V) : 0 < averageWeight X Y ↔ Disjoint X Y := by
+  constructor
+  · intro h
+    by_contra hn
+    have hz (p) (hp : p ∈ pairs V) : (chain p).count ⟨X, Y⟩ = 0 := by
+      have hd : ∀ t ∈ chain p, Disjoint t.given t.target := by
+        intro t ht
+        simp only [chain, Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at ht
+        rcases ht with rfl | rfl | rfl
+        · exact disjoint_empty_left _
+        · exact (mem_filter.mp hp).2
+        · exact sdiff_disjoint.symm
+      exact Multiset.count_eq_zero.mpr fun ht => hn (hd _ ht)
+    rw [averageWeight, sum_eq_zero (fun p hp => by rw [hz p hp, Nat.cast_zero]), zero_div] at h
+    exact lt_irrefl _ h
+  · intro hd
+    unfold averageWeight
+    apply div_pos _ (pow_pos (by norm_num) _)
+    apply sum_pos' (fun _ _ => Nat.cast_nonneg _)
+    refine ⟨(X, Y), mem_filter.mpr ⟨mem_univ _, hd⟩, ?_⟩
+    exact Nat.cast_pos.mpr (Multiset.count_pos.mpr (by simp [chain]))
 
 private theorem averageWeight_eq (h : Polymatroid V) :
     ∑ X, ∑ Y, averageWeight X Y * h.cond Y X = h univ := by
@@ -122,25 +153,22 @@ private theorem averageWeight_eq (h : Polymatroid V) :
     rw [sum_count_term_mul _ (fun X Y => h.cond Y X)]
     simp only [chain, Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton,
       Multiset.sum_cons, Multiset.sum_singleton, h.cond_empty, ← add_assoc, h.composition,
-      union_eq_right.mpr (subset_univ _)]
+      union_sdiff_of_subset (subset_univ _)]
   simp only [averageWeight, div_eq_inv_mul, mul_assoc, ← mul_sum, sum_mul]
-  simp_rw [sum_comm (s := (univ : Finset (Finset V))) (t := (univ : Finset (Finset V × Finset V)))]
-  simp only [hchain, sum_const, card_univ, Fintype.card_prod, Fintype.card_finset,
-    ← mul_pow, nsmul_eq_mul, Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat]
-  rw [← mul_assoc, show (2 : ℝ) * 2 = 4 by norm_num,
-    inv_mul_cancel₀ (pow_pos (by norm_num : (0 : ℝ) < 4) _).ne', one_mul]
+  simp_rw [sum_comm (s := (univ : Finset (Finset V))) (t := pairs V)]
+  simp only [hchain, sum_const, pairs_card, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat]
+  rw [← mul_assoc, inv_mul_cancel₀ (pow_pos (by norm_num : (0 : ℝ) < 3) _).ne', one_mul]
 
 /- The final weight on h(V) already accounts for the whole initial value. -/
 private theorem no_leftover {steps : List (WeightedStep V)} {u : Finset V → Finset V → ℝ}
     (hs : IsWeightedProofSequence steps averageWeight u) (ht : 1 ≤ u ∅ univ)
-    (X Y : Finset V) (hx : X ≠ ∅) (hy : ¬Y ⊆ X) : u X Y = 0 := by
+    (X Y : Finset V) (hx : X ≠ ∅) (hy : Y ≠ ∅) (hd : Disjoint X Y) : u X Y = 0 := by
   let h : Polymatroid V := modular (fun _ => 1) (fun _ => zero_le_one)
   have hcard (A : Finset V) : h A = (A.card : ℝ) := by simp [h, modular_apply]
   have hpos : 0 < h.cond Y X := by
-    rw [cond, hcard, hcard]
-    exact sub_pos.mpr (Nat.cast_lt.mpr (card_lt_card (Finset.ssubset_iff_subset_ne.mpr
-      ⟨subset_union_left, fun he => hy (union_eq_left.mp he.symm)⟩)))
-  have hu := hs.nonneg fun A B => (averageWeight_pos A B).le
+    rw [cond, hcard, hcard, card_union_of_disjoint hd, Nat.cast_add, add_sub_cancel_left]
+    exact Nat.cast_pos.mpr (card_pos.mpr (ne_empty_iff_nonempty.mp hy))
+  have hu := hs.nonneg averageWeight_nonneg
   let row (A : Finset V) := ∑ B, u A B * h.cond B A
   have hn (A : Finset V) (B : Finset V) : 0 ≤ u A B * h.cond B A :=
     mul_nonneg (hu A B) (h.cond_nonneg B A)
@@ -160,17 +188,18 @@ private theorem no_leftover {steps : List (WeightedStep V)} {u : Finset V → Fi
 /--
 On every nonempty ground set of size n, there is a Shannon-flow inequality
 with sole target V for which every weighted proof sequence takes at least
-4^n + 1 - 3^n - 2^n steps. The source weights average the chain rule over
-all ordered pairs of subsets, including overlapping pairs.
+3^n + 1 - 2^(n+1) steps. The source weights average the chain rule over
+all ordered disjoint pairs of subsets.
 -/
 public theorem exists_shannonFlow_with_length_lower_bound (V : Type*) [DecidableEq V]
     [Fintype V] [Nonempty V] :
     ∃ w : Finset V → Finset V → ℝ,
       IsShannonFlowInequality (fun B => if B = univ then 1 else 0) w ∧
+      (∀ X Y, 0 < w X Y ↔ Disjoint X Y) ∧
       ∀ steps, WeightedProves steps w (fun B => if B = univ then 1 else 0) →
-        4 ^ Fintype.card V + 1 - 3 ^ Fintype.card V - 2 ^ Fintype.card V ≤ steps.length := by
+        3 ^ Fintype.card V + 1 - 2 ^ (Fintype.card V + 1) ≤ steps.length := by
   refine ⟨averageWeight, ⟨fun B => by split <;> simp, by simp,
-    fun X Y => (averageWeight_pos X Y).le, fun h => ?_⟩, ?_⟩
+    averageWeight_nonneg, fun h => ?_⟩, averageWeight_pos, ?_⟩
   · simp [averageWeight_eq]
   · rintro steps ⟨u, hs, ht⟩
     have ht' : 1 ≤ u ∅ univ := by simpa using ht univ
@@ -178,6 +207,7 @@ public theorem exists_shannonFlow_with_length_lower_bound (V : Type*) [Decidable
     apply length_of_decreases hs
     rintro ⟨X, Y⟩ hp
     obtain ⟨hx, hy⟩ := (mem_filter.mp hp).2
-    exact ⟨hx, (no_leftover hs ht' X Y hx hy).trans_lt (averageWeight_pos X Y)⟩
+    have hd : Disjoint X Y := (mem_filter.mp (mem_filter.mp hp).1).2
+    exact ⟨hx, hd, (no_leftover hs ht' X Y hx hy hd).trans_lt ((averageWeight_pos X Y).mpr hd)⟩
 
 end Polymatroid

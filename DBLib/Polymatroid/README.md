@@ -480,7 +480,7 @@ The first row counts ordinary steps on bags. The other rows count weighted steps
 The first row follows from [`IsIntegralShannonFlow.exists_proves`](ProofSequenceExistence.lean#L324)
 in the [Existence](#existence) section.
 The second row improves on an argument in [[2](#ref-2)]. The third bound is new.
-We also give a [lower bound](#a-lower-bound) of $\Omega(4^n)$ for the general case.
+We also give a [lower bound](#a-lower-bound) of $\Omega(3^n)$ for the general case.
 
 ### One target and simple source terms
 
@@ -916,17 +916,23 @@ and still have $O(n^2 2^n)$ rounds in total, where $L$ is the total number of st
 
 ### A lower bound
 
-Even with a single target, the $O(n^2 4^n)$ upper bound is tight up to a
-factor of $O(n^2)$ if we allow arbitrary source terms.
+We identify $h(Y \mid X)$ with $h(Y \setminus X \mid X)$, so we count only
+ordered pairs $(X,Y)$ with $X \cap Y = \emptyset$.
 
-> **Theorem 19** ([`exists_shannonFlow_with_length_lower_bound`](ProofSequenceLowerBound.lean#L166)).
+> **Theorem 19** ([`exists_shannonFlow_with_length_lower_bound`](ProofSequenceLowerBound.lean#L194)).
 > Let $n = \lvert V \rvert \ge 1$. The Shannon-flow inequality
 >
-> $$h(V) \le \frac{1}{4^n} \sum_{X,Y \subseteq V}
-> \bigl(h(X) + h(Y \mid X) + h(V \mid X \cup Y)\bigr)$$
+> $$h(V) \le \frac{1}{3^n} \sum_{X,Y \subseteq V,\ X \cap Y = \emptyset}
+> \bigl(h(X) + h(Y \mid X) + h(V \setminus (X \cup Y) \mid X \cup Y)\bigr)$$
 >
 > requires a weighted proof sequence of length at least
-> $4^n - 3^n - 2^n + 1 = \Omega(4^n)$.
+> $3^n - 2^{n+1} + 1 = \Omega(3^n)$.
+
+Each element of $V$ belongs to $X$, to $Y$, or to neither. Of the $3^n$
+pairs, $3^n - 2^{n+1} + 1$ have both sets nonempty. For the cardinality
+polymatroid, the inequality is tight and each such $h(Y \mid X)$ is positive.
+Thus every one of these terms must be consumed, and each step consumes at
+most one of them.
 
 ## The polymatroid bound
 
