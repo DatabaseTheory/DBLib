@@ -20,12 +20,25 @@ class ModulePage(HTMLParser):
         super().__init__()
         self.title = ""
         self.in_title = False
+        self.in_header = False
+        self.in_parents = False
         self.declarations = set()
 
     def handle_starttag(self, tag, attrs):
         self.in_title = tag == "title"
         attrs = dict(attrs)
-        if "id" in attrs and self.declaration_classes.intersection(attrs.get("class", "").split()):
+        classes = attrs.get("class", "").split()
+        if tag == "div":
+            self.in_header = "decl_header" in classes
+            self.in_parents = False
+        # doc-gen4 puts each parent projection on a span between "extends" and ":".
+        if self.in_header and tag == "span":
+            if "decl_extends" in classes:
+                self.in_parents = True
+            elif "decl_args" in classes:
+                self.in_parents = False
+        parent = self.in_parents and tag == "span"
+        if "id" in attrs and (parent or self.declaration_classes.intersection(classes)):
             self.declarations.add(attrs["id"])
 
     def handle_data(self, data):
@@ -35,6 +48,9 @@ class ModulePage(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "title":
             self.in_title = False
+        if tag == "div":
+            self.in_header = False
+            self.in_parents = False
 
 
 def check_site(root: Path, site: Path) -> None:

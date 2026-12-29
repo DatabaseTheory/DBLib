@@ -75,7 +75,7 @@ example : ∃ (y : Fin 2 → ℕ) (c : ℝ), y 0 + y 1 = 1 ∧ 0 < c ∧ c * y 0
   have hd₁ : d = 1 := le_antisymm hLe hd
   exact ⟨y, c, by omega, hc, hPart 0, hPart 1⟩
 
-/- Selected results rely on standard axioms only. -/
+/- Clients can name these results with ordinary imports. -/
 run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.exists_integral_multiple,
@@ -84,6 +84,3 @@ run_meta do
       `Polymatroid.IsShannonFlowInequality.exists_small_integral] do
     unless env.contains n do
       throwError "missing: {n}"
-    for a in (← Lean.collectAxioms n) do
-      unless [``propext, ``Classical.choice, ``Quot.sound].contains a do
-        throwError "unexpected axiom in {n}: {a}"

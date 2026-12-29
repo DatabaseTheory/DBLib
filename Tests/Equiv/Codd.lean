@@ -14,16 +14,15 @@ Every witness preserves the source heading and is chosen
 once for all input instances. The reference translators
 that prove both existence theorems are public, along
 with the operations used in their definitions.
-Proof helpers stay private, and the endpoints rely on
-standard axioms only. These clients use theorem interfaces
-without reducing either translation.
+Proof helpers stay private. These clients use theorem
+interfaces without reducing either translation.
 -/
 
 /- This regression module intentionally exports no API. -/
 set_option linter.privateModule false
 
 ------------------------------------------------------------
--- Reference API, Hidden Helpers, and Axioms
+-- Reference API and Hidden Helpers
 ------------------------------------------------------------
 
 /- Both reference translators are ordinary API here. -/
@@ -107,7 +106,7 @@ run_meta do
     if (env.find? name).isSome then
       throwError "proof helper exposed as an ordinary API: {name}"
 
-/- Endpoints and Codd rely on standard axioms only. -/
+/- Clients can name Codd and both translations' theorems. -/
 run_meta do
   let env ← Lean.getEnv
   for n in [`RelAlgRelCalc.codd, `RelAlg.RAExpr.exists_relCalc,
@@ -115,9 +114,6 @@ run_meta do
       `RelCalc.Query.toRelAlg_correct] do
     unless env.contains n do
       throwError "missing: {n}"
-    for a in (← Lean.collectAxioms n) do
-      unless [``propext, ``Classical.choice, ``Quot.sound].contains a do
-        throwError "unexpected axiom in {n}: {a}"
 
 ------------------------------------------------------------
 -- Expressive Equivalence Clients

@@ -7,7 +7,7 @@ packagesDir = "../../.lake/packages"
 name = "doc-gen4"
 scope = "leanprover"
 # Pin doc-gen4 to the commit tagged for the root Lean toolchain.
-rev = "550c927b5a24a4dc90b3d9e496132fd92986ccf8"
+rev = "d419356b254f443bf2d82e33da6b5b9f09325965"
 
 [[require]]
 name = "DBLib"

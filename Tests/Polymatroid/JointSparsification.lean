@@ -66,13 +66,10 @@ example [Nonempty V] {w : Finset V → Finset V → ℝ} {lam : Finset V → ℝ
         (Nat.mul_le_mul (Nat.le_mul_of_pos_right 12 hp) he)
     _ = 126 * n ^ 2 * 4 ^ n := by ring
 
-/- Check the dependencies of both public bounds. -/
+/- Clients can name both public bounds. -/
 run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.ProofRounds.exists_jointly_sparse_sequence,
       `Polymatroid.IsShannonFlowInequality.exists_short_weightedProves] do
     unless env.contains n do
       throwError "missing: {n}"
-    for a in (← Lean.collectAxioms n) do
-      unless [``propext, ``Classical.choice, ``Quot.sound].contains a do
-        throwError "unexpected axiom in {n}: {a}"

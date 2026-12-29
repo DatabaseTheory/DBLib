@@ -76,7 +76,7 @@ example : ¬ ∀ h : Polymatroid (Fin 3),
     · exact Pi.single_eq_of_ne (fun hEq => absurd (hEq ▸ hF) (by decide)) 1
     · rfl
 
-/- Selected results rely on standard axioms only. -/
+/- Clients can name these results with ordinary imports. -/
 run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.isShannonFlowInequality_iff_isShannonInequality,
@@ -89,6 +89,3 @@ run_meta do
       `Polymatroid.shearer_of_le_card] do
     unless env.contains n do
       throwError "missing: {n}"
-    for a in (← Lean.collectAxioms n) do
-      unless [``propext, ``Classical.choice, ``Quot.sound].contains a do
-        throwError "unexpected axiom in {n}: {a}"

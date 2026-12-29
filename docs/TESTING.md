@@ -93,3 +93,14 @@ are exempt. A check of a function's axioms says nothing about the correctness of
 The [contribution checks](#contribution-checks) inspect every library declaration that Lean
 does not mark `unsafe`, including private helpers and `partial` definitions. Each violation
 identifies the declaration and the forbidden axiom.
+
+Ordinary imports can omit proof bodies. Keep client tests on ordinary imports.
+After building, the contribution checks read the private data for each module.
+Lean can merge declarations with the same name and type. To prevent a theorem from
+hiding an axiom, the checker follows every version of a dependency in the referring
+module and its transitive imports. This can flag a hidden axiom even when the client
+can see only a theorem of that name. If the result differs from `#print axioms`,
+check for the same name in private imports.
+
+To include a private proof defined in a test, add its `Module:proof` entry after
+`--test-proofs` in [check.py](../.github/scripts/check.py).

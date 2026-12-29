@@ -113,7 +113,7 @@ example : IsShannonInequality (fun X : Finset (Fin 2) =>
     simp only [h₁.symm, h₂, h₃, h₄, h₅, h₆, ite_true, ite_false]
     linarith
 
-/- Selected results rely on standard axioms only. -/
+/- Clients can name these results with ordinary imports. -/
 run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.isShannonInequality_mono, `Polymatroid.isShannonInequality_submodular,
@@ -123,6 +123,3 @@ run_meta do
       `Polymatroid.isShannonFlowInequality_iff_exists_rat_excess_eq] do
     unless env.contains n do
       throwError "missing: {n}"
-    for a in (← Lean.collectAxioms n) do
-      unless [``propext, ``Classical.choice, ``Quot.sound].contains a do
-        throwError "unexpected axiom in {n}: {a}"
