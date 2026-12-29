@@ -1,8 +1,8 @@
 # Least fixed points
 
-Recursive queries are solved by least fixed points.
-This directory defines systems of recursive equations over relations valued in an ordered type,
-and shows that their least fixed points can be computed by iteration.
+This directory defines systems of recursive equations over relations valued in an ordered type.
+A monotone system over a complete lattice has a least fixed point.
+If there are also finitely many variables, points, and values, iteration from the bottom reaches that fixed point in finitely many steps.
 The same definitions describe Datalog, and a large part of Datalog°.
 
 The Lean files are authoritative.
