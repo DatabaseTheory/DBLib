@@ -90,9 +90,9 @@ instance (κ : Type _) (α : Type _) [Zero α] : Zero (Formula Rel κ α) where
   zero := Formula.op (fun _ _ ↦ 0) Fin.elim0
 
 /-- The relation denoted by a formula when its variables are interpreted by `env`. -/
-def eval (env : Environment Rel κ α) : Formula Rel κ α → Relation κ α
-| .var X => env X
-| .op func args => func fun n ↦ eval env (args n)
+def eval : Formula Rel κ α → Environment Rel κ α → Relation κ α
+| .var X, env => env X
+| .op func args, env => func fun n ↦ eval (args n) env
 
 /-- The value of the formula is monotone in the environment. -/
 class Monotone [Preorder α] (φ : Formula Rel κ α) : Prop where
