@@ -49,9 +49,9 @@ A *system of equations* $\Phi$ assigns one formula $\Phi_X$ to each variable $X$
 It stands for the equations $X = \Phi_X$, one for each variable.
 Its *immediate consequence operator* evaluates all of them at once (`ico`):
 
-$$T_\Phi(\rho)(X) = [\![ \Phi_X ]\!] \rho$$
+$$\mathrm{ico}_\Phi(\rho)(X) = [\![ \Phi_X ]\!] \rho$$
 
-A *solution* of the system of equations is a fixed point of $T_\Phi$.
+A *solution* of the system of equations is a fixed point of $\mathrm{ico}_\Phi$.
 
 A system of equations is analogous to a Datalog program.
 Each relation variable plays the role of an IDB predicate,
@@ -73,14 +73,15 @@ Lean finds these proofs automatically, once each operator is shown to be monoton
 > In particular, there is a least one (`lfp`).
 
 This is the Knaster–Tarski theorem [[2](#ref-2)].
-Every iterate $T_\Phi^n(\bot)$ lies below the least solution (`iterate_ico_le_lfp`).
+Every iterate $\mathrm{ico}_\Phi^n(\bot)$ lies below the least solution (`iterate_ico_le_lfp`).
 
 > **Theorem** (`exists_iterate_ico_eq_lfp`).
 > Suppose that there are finitely many variables, points and values,
 > that $A$ is a complete lattice and that $\Phi$ is monotone.
-> Then there is an $n$ with $T_\Phi^m(\bot) = \mathrm{lfp}(\Phi)$ for every $m \ge n$.
+> Then there is an $n$ with $\mathrm{ico}_\Phi^m(\bot) = \mathrm{lfp}(\Phi)$ for every $m \ge n$.
 
-The function `iterateLfp` computes this limit: it applies $T_\Phi$ to $\bot$ until nothing changes.
+The function `iterateLfp` computes this limit:
+it applies $\mathrm{ico}_\Phi$ to $\bot$ until nothing changes.
 It agrees with `lfp` (`iterateLfp_eq_lfp`).
 This is *naive evaluation*.
 
