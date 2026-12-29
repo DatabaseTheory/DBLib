@@ -87,7 +87,7 @@ This is *naive evaluation*.
 
 ## Datalog
 
-A Datalog program [[1](#ref-1)] is a monotone system of equations with Boolean values.
+Every positive Datalog program [[1](#ref-1)] can be represented as a monotone system of equations with Boolean values.
 
 | Datalog | Here |
 | --- | --- |
