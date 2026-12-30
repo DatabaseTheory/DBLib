@@ -48,8 +48,10 @@ This structure supports a theory of recursive queries, which are solved by least
 Some natural queries need recursion:
 relational algebra cannot express the transitive closure of a graph.
 
-This directory defines systems of recursive equations over relations valued in an ordered type,
-and shows that their least fixed points can be computed by iteration.
+This directory defines systems of recursive equations over relations valued in an ordered type.
+A monotone system over a complete lattice has a least fixed point.
+If there are also finitely many variables, points, and values,
+iteration from the bottom reaches that fixed point in finitely many steps.
 The same definitions describe Datalog, and a large part of Datalog°.
 
 The Lean files are authoritative.
@@ -134,7 +136,8 @@ This is *naive evaluation*.
 
 ## Datalog
 
-A Datalog program [[1](#ref-1)] is a monotone system of equations with Boolean values.
+Every positive Datalog program [[1](#ref-1)] can be represented
+as a monotone system of equations with Boolean values.
 
 | Datalog | Here |
 | --- | --- |
