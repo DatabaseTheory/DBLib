@@ -1,6 +1,53 @@
 # Least fixed points
 
-Recursive queries are solved by least fixed points.
+A *fixed point* of a function $f : L \to L$ is a value $a$ such that $f(a) = a$
+(`Function.IsFixedPt`).
+A partially ordered set $(L, \leq)$ is a *complete lattice*
+if every subset of $L$ has both a least upper bound and a greatest lower bound (`CompleteLattice`).
+A function $f$ is *monotone* if $a \leq b$ implies $f(a) \leq f(b)$ (`Monotone`).
+If $L$ is a complete lattice and $f$ is monotone,
+then by the Knaster–Tarski theorem [[2](#ref-2)] the fixed points of $f$ form a complete lattice
+(`fixedPoints.completeLattice`).
+In particular, $f$ has a unique least fixed point (`OrderHom.lfp`, `OrderHom.isLeast_lfp`).
+
+One way to find a fixed point is *fixed point iteration*,
+which applies $f$ repeatedly to an initial element $x_0$.
+Suppose that $x_0 \leq f(x_0)$, so that the iterates $f^n(x_0)$ form an increasing sequence
+(`Monotone.monotone_iterate_of_le_map`).
+The function $f$ is *$\omega$-continuous*
+if it preserves the supremum of every increasing sequence
+(`OmegaCompletePartialOrder.ωScottContinuous`).
+Every $\omega$-continuous function is monotone
+(`OmegaCompletePartialOrder.ωScottContinuous.monotone`).
+If $f$ is $\omega$-continuous, then the limit $\bigsqcup_n f^n(x_0)$ is a fixed point
+(`OmegaCompletePartialOrder.fixedPoints.ωSup_iterate_mem_fixedPoint`).
+The bottom element $x_0 = \bot$ satisfies the condition,
+and from it the limit is the least fixed point
+(`fixedPoints.lfp_eq_sSup_iterate`).
+If $L$ is finite, then monotonicity is enough:
+the sequence reaches its limit after finitely many steps
+(`WellFoundedGT.monotone_chain_condition`).
+
+The lattice $L$ is arbitrary, and can itself be a set of functions $I \to A$.
+If $A$ is a complete lattice, then so is $I \to A$ under the pointwise order
+(`Pi.instCompleteLattice`).
+A function $f : (I \to A) \to (I \to A)$ is monotone if and only if
+each of its components $f_i : (I \to A) \to A$, given by $f_i(R) = f(R)(i)$, is monotone
+(`monotone_iff_apply₂`).
+
+The index set $I$ is also arbitrary, and for clarity can be split as $I = V \times K$,
+where $V$ is a set of *relation variables* and $K$ is the set of *points* within a relation.
+Grouping the components of $f$ by variable gives a system of equations, one for each variable.
+The point of the distinction is that operations may act on points, but not on relation variables,
+so the dependencies between variables can be read from the syntax of the equations.
+Where the distinction does not matter, the split loses no generality:
+the same system can be viewed as having a single variable, $V' = \mathrm{Unit}$,
+with points $K' = V \times K$.
+
+This structure supports a theory of recursive queries, which are solved by least fixed points.
+Some natural queries need recursion:
+relational algebra cannot express the transitive closure of a graph.
+
 This directory defines systems of recursive equations over relations valued in an ordered type,
 and shows that their least fixed points can be computed by iteration.
 The same definitions describe Datalog, and a large part of Datalog°.
