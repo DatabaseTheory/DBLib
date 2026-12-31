@@ -8,6 +8,9 @@ module
 public import DBLib.Core.Interpretation
 
 /-!
+A sort is the type of a database value, such as integer or
+string. We say "sort" to avoid confusion with Lean's `Type`.
+
 A term of sort `s` is a variable of sort `s` or a constant
 from the domain of `s`. Variables come from an arbitrary
 family `V : ι → Type`, so terms are correctly sorted by

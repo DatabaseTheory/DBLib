@@ -13,14 +13,17 @@ import Mathlib.Data.Fintype.Sigma
 import Mathlib.Data.Set.Finite.Range
 
 /-!
-An atom applies a schema relation to a tuple over its
-heading. The tuple's entries come from any family of
-domains: an atom over data values is a fact, and an atom
-over terms is a relational atom of a query.
+An atom is a relation name applied to a tuple of terms, such
+as `R(x, 5)`. A fact is an atom without variables, such as
+`R(3, 5)`. Both are instances of `Atom`, which allows entries
+from any family of domains.
 
-A sort-preserving function on entries acts on tuples and
-on atoms. This action respects identities and composition,
-and depends only on the entries that actually occur.
+Applying a function to every entry of an atom gives a new
+atom. For example, sending `x` to `3` turns `R(x, 5)` into
+`R(3, 5)`. Evaluation and substitution both work this way.
+The function must map each entry to one of the same sort.
+Mapping respects identities and composition, and depends
+only on the entries that occur.
 
 An atom holds in an instance when its tuple belongs to the
 named relation. Conversely, a finite multiset of atoms

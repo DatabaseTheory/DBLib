@@ -10,10 +10,16 @@ import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.Set.Finite.Lattice
 
 /-!
-A homomorphism from `q` to `p` substitutes terms of `p` for
-the variables of `q`. It sends each body atom of `q` to a
-body atom of `p` and the head of `q` to the head of `p`.
-Constants are fixed, since substitution never changes them.
+Let `q` and `p` be conjunctive queries with the same output
+heading, and let `V` and `W` be their sets of variables. A
+homomorphism from `q` to `p` is a sort-preserving map `θ`
+from `V` to terms over `W`. Extend `θ` to all terms by
+`θ(c) = c` for every constant `c`, and to tuples and atoms
+entry by entry. Then `θ` must satisfy:
+
+* `θ(A)` is in the body of `p` for every atom `A` in the
+  body of `q`;
+* `θ` maps the head of `q` to the head of `p`.
 
 The canonical instance of `p` is its body, read as an
 instance over terms. A homomorphism from `q` to `p` exists
@@ -159,8 +165,11 @@ variable [∀ s, DecidableEq (V s)] [∀ s, DecidableEq (W s)]
 variable {H : Heading α ι}
 
 /--
-The canonical instance of a query contains its body atoms,
-with the query's terms as data values.
+The canonical instance of a query is its body, read as a
+database. Each variable is treated as a value of its own,
+and constants stay as they are. For example, the body of
+`q(x) :- R(x, y), R(y, 5)` gives the instance in which `R`
+contains exactly the tuples `(x, y)` and `(y, 5)`.
 -/
 public noncomputable def canonical (p : CQ Γ δ W H) :
     Instance Γ (Term δ W) :=
