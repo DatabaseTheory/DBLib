@@ -24,7 +24,7 @@ If $f$ is $\omega$-continuous, then the limit $\bigsqcup_n f^n(x_0)$ is a fixed 
 The bottom element $x_0 = \bot$ satisfies the condition,
 and from it the limit is the least fixed point
 (`fixedPoints.lfp_eq_sSup_iterate`).
-If $L$ is finite, then monotonicity is enough:
+If $L$ has no infinite ascending chain, as when it is finite, then monotonicity is enough:
 the sequence reaches its limit after finitely many steps
 (`WellFoundedGT.monotone_chain_condition`).
 
@@ -50,7 +50,7 @@ relational algebra cannot express the transitive closure of a graph.
 
 This directory defines systems of recursive equations over relations valued in an ordered type.
 A monotone system over a complete lattice has a least fixed point.
-If there are also finitely many variables, points, and values,
+If there are also finitely many variables and points, and no infinite ascending chain of values,
 iteration from the bottom reaches that fixed point in finitely many steps.
 The same definitions describe Datalog, and a large part of Datalog°.
 
@@ -125,14 +125,19 @@ This is the Knaster–Tarski theorem [[2](#ref-2)].
 Every iterate $\mathrm{ico}_\Phi^n(\bot)$ lies below the least solution (`iterate_ico_le_lfp`).
 
 > **Theorem** (`exists_iterate_ico_eq_lfp`).
-> Suppose that there are finitely many variables, points and values,
-> that $A$ is a complete lattice and that $\Phi$ is monotone.
+> Suppose that there are finitely many variables and points,
+> that $A$ is a complete lattice with no infinite ascending chain
+> and that $\Phi$ is monotone.
 > Then there is an $n$ with $\mathrm{ico}_\Phi^m(\bot) = \mathrm{lfp}(\Phi)$ for every $m \ge n$.
 
 The function `iterateLfp` computes this limit:
 it applies $\mathrm{ico}_\Phi$ to $\bot$ until nothing changes.
 It agrees with `lfp` (`iterateLfp_eq_lfp`).
 This is *naive evaluation*.
+
+There is no infinite ascending chain when there is no sequence $a_0 < a_1 < a_2 < \cdots$
+(`WellFoundedGT`).
+A finite set of values has none, and some infinite sets have none either.
 
 ## Datalog
 
@@ -190,18 +195,25 @@ A limit reached from $\bot$ is the least fixed point.
 
 The definition of a formula and of `ico` put no condition on $A$.
 The results on least fixed points do, and a POPS need not satisfy it.
+The finite convergence theorem also needs finitely many variables and points.
 
 | Value space | Order | `lfp` exists | Finite convergence theorem applies |
 | --- | --- | --- | --- |
-| Booleans | false below true | yes | yes, with finitely many variables and points |
-| finite complete lattice | the lattice order | yes | yes, with finitely many variables and points |
-| tropical semiring $(\min, +)$ on $[0, \infty]$ | reverse of the usual order | yes | no, the values are infinite |
+| Booleans | false below true | yes | yes |
+| finite complete lattice | the lattice order | yes | yes |
+| tropical semiring $(\min, +)$ on $\mathbb{N} \cup \{\infty\}$ | reverse of the usual order | yes | yes |
+| tropical semiring $(\min, +)$ on $[0, \infty]$ | reverse of the usual order | yes | no, there are infinite ascending chains |
 | lifted reals $\mathbb{R}_\bot$ | $\bot$ below every number | no, not a complete lattice | no |
 
 For shortest paths, take $\oplus = \min$ and $\otimes = +$.
 The least element is then $\infty$, and iteration from it lowers distances until they are shortest.
-In Lean, this order is the order dual `ℝ≥0∞ᵒᵈ`.
-Naive evaluation does converge for this semiring [[3](#ref-3)],
+In Lean, this order is an order dual, `ℕ∞ᵒᵈ` or `ℝ≥0∞ᵒᵈ`.
+
+Ascending in this order means getting shorter.
+With natural numbers as lengths, a distance can only get shorter finitely many times,
+so the finite convergence theorem applies although there are infinitely many values.
+With real numbers, a distance can get shorter forever, as in $1, \tfrac12, \tfrac14, \dots$
+Naive evaluation still converges for this semiring [[3](#ref-3)],
 but that does not follow from the theorems here.
 
 ## Not yet covered
@@ -217,8 +229,8 @@ but that does not follow from the theorems here.
   and this order is a complete distributive lattice.
   The key property is that rule bodies distribute over $\oplus$ in each occurrence of a predicate.
   Here, that means giving each occurrence its own argument of an operator.
-- **Convergence.** For which value spaces naive evaluation terminates, and after how many rounds,
-  beyond the finite case above.
+- **Convergence.** For which value spaces with infinite ascending chains naive evaluation
+  terminates, and how many rounds it takes in general.
 - **Stratification.** Solving a system of equations one group of variables at a time.
 
 ## Files
