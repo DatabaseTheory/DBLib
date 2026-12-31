@@ -35,11 +35,11 @@ def graph : Finset E := {(0, 1), (1, 2), (2, 3)}
 def paths : Finset E := {(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)}
 
 /-- The two rules for `path` are alternatives. -/
-def unionOp : Operator 2 E Bool :=
+def unionOp : BinaryOperator E Bool :=
   fun R p ↦ R 0 p || R 1 p
 
 /-- Join on the shared variable `z`, projecting it away. -/
-def joinOp : Operator 2 E Bool :=
+def joinOp : BinaryOperator E Bool :=
   fun R p ↦ decide (∃ z, (R 0 (p.1, z) && R 1 (z, p.2)) = true)
 
 instance : unionOp.Monotone where

@@ -50,6 +50,17 @@ abbrev Relation (κ : Type _) (α : Type _) : Type _ := κ → α
 abbrev Operator (N : Nat) (κ : Type _) (α : Type _) : Type _ :=
   (Fin N → Relation κ α) → Relation κ α
 
+/-- An operation on one relation. -/
+abbrev UnaryOperator (κ : Type _) (α : Type _) : Type _ := Operator 1 κ α
+
+/-- An operation combining two relations. -/
+abbrev BinaryOperator (κ : Type _) (α : Type _) : Type _ := Operator 2 κ α
+
+/-- The binary operator applying `f` to its two arguments. -/
+def BinaryOperator.ofFun {κ : Type _} {α : Type _}
+    (f : Relation κ α → Relation κ α → Relation κ α) : BinaryOperator κ α :=
+  fun Xs ↦ f (Xs 0) (Xs 1)
+
 namespace Operator
 
 /-- The operator is monotone for the pointwise order on relations. -/
@@ -134,20 +145,20 @@ instance [Preorder α] {X : Relation κ α} : Formula.Monotone (const X : Formul
   monotone _ _ _ := le_of_eq rfl
 
 /-- Apply a one-argument operator to a formula. -/
-def unary (func : Operator 1 κ α) (φ : Formula Rel κ α) : Formula Rel κ α :=
+def unary (func : UnaryOperator κ α) (φ : Formula Rel κ α) : Formula Rel κ α :=
   .op func fun _ ↦ φ
 
 /-- A monotone operator applied to a monotone formula gives a monotone formula. -/
-instance [Preorder α] {func : Operator 1 κ α} [func.Monotone]
+instance [Preorder α] {func : UnaryOperator κ α} [func.Monotone]
     {φ : Formula Rel κ α} [φ.Monotone] : Formula.Monotone (unary func φ) where
   monotone _ _ h := func.monotone fun _ ↦ φ.monotone h
 
 /-- Apply a two-argument operator to a pair of formulas. -/
-def binary (func : Operator 2 κ α) (φ ψ : Formula Rel κ α) : Formula Rel κ α :=
+def binary (func : BinaryOperator κ α) (φ ψ : Formula Rel κ α) : Formula Rel κ α :=
   .op func ![φ, ψ]
 
 /-- A monotone operator applied to two monotone formulas gives a monotone formula. -/
-instance [Preorder α] {func : Operator 2 κ α} [func.Monotone]
+instance [Preorder α] {func : BinaryOperator κ α} [func.Monotone]
     {φ ψ : Formula Rel κ α} [φ.Monotone] [ψ.Monotone] :
     Formula.Monotone (binary func φ ψ) where
   monotone _ _ h :=

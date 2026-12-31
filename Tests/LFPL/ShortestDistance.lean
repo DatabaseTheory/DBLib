@@ -53,11 +53,11 @@ def distances : Relation E Dist :=
     ((2, 0), 1), ((2, 1), 2), ((2, 2), 3), ((2, 3), 1)]
 
 /-- The two rules are alternatives, so the shorter length is kept. -/
-def unionOp : Operator 2 E Dist :=
+def unionOp : BinaryOperator E Dist :=
   fun Rs p ↦ toDual <| min (ofDual (Rs 0 p)) (ofDual (Rs 1 p))
 
 /-- Join on the shared vertex `z`, adding the lengths and keeping the shortest. -/
-def joinOp : Operator 2 E Dist :=
+def joinOp : BinaryOperator E Dist :=
   fun Rs p ↦
     toDual <| (List.finRange 4).foldr
       (fun z shortest ↦ min (ofDual (Rs 0 (p.1, z)) + ofDual (Rs 1 (z, p.2))) shortest) ⊤
