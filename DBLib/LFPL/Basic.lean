@@ -66,6 +66,10 @@ theorem monotone [Preorder α] (op : Operator N κ α) [op.Monotone] :
 /-- The operator with no arguments that always returns `X`. -/
 def const (X : Relation κ α) : Operator 0 κ α := fun _ ↦ X
 
+/-- A constant operator returns its relation. -/
+@[simp]
+theorem const_apply (X : Relation κ α) (Xs : Fin 0 → Relation κ α) : const X Xs = X := rfl
+
 /-- A constant operator is monotone. -/
 instance [Preorder α] {X : Relation κ α} : Monotone (const X) where
   monotone _ _ _ := le_of_eq rfl
