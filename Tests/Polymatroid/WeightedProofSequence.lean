@@ -108,7 +108,7 @@ example (w w' : Finset (Fin 2) → Finset (Fin 2) → ℝ) :
   rintro ⟨h, _⟩
   norm_num [drop] at h
 
-/- Selected results rely on standard axioms only. -/
+/- Check the imported results and local triangle proof. -/
 run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.WeightedStep.sum_apply_le, `Polymatroid.IsWeightedProofSequence.sum_le,
@@ -118,6 +118,3 @@ run_meta do
       ``weightedProves_triangle] do
     unless env.contains n do
       throwError "missing: {n}"
-    for a in (← Lean.collectAxioms n) do
-      unless [``propext, ``Classical.choice, ``Quot.sound].contains a do
-        throwError "unexpected axiom in {n}: {a}"

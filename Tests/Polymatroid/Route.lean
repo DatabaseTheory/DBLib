@@ -149,7 +149,7 @@ example : ¬ IsUnitRoutable (V := Fin 3) (fun _ _ => 0) ∅ {2} := by
   rw [Finset.sum_eq_zero hZero] at hSum
   exact zero_ne_one hSum
 
-/- Selected results rely on standard axioms only. -/
+/- Clients can name these results with ordinary imports. -/
 run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.IsUnitRoutable.mono, `Polymatroid.isUnitRoutable_of_card_le_one,
@@ -158,6 +158,3 @@ run_meta do
       `Polymatroid.IsRoute.exists_pass] do
     unless env.contains n do
       throwError "missing: {n}"
-    for a in (← Lean.collectAxioms n) do
-      unless [``propext, ``Classical.choice, ``Quot.sound].contains a do
-        throwError "unexpected axiom in {n}: {a}"

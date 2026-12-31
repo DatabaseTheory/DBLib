@@ -123,7 +123,7 @@ example : IsIntegralShannonFlow (fun B => ({∅} : Multiset (Finset (Fin 1))).co
   simp only [ShannonFlow.excess, Multiset.count_zero, Nat.cast_zero, Finset.sum_const_zero,
     sub_zero, add_zero]
 
-/- Selected results rely on standard axioms only. -/
+/- Check the imported results and the local path proof. -/
 run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.ProofStep.sum_produces_le, `Polymatroid.IsProofSequence.sum_le,
@@ -138,6 +138,3 @@ run_meta do
       `Polymatroid.Balanced.reset, `Polymatroid.IsIntegralShannonFlow.reset] do
     unless env.contains n do
       throwError "missing: {n}"
-    for a in (← Lean.collectAxioms n) do
-      unless [``propext, ``Classical.choice, ``Quot.sound].contains a do
-        throwError "unexpected axiom in {n}: {a}"

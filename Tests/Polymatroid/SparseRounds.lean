@@ -42,13 +42,10 @@ example [Nonempty V] {lam : Finset V → ℝ} (h : IsShannonFlowInequality lam w
   rw [show (40 : ℕ) = 36 + 4 by decide, add_mul, add_mul]
   exact Nat.add_le_add_left he _
 
-/- The single-round and general bounds use only standard axioms. -/
+/- Clients can name the single-round and general bounds. -/
 run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.ProofRound.exists_short_sequence,
       `Polymatroid.IsShannonFlowInequality.exists_weightedProves_by_round] do
     unless env.contains n do
       throwError "missing: {n}"
-    for a in (← Lean.collectAxioms n) do
-      unless [``propext, ``Classical.choice, ``Quot.sound].contains a do
-        throwError "unexpected axiom in {n}: {a}"

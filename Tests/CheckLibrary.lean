@@ -10,7 +10,9 @@ import Lean
 /-!
 Check the library's imports, axioms and documentation.
 Read the private module data so that declarations hidden
-from clients are checked as well.
+from clients are checked as well. Each additional
+`Module:proof` after `--test-proofs` selects a private
+test proof for the same axiom check.
 
 Separately, `--import-all` reports new uses of `import all`
 on a pull request without loading any library modules.
@@ -22,23 +24,78 @@ Key declarations:
 
 open Lean
 
-/- Inspect the same transitive dependencies as
-#print axioms, including those of private helpers. -/
-private def checkAxioms (mod decl : Name) : CoreM Bool := do
-  unless (← getEnv).contains decl do
-    throwError "missing declaration {decl} in {mod}"
+/- Lean can merge proofs with the same name and type,
+even when one of them is an axiom. Keep each module's
+own declarations and the origins of repeated names. -/
+private structure Sources where
+  trees : Array (ConstTrie ConstantInfo)
+  duplicates : NameMap (Array Nat)
+  imports : Array Nat
+
+/- Modules are loaded in dependency order. Bit j in row i
+marks i itself or one of its transitive imports, including
+private imports. -/
+private def sources (env : Environment) : IO Sources := do
+  let mut trees := #[]
+  let mut imports : Array Nat := #[]
+  for data in env.header.moduleData, i in [:env.header.moduleData.size] do
+    let some tree := data.constTrie?
+      | throw <| IO.userError "missing module declarations"
+    trees := trees.push tree
+    let mut bits := 1 <<< i
+    for dep in data.imports do
+      let some j := env.getModuleIdx? dep.module
+        | throw <| IO.userError s!"missing import {dep.module}"
+      bits := bits ||| imports[j.toNat]!
+    imports := imports.push bits
+  let mut duplicates : NameMap (Array Nat) := {}
+  for dup in ImportedConsts.collectDuplicates (trees.mapIdx (·, ·)) do
+    duplicates := duplicates.insert dup.name (dup.entries.map Prod.snd)
+  return { trees, duplicates, imports }
+
+/- Cache only completed checks. Within a single check,
+visiting a declaration once also breaks dependency
+cycles between inductive types and their constructors. -/
+private abbrev Checked := PersistentHashSet (Nat × Name)
+
+/- Follow the constants in each original type and body.
+For a repeated name, check every version in the referring
+module's imports, without bringing in unrelated clients. -/
+private def checkAxioms (env : Environment) (src : Sources) (checked : Checked)
+    (mod : Name) (decl : Name) : IO (Option Checked) := do
+  let some idx := env.getModuleIdx? mod
+    | throw <| IO.userError s!"missing module {mod}"
+  let mut todo := #[(idx.toNat, decl)]
+  let mut seen := checked
   let mut ok := true
-  for ax in ← collectAxioms decl do
-    unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
-      IO.eprintln s!"{mod}: {decl} depends on forbidden axiom {ax}"
+  while let some (i, n) := todo.back? do
+    todo := todo.pop
+    if seen.contains (i, n) then continue
+    seen := seen.insert (i, n)
+    let some info := src.trees[i]!.find? n
+      | throw <| IO.userError s!"missing declaration {n} in {mod}"
+    if info.isAxiom &&
+        ![``propext, ``Classical.choice, ``Quot.sound].contains n then
+      IO.eprintln s!"{mod}: {decl} depends on forbidden axiom {n}"
       ok := false
-  return ok
+    for dep in info.getUsedConstantsAsSet do
+      let some first := env.getModuleIdxFor? dep
+        | throw <| IO.userError s!"missing dependency {dep} of {n}"
+      let owners := src.duplicates.getD dep #[first.toNat]
+      let origins := owners.filter src.imports[i]!.testBit
+      if origins.isEmpty then
+        throw <| IO.userError s!"missing dependency {dep} of {n}"
+      for j in origins do
+        todo := todo.push (j, dep)
+  return if ok then some seen else none
 
 /- Lean loads dependencies before their importers.
 Track reachability of Mathlib.Init and test modules
 separately for each module in this shared environment. -/
-private def checkLibrary (modules : NameSet) : CoreM UInt32 := do
-  let env ← getEnv
+private def checkLibrary (env : Environment) (modules : NameSet)
+    (proofs : List (Name × Name)) : IO UInt32 := do
+  let src ← sources env
+  let mut verified : Checked := {}
   let mut withInit : NameSet := {}
   let mut exportsInit : NameSet := {}
   let mut viaTests : NameMap Name := {}
@@ -65,7 +122,7 @@ private def checkLibrary (modules : NameSet) : CoreM UInt32 := do
     unless modules.contains name do continue
     found := found + 1
     unless mod.hasData && mod.importAll do
-      throwError "missing private module data for {name}"
+      throw <| IO.userError s!"missing private module data for {name}"
     unless withInit.contains name do
       IO.eprintln s!"{name} does not import Mathlib.Init"
       failed := true
@@ -80,12 +137,19 @@ private def checkLibrary (modules : NameSet) : CoreM UInt32 := do
         skipped := skipped + 1
         continue
       checked := checked + 1
-      unless ← checkAxioms name decl.name do
+      if let some seen ← checkAxioms env src verified name decl.name then
+        verified := seen
+      else
         failed := true
   unless found == modules.size do
-    throwError "expected {modules.size} modules but loaded {found}"
+    throw <| IO.userError s!"expected {modules.size} modules but loaded {found}"
+  for (mod, decl) in proofs do
+    if let some seen ← checkAxioms env src verified mod decl then
+      verified := seen
+    else
+      failed := true
   IO.println s!"Checked {found} module(s) and {checked} declarations. \
-    Unsafe declarations skipped: {skipped}."
+    Unsafe declarations skipped: {skipped}. Test proofs: {proofs.length}."
   return if failed then 1 else 0
 
 /- Only the first command after the imports can supply
@@ -212,17 +276,24 @@ private def reportImportAll : IO UInt32 := do
 /-- Check built modules or report new `import all` uses. -/
 public def main (args : List String) : IO UInt32 := do
   if args == ["--import-all"] then return ← reportImportAll
-  if args.isEmpty then
+  let (library, extra) := args.span (· != "--test-proofs")
+  if library.isEmpty then
     throw <| IO.userError "expected library module names"
+  if extra == ["--test-proofs"] then
+    throw <| IO.userError "expected a private test proof"
+  let proofs ← (extra.drop 1).mapM fun arg => do
+    let [mod, decl] := arg.splitOn ":"
+      | throw <| IO.userError s!"expected Module:proof, got {arg}"
+    return (mod.toName, mkPrivateNameCore mod.toName decl.toName)
   initSearchPath (← findSysroot)
-  let modules := args.map String.toName
-  -- Load the axiom extension once in this process.
-  -- The private level also loads hidden declarations.
+  let modules := library.map String.toName
+  let imports := modules ++ proofs.map Prod.fst
+  -- Ordinary imports omit proof bodies. Load them here,
+  -- after Lake has built the entire dependency graph.
   unsafe enableInitializersExecution
-  let env ← importModules (modules.toArray.map fun m => { module := m }) {}
+  let env ← importModules (imports.toArray.map fun m => { module := m }) {}
     (level := .private) (loadExts := true)
-  let ctx := { fileName := "Tests/CheckLibrary.lean", fileMap := default }
   let names := modules.foldl NameSet.insert {}
-  let (result, _) ← (checkLibrary names).toIO ctx { env }
-  let docs ← checkDocs env args
+  let result ← checkLibrary env names proofs
+  let docs ← checkDocs env library
   return max result docs

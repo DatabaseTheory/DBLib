@@ -89,7 +89,7 @@ example (f : V → Finset ℕ) (X : Finset V) :
 example [Finite V] (f : V → Finset ℕ) : (Polymatroid.latticeRank f).IsNormal :=
   Polymatroid.isNormal_latticeRank f
 
-/- Selected results rely on standard axioms only. -/
+/- Clients can name these results with ordinary imports. -/
 run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.cond_anti_mono, `Polymatroid.step, `Polymatroid.conic,
@@ -101,6 +101,3 @@ run_meta do
       `Polymatroid.IsNormal.conic, `Polymatroid.isNormal_latticeRank] do
     unless env.contains n do
       throwError "missing: {n}"
-    for a in (← Lean.collectAxioms n) do
-      unless [``propext, ``Classical.choice, ``Quot.sound].contains a do
-        throwError "unexpected axiom in {n}: {a}"

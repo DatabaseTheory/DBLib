@@ -62,7 +62,7 @@ example (h : Polymatroid (Fin 3)) : 2 * h {0, 1, 2} ≤ 2 * h {0} + 2 * h {1, 2}
     zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true, h.cond_empty] at hLe
   exact hLe
 
-/- Selected results rely on standard axioms only. -/
+/- Clients can name these results with ordinary imports. -/
 run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.IsIntegralShannonFlow.sum_le,
@@ -70,6 +70,3 @@ run_meta do
       `Polymatroid.isShannonFlowInequality_iff_exists_integral] do
     unless env.contains n do
       throwError "missing: {n}"
-    for a in (← Lean.collectAxioms n) do
-      unless [``propext, ``Classical.choice, ``Quot.sound].contains a do
-        throwError "unexpected axiom in {n}: {a}"

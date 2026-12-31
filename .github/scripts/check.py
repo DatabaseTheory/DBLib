@@ -119,7 +119,12 @@ def main():
         return
     check_headers()
     subprocess.run(["lake", "--wfail", "build", "DBLib", "Tests"], check=True)
-    subprocess.run(["lake", "env", "lean", "--run", "Tests/CheckLibrary.lean", *names], check=True)
+    # These private proofs live outside the library, in ordinary-import clients.
+    subprocess.run([
+        "lake", "env", "lean", "--run", "Tests/CheckLibrary.lean", *names, "--test-proofs",
+        "Tests.Polymatroid.ProofSequence:proves_path",
+        "Tests.Polymatroid.WeightedProofSequence:weightedProves_triangle",
+    ], check=True)
 
 
 if __name__ == "__main__":

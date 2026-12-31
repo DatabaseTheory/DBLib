@@ -95,7 +95,7 @@ example [Fintype V] {B : Finset V} {D : Multiset (CondTerm V)}
     rw [he]
     exact (Multiset.le_add_right _ E).trans (Multiset.le_add_right _ C)
 
-/- The round construction relies on standard axioms only. -/
+/- Clients can name the round construction results. -/
 run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.IsIntegralShannonFlow.exists_proofRounds,
@@ -108,6 +108,3 @@ run_meta do
       `Polymatroid.ProofRounds.exists_sequence] do
     unless env.contains n do
       throwError "missing: {n}"
-    for a in (← Lean.collectAxioms n) do
-      unless [``propext, ``Classical.choice, ``Quot.sound].contains a do
-        throwError "unexpected axiom in {n}: {a}"

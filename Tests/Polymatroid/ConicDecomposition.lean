@@ -62,12 +62,9 @@ example : ∃ (n : ℕ) (c : Fin n → ℝ) (a : Fin n → Finset (Fin 1) → �
   · simpa using ha ∅
   · simpa using hb ∅ {0}
 
-/- The decomposition relies on standard axioms only. -/
+/- Clients can name the decomposition theorem. -/
 run_meta do
   let env ← Lean.getEnv
   let n := `Polymatroid.IsShannonFlowInequality.exists_conic_decomposition
   unless env.contains n do
     throwError "missing: {n}"
-  for a in (← Lean.collectAxioms n) do
-    unless [``propext, ``Classical.choice, ``Quot.sound].contains a do
-      throwError "unexpected axiom in {n}: {a}"

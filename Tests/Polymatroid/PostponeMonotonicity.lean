@@ -38,12 +38,9 @@ example : ∃ (B : Finset (Fin 3)) (𝒟 : Multiset (CondTerm (Fin 3)))
   obtain rfl := Multiset.rel_zero_left.mp h𝒵₁
   exact ⟨B, 𝒟, ℳ, 𝒮, hBal, hB, (Multiset.card_eq_card_of_rel h𝒟).symm, hℳ⟩
 
-/- Selected results rely on standard axioms only. -/
+/- Clients can name the postponement theorem. -/
 run_meta do
   let env ← Lean.getEnv
   for n in [`Polymatroid.Balanced.exists_postponed] do
     unless env.contains n do
       throwError "missing: {n}"
-    for a in (← Lean.collectAxioms n) do
-      unless [``propext, ``Classical.choice, ``Quot.sound].contains a do
-        throwError "unexpected axiom in {n}: {a}"
