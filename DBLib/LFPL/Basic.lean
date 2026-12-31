@@ -6,6 +6,7 @@ Authors: Andrew Carter
 module
 
 public import Mathlib.Basic.Finite.Prod
+public import Mathlib.Data.DFinsupp.WellFounded
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Order.FixedPoints
 public import Mathlib.Order.Iterate
@@ -26,7 +27,7 @@ For example, Datalog programs are systems of formulas where
 
 Monotonicity is a property of operators, formulas and systems, expressed by type classes.
 Over a complete lattice of values, a monotone system has a complete lattice of fixed points.
-If there are also finitely many variables, points and values,
+If there are also finitely many variables and points, and no infinite ascending chain of values,
   iterating `ico` from `⊥` reaches the least fixed point.
 
 Key declarations:
@@ -82,6 +83,12 @@ inductive Formula (Rel : Type _) (κ : Type _) (α : Type _) : Type _
 | op {N} (func : Operator N κ α) (args : Fin N → Formula Rel κ α)
 
 variable {Rel : Type _}
+
+/-- With finitely many variables and points, environments have no infinite ascending chain if the
+values have none. Mathlib states this for descending chains, so it is read off the order dual. -/
+instance Environment.wellFoundedGT [Finite Rel] [Finite κ] [Preorder α] [WellFoundedGT α] :
+    WellFoundedGT (Environment Rel κ α) :=
+  inferInstanceAs (WellFoundedLT (Rel → κ → αᵒᵈ))
 
 namespace Formula
 
@@ -199,12 +206,13 @@ theorem iterate_ico_le_lfp [CompleteLattice α] (Φ : System Rel κ α)
   Function.iterate_succ_apply' _ _ _ ▸
   Φ.monotone (iterate_ico_le_lfp _ _)
 
-/-- With finitely many variables, points and values, iterating a monotone system from `⊥`
-reaches its least fixed point after finitely many steps, and stays there. -/
-theorem exists_iterate_ico_eq_lfp [CompleteLattice α]
-    [Finite Rel] [Finite κ] [Finite α] (Φ : System Rel κ α) [Φ.Monotone] :
+/-- With finitely many variables and points, and no infinite ascending chain of values, iterating a
+monotone system from `⊥` reaches its least fixed point after finitely many steps, and stays
+there. -/
+theorem exists_iterate_ico_eq_lfp [CompleteLattice α] [Finite Rel] [Finite κ] [WellFoundedGT α]
+    (Φ : System Rel κ α) [Φ.Monotone] :
     ∃ n, ∀ m, n ≤ m → Φ.ico^[m] ⊥ = Φ.lfp :=
-  -- The iterates form an increasing chain in a finite order, so the chain stabilizes.
+  -- The iterates form an increasing chain, and there is no infinite one, so the chain stabilizes.
   have chain : _root_.Monotone fun n ↦ Φ.ico^[n] ⊥ :=
     _root_.Monotone.monotone_iterate_of_le_map Φ.monotone bot_le
   (WellFoundedGT.monotone_chain_condition ⟨_, chain⟩).imp fun n stable ↦
@@ -216,8 +224,8 @@ theorem exists_iterate_ico_eq_lfp [CompleteLattice α]
   fun m hm ↦ le_antisymm (Φ.iterate_ico_le_lfp m) (lfp_le.trans (chain hm))
 
 /-- Apply `ico` to `env` until it stops changing. Requiring `env ≤ Φ.ico env` makes the iterates
-increase, so the loop terminates in a finite order. -/
-private def iterateFrom [PartialOrder α] [Fintype Rel] [Fintype κ] [DecidableEq α] [Finite α]
+increase, so the loop terminates when there is no infinite ascending chain. -/
+private def iterateFrom [PartialOrder α] [Fintype Rel] [Fintype κ] [DecidableEq α] [WellFoundedGT α]
     (Φ : System Rel κ α) [Φ.Monotone] (env : Environment Rel κ α) (h : env ≤ Φ.ico env) :
     Environment Rel κ α :=
   if _stable : Φ.ico env = env then env
@@ -228,12 +236,12 @@ decreasing_by exact lt_of_le_of_ne h (Ne.symm _stable)
 /-- Compute the least fixed point by iterating from `⊥`. It agrees with `lfp` by
 `iterateLfp_eq_lfp`. -/
 @[no_expose] def iterateLfp [PartialOrder α] [OrderBot α] [Fintype Rel] [Fintype κ]
-    [DecidableEq α] [Finite α] (Φ : System Rel κ α) [Φ.Monotone] : Environment Rel κ α :=
+    [DecidableEq α] [WellFoundedGT α] (Φ : System Rel κ α) [Φ.Monotone] : Environment Rel κ α :=
   iterateFrom Φ ⊥ bot_le
 
 /-- Starting below the least fixed point, the iteration ends at the least fixed point. -/
 private theorem iterateFrom_eq_lfp [CompleteLattice α] [Fintype Rel] [Fintype κ] [DecidableEq α]
-    [Finite α] (Φ : System Rel κ α) [Φ.Monotone] (env : Environment Rel κ α)
+    [WellFoundedGT α] (Φ : System Rel κ α) [Φ.Monotone] (env : Environment Rel κ α)
     (h : env ≤ Φ.ico env) (below : env ≤ Φ.lfp) : iterateFrom Φ env h = Φ.lfp := by
   fun_induction iterateFrom Φ env h with
   | case1 env h stable =>
@@ -242,7 +250,7 @@ private theorem iterateFrom_eq_lfp [CompleteLattice α] [Fintype Rel] [Fintype �
 
 /-- The computed environment is the least fixed point. -/
 theorem iterateLfp_eq_lfp [CompleteLattice α] [Fintype Rel] [Fintype κ] [DecidableEq α]
-    [Finite α] (Φ : System Rel κ α) [Φ.Monotone] : Φ.iterateLfp = Φ.lfp :=
+    [WellFoundedGT α] (Φ : System Rel κ α) [Φ.Monotone] : Φ.iterateLfp = Φ.lfp :=
   iterateFrom_eq_lfp Φ ⊥ bot_le bot_le
 
 end System
