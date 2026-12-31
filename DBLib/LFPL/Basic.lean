@@ -149,6 +149,17 @@ instance [Preorder α] {func : Operator 2 κ α} [func.Monotone]
   monotone _ _ h :=
     func.monotone <| Fin.forall_fin_two.2 ⟨φ.monotone h, ψ.monotone h⟩
 
+/-- Replace every variable `X` of a formula by the formula `σ X`. -/
+def subst {Rel' : Type _} (σ : Rel → Formula Rel' κ α) : Formula Rel κ α → Formula Rel' κ α
+| .var X => σ X
+| .op func args => .op func fun n ↦ subst σ (args n)
+
+/-- Evaluating after substitution binds each variable to the value of its replacement. -/
+theorem eval_subst {Rel' : Type _} (σ : Rel → Formula Rel' κ α) (env : Environment Rel' κ α) :
+    (φ : Formula Rel κ α) → (φ.subst σ).eval env = φ.eval fun X ↦ (σ X).eval env
+| .var _ => rfl
+| .op func _ => congrArg func (funext fun _ ↦ eval_subst σ env _)
+
 end Formula
 
 /-- A system of simultaneous recursive definitions, with one formula for each variable. -/
